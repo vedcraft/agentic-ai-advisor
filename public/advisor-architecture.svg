@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title">
+  <title id="title">Agentic AI Advisor architecture</title>
+  <rect width="1200" height="360" fill="#f7f8fa"/>
+  <g fill="none" stroke="#d4dcf0" stroke-width="2">
+    <path d="M610 290 755 215 900 150 1050 75M610 290 760 300 900 250 1050 230M755 215 760 300M900 150 900 250M1050 75 1050 230"/>
+  </g>
+  <g fill="#2454ff">
+    <circle cx="610" cy="290" r="9"/><circle cx="755" cy="215" r="10"/><circle cx="900" cy="150" r="11"/><circle cx="1050" cy="75" r="12"/>
+  </g>
+  <g fill="#9db4ff">
+    <circle cx="760" cy="300" r="9"/><circle cx="900" cy="250" r="9"/><circle cx="1050" cy="230" r="9"/>
+  </g>
+  <text x="48" y="148" fill="#17243d" font-family="Arial,sans-serif" font-size="48" font-weight="700">Agentic AI Advisor</text>
+  <text x="50" y="197" fill="#52617a" font-family="Arial,sans-serif" font-size="22">Business case · capability maturity · architecture</text>
+</svg>

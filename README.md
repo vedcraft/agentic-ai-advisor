@@ -107,14 +107,14 @@ A dedicated target operating architecture view for discovering, governing, and i
 ![Braintrust](https://img.shields.io/badge/Braintrust-Tracing-111111)
 ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-5A45FF?logo=opentelemetry&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-24.x-339933?logo=nodedotjs&logoColor=white)
 ![ESLint](https://img.shields.io/badge/ESLint-9-4B32C3?logo=eslint&logoColor=white)
 
 > Observability is optional and configurable. Bring any supported tracing provider.
 
 - **Tracing & Telemetry (Pluggable, choose one):** Langfuse, Braintrust (via OpenTelemetry OTLP)
-- **Runtime & Hosting:** Node.js 22+, Vercel
-- **Security & Tooling:** HTTP Basic authentication, ESLint 9
+- **Runtime & Hosting:** Node.js 24.x, Vercel
+- **Security & Tooling:** Auth0 authentication, ESLint 9
 
 ## Getting Started
 

@@ -18,6 +18,7 @@ export function AppHeader({ account }: { account?: string }) {
           <Link href="/dashboard#workspaces" className={action}>Workspaces</Link>
           {account && <span className="hidden max-w-48 truncate text-sm text-[var(--color-text-secondary)] lg:block">{account}</span>}
           <button type="button" aria-haspopup="dialog" onClick={openSettings} className={action}>Settings</button>
+          <Link href="/account" className={action}>Privacy</Link>
           <a href="/auth/logout" className={action}>Log out</a>
         </div>
       </nav>

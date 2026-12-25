@@ -1,6 +1,7 @@
 import 'server-only';
 import { accountScope } from '@/lib/account-scope';
 import { MemoryClient } from 'mem0ai';
+import { recordMemoryScope } from './account-data';
 import type { RetrievedMemoryInsight } from '@/types';
 
 const APP_ID = 'agentic-ai-advisor';
@@ -10,6 +11,18 @@ type MemoryRecallResult = { status: 'ready' | 'disabled' | 'unavailable' | 'proj
 function client(overrideKey?: string): MemoryClient | null {
   const apiKey = overrideKey?.trim() || process.env.MEM0_API_KEY?.trim();
   return apiKey ? new MemoryClient({ apiKey, host: process.env.MEM0_BASE_URL?.trim() || undefined }) : null;
+}
+
+/** Resolve the Mem0 identity for a workspace and register it so account deletion can reach it. */
+async function memoryUserId(scope: string, overrideKey: string | undefined, required = false): Promise<string> {
+  const { id, owner } = await accountScope('memory', scope);
+  try {
+    await recordMemoryScope(owner, id, overrideKey);
+  } catch (error) {
+    // Writes are blocked: we do not store what we could not later delete. Reads carry on.
+    if (required) throw error;
+  }
+  return id;
 }
 
 const projectChecks = new Map<string, Promise<MemoryRecallResult['status']>>();
@@ -55,7 +68,7 @@ export async function listWorkspaceMemory(scope: string, overrideKey?: string, o
   if (!scope) return { status: 'ready', insights: [] };
   try {
     // Mem0 attributes facts extracted from user messages to user_id; agent_id is null.
-    const response = await mem0.getAll({ filters: { user_id: (await accountScope('memory', scope)).id, app_id: APP_ID }, pageSize: 5, latestOnly: true });
+    const response = await mem0.getAll({ filters: { user_id: await memoryUserId(scope, overrideKey), app_id: APP_ID }, pageSize: 5, latestOnly: true });
     return { status: 'ready', insights: normalize(response) };
   } catch {
     return { status: 'unavailable', insights: [] };
@@ -69,7 +82,7 @@ export async function recallMemory(scope: string, query: string, overrideKey?: s
   try {
     const response = await mem0.search(query, {
       // Keep the same entity scope as getAll so user-authored facts remain visible.
-      filters: { user_id: (await accountScope('memory', scope)).id, app_id: APP_ID },
+      filters: { user_id: await memoryUserId(scope, overrideKey), app_id: APP_ID },
       topK: 5,
       latestOnly: true,
     });
@@ -86,7 +99,7 @@ export async function rememberMemory(scope: string, content: string, agentId = '
   const mem0 = client(overrideKey);
   if (!mem0 || !scope || !content) return false;
   try {
-    await mem0.add([{ role: 'user', content }], { userId: (await accountScope('memory', scope)).id, agentId, appId: APP_ID, infer });
+    await mem0.add([{ role: 'user', content }], { userId: await memoryUserId(scope, overrideKey, true), agentId, appId: APP_ID, infer });
     return true;
   } catch { return false; }
 }

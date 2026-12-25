@@ -11,7 +11,7 @@ export function databaseEnabled(overrideUrl?: string): boolean {
   return Boolean(overrideUrl?.trim() || process.env.DATABASE_URL?.trim());
 }
 
-async function database(overrideUrl?: string) {
+export async function database(overrideUrl?: string) {
   const url = overrideUrl?.trim() || process.env.DATABASE_URL?.trim();
   if (!url) return null;
   if (overrideUrl) {

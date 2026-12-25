@@ -1,0 +1,192 @@
+import 'server-only';
+import { createHash } from 'node:crypto';
+import { neon } from '@neondatabase/serverless';
+import { MemoryClient } from 'mem0ai';
+import { scopedId } from '@/lib/scoped-id';
+import { database } from './workspace-snapshots';
+
+type Sql = ReturnType<typeof neon<false, false>>;
+const APP_DATABASE = 'Application database';
+const OWN_DATABASE = 'Your Neon database';
+export type Account = { subject: string; email?: string; name?: string };
+export type DataRequestOptions = { clientIds: string[]; databaseUrl?: string; mem0ApiKey?: string };
+export type StoreResult = { store: string; status: 'deleted' | 'not configured' | 'failed' | 'needs key' };
+
+/** Identify which Mem0 key holds a memory without storing the key. */
+function memoryKeyId(overrideKey?: string): string {
+  const key = overrideKey?.trim();
+  return !key || key === process.env.MEM0_API_KEY?.trim() ? 'server' : createHash('sha256').update(key).digest('hex');
+}
+
+/** Remember which Mem0 identities belong to an account, so that deletion can reach all of them. */
+export async function recordMemoryScope(owner: string, memoryUserId: string, overrideKey?: string): Promise<void> {
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) return;
+  await neon(url).query('INSERT INTO user_memory_scopes(user_id,memory_user_id,key_id) VALUES ($1::uuid,$2,$3) ON CONFLICT DO NOTHING', [owner, memoryUserId, memoryKeyId(overrideKey)]);
+}
+
+/** Workspace row IDs owned by the account, including ones known only to this browser. */
+async function resourceIds(sql: Sql, subject: string, clientIds: string[]): Promise<string[]> {
+  const owner = scopedId('user', subject);
+  const rows = await sql.query(`SELECT id::text AS id FROM advisor_workspaces WHERE owner_user_id=$1::uuid
+    UNION SELECT id::text FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid
+    UNION SELECT split_part(id,':',1) FROM advisor_chat_threads WHERE owner_user_id=$1::uuid`, [owner]);
+  const derived = clientIds.flatMap((id) => ['advisor', 'factory'].map((kind) => scopedId('resource', subject, kind, id.toLowerCase())));
+  return [...new Set([...rows.map((row) => String(row.id)), ...derived])];
+}
+
+/** The server database, plus the user's own Neon database when this request supplies a usable one. */
+async function databases(overrideUrl?: string) {
+  const found: { label: string; sql: Sql; primary: boolean }[] = [];
+  const primary = await database();
+  if (primary) found.push({ label: APP_DATABASE, sql: primary, primary: true });
+  let overrideFailed = false;
+  if (overrideUrl && overrideUrl !== process.env.DATABASE_URL?.trim()) {
+    // A bad URL in Settings must never stop the application database from being processed.
+    try {
+      const sql = await database(overrideUrl);
+      if (sql) found.push({ label: OWN_DATABASE, sql, primary: false });
+    } catch { overrideFailed = true; }
+  }
+  return { found, overrideFailed };
+}
+
+/** Memory identities to clear: those recorded for the account and those this browser knows about. */
+async function memoryScopes(subject: string, clientIds: string[]) {
+  const sql = await database();
+  const recorded = sql ? await sql.query('SELECT memory_user_id, key_id FROM user_memory_scopes WHERE user_id=$1::uuid', [scopedId('user', subject)]) : [];
+  return {
+    scopes: [...new Set([...recorded.map((row) => String(row.memory_user_id)), ...clientIds.map((id) => scopedId('resource', subject, 'memory', id))])].filter(Boolean),
+    keyIds: [...new Set(recorded.map((row) => String(row.key_id)))],
+  };
+}
+
+/** The deployment's Mem0 key and, if different, the user's own. */
+function memoryClients(overrideKey?: string) {
+  const host = process.env.MEM0_BASE_URL?.trim() || undefined;
+  const byId = new Map<string, string>();
+  for (const key of [process.env.MEM0_API_KEY, overrideKey]) if (key?.trim()) byId.set(memoryKeyId(key), key.trim());
+  return [...byId].map(([id, apiKey]) => ({ id, mem0: new MemoryClient({ apiKey, host }) }));
+}
+
+async function deleteMemory(subject: string, options: DataRequestOptions): Promise<StoreResult> {
+  const store = 'Mem0 memory';
+  try {
+    const { scopes, keyIds } = await memoryScopes(subject, options.clientIds);
+    const clients = memoryClients(options.mem0ApiKey);
+    const sql = await database();
+    for (const { id, mem0 } of clients) {
+      // Never call deleteAll without a userId: an unfiltered call targets other people's memories.
+      for (const userId of scopes) await mem0.deleteAll({ userId });
+      // Forget only what this key could reach, so the rest can be retried.
+      if (sql) await sql.query('DELETE FROM user_memory_scopes WHERE user_id=$1::uuid AND key_id=$2', [scopedId('user', subject), id]);
+    }
+    if (keyIds.some((keyId) => !clients.some((client) => client.id === keyId))) return { store, status: 'needs key' };
+    return { store, status: clients.length ? 'deleted' : 'not configured' };
+  } catch {
+    return { store, status: 'failed' };
+  }
+}
+
+async function deleteRows(sql: Sql, subject: string, clientIds: string[], primary: boolean): Promise<void> {
+  const owner = scopedId('user', subject);
+  const ids = await resourceIds(sql, subject, clientIds);
+  // Order matters: workspaces and organizations restrict the deletion of their owner.
+  const queries = [
+    sql.query('DELETE FROM journey_events WHERE user_id=$1::uuid OR workspace_id=ANY($2::uuid[])', [owner, ids]),
+    sql.query('DELETE FROM advisor_conversation_histories WHERE workspace_id=ANY($1::uuid[])', [ids]),
+    sql.query('DELETE FROM advisor_workspace_snapshots WHERE id=ANY($1::uuid[])', [ids]),
+    sql.query('DELETE FROM advisor_chat_threads WHERE owner_user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM dark_factory_events WHERE user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM advisor_workspaces WHERE owner_user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM organizations WHERE created_by_user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM users WHERE id=$1::uuid', [owner]),
+  ];
+  // The consent history is kept as proof of agreement, stripped of the email address.
+  if (primary) queries.push(sql.query('UPDATE terms_acceptances SET email=NULL, revoked_at=coalesce(revoked_at,now()) WHERE user_id=$1::uuid', [owner]));
+  await sql.transaction(queries);
+}
+
+export async function deleteAccountData(account: Account, options: DataRequestOptions): Promise<{ complete: boolean; appDataRemoved: boolean; results: StoreResult[] }> {
+  // Memory goes first because its identifiers are read from the database.
+  const results = [await deleteMemory(account.subject, options)];
+  let appDataRemoved = false;
+  try {
+    const { found, overrideFailed } = await databases(options.databaseUrl);
+    if (!found.some((target) => target.primary)) results.push({ store: APP_DATABASE, status: 'not configured' });
+    let primaryFailed = false;
+    for (const target of found) {
+      try {
+        await deleteRows(target.sql, account.subject, options.clientIds, target.primary);
+        results.push({ store: target.label, status: 'deleted' });
+      } catch {
+        primaryFailed ||= target.primary;
+        results.push({ store: target.label, status: 'failed' });
+      }
+    }
+    appDataRemoved = !primaryFailed;
+    if (overrideFailed) results.push({ store: OWN_DATABASE, status: 'failed' });
+  } catch {
+    results.push({ store: APP_DATABASE, status: 'failed' });
+  }
+  const complete = results.every((result) => result.status === 'deleted' || result.status === 'not configured');
+  try {
+    const sql = await database();
+    if (sql) await sql.query('INSERT INTO data_deletion_requests(user_id,completed) VALUES ($1::uuid,$2)', [scopedId('user', account.subject), complete]);
+  } catch (error) {
+    console.error('Could not log the deletion request.', error instanceof Error ? error.message : '');
+  }
+  return { complete, appDataRemoved, results };
+}
+
+async function exportMemory(subject: string, options: DataRequestOptions) {
+  const memories = new Map<string, unknown>();
+  const warnings: string[] = [];
+  try {
+    const { scopes, keyIds } = await memoryScopes(subject, options.clientIds);
+    const clients = memoryClients(options.mem0ApiKey);
+    if (keyIds.some((keyId) => !clients.some((client) => client.id === keyId))) warnings.push('Memory saved with your own Mem0 key is missing. Enter that key in Settings and download again.');
+    for (const { mem0 } of clients) {
+      for (const userId of scopes) {
+        for (let page = 1; ; page += 1) {
+          const response = await mem0.getAll({ filters: { user_id: userId }, page, pageSize: 100 });
+          for (const memory of response.results ?? []) memories.set(memory.id, memory);
+          if (!response.next) break;
+        }
+      }
+    }
+  } catch { warnings.push('Some memory could not be read. Try again.'); }
+  return { memories: [...memories.values()], warnings };
+}
+
+/** Everything the app holds about the account, for the right to know and to portability. */
+export async function exportAccountData(account: Account, options: DataRequestOptions) {
+  const owner = scopedId('user', account.subject);
+  const stores: Record<string, unknown> = {};
+  const { found, overrideFailed } = await databases(options.databaseUrl);
+  const { memories, warnings } = await exportMemory(account.subject, options);
+  const ownDatabaseWarning = 'Your own Neon database could not be read. Check its URL in Settings.';
+  if (overrideFailed) warnings.push(ownDatabaseWarning);
+  for (const target of found) {
+    const { sql } = target;
+    try {
+      const ids = await resourceIds(sql, account.subject, options.clientIds);
+      stores[target.label] = {
+      users: await sql.query('SELECT * FROM users WHERE id=$1::uuid', [owner]),
+      termsAcceptances: target.primary ? await sql.query('SELECT * FROM terms_acceptances WHERE user_id=$1::uuid', [owner]) : [],
+      organizations: await sql.query('SELECT * FROM organizations WHERE created_by_user_id=$1::uuid', [owner]),
+      // The snapshot holds the full workspace, of which the other workspace tables are projections.
+      workspaceSnapshots: await sql.query('SELECT * FROM advisor_workspace_snapshots WHERE id=ANY($1::uuid[])', [ids]),
+      conversations: await sql.query('SELECT * FROM advisor_conversation_histories WHERE workspace_id=ANY($1::uuid[])', [ids]),
+      softwareFactory: await sql.query('SELECT * FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid', [owner]),
+      decisionRuns: await sql.query('SELECT run.* FROM dark_factory_jev_runs run JOIN dark_factory_workspaces w ON w.id=run.workspace_id WHERE w.owner_user_id=$1::uuid', [owner]),
+      journeyEvents: await sql.query('SELECT * FROM journey_events WHERE user_id=$1::uuid OR workspace_id=ANY($2::uuid[])', [owner, ids]),
+      };
+    } catch (error) {
+      if (target.primary) throw error;
+      warnings.push(ownDatabaseWarning);
+    }
+  }
+  return { exportedAt: new Date().toISOString(), account: { email: account.email, name: account.name, subject: account.subject }, stores, memories, warnings };
+}

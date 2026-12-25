@@ -69,7 +69,7 @@ Advisor and factory persistence save local browser drafts first. When a database
 
 `src/services/workspace-snapshots.ts` scopes database records to the authenticated account and experience. `src/services/normalized-workspace.ts` projects selected snapshot data into relational tables while retaining draft-only UI values in JSON snapshots.
 
-Schema changes require a new four-digit numbered SQL file. `scripts/migrate.mjs` applies unapplied migrations in numeric order, records them in `schema_migrations`, and requires `DATABASE_URL` plus `psql`. Do not alter schema from request handlers or rewrite migrations that may already be applied.
+Schema changes require a new four-digit numbered SQL file. `scripts/migrate.mjs` applies unapplied migrations in numeric order, records them in `schema_migrations`, and requires a Neon `DATABASE_URL` (`DATABASE_URL_UNPOOLED` takes precedence when set). Do not alter schema from request handlers or rewrite migrations that may already be applied.
 
 ## Integrations
 

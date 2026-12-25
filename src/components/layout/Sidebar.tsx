@@ -92,24 +92,24 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex-none w-full md:w-[340px] max-h-[40vh] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--color-border)] overflow-y-auto bg-[#FCFCFD]">
-      <div className="px-[18px] pt-3.5 pb-2 font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[#A0A0A6]">
+    <aside className="flex-none w-full md:w-[340px] max-h-[40vh] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--color-border)] overflow-y-auto bg-[var(--color-card)]">
+      <div className="px-[18px] pt-3.5 pb-2 font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-muted)]">
         {listLabel}
       </div>
       {items.map((item, i) => {
         const isActive = activeTab === 'architecture' ? selectedLayerNum === item.num : i === selectedItemIndex;
         return (
-          <div key={i} className="flex items-stretch shadow-[inset_0_-1px_0_#F0F0F2]">
+          <div key={i} className="flex items-stretch shadow-[inset_0_-1px_0_var(--color-border-light)]">
             <button
               onClick={() => activeTab === 'architecture' ? setSelectedLayer(item.num) : setSelectedItem(i)}
               className="flex-1 min-w-0 text-left flex items-center gap-[11px] py-3 px-2 pl-3 border-0 bg-transparent cursor-pointer hover:bg-[var(--color-surface-alt)] transition-colors"
             >
               <div className={`flex items-center gap-[11px] w-full ${isActive ? 'border-l-[3px] border-[var(--color-primary)] -ml-[15px] pl-3' : ''}`}>
-                <span className={`flex-none w-[22px] font-[family-name:var(--font-mono)] text-[10px] font-bold ${isActive ? 'text-[var(--color-primary)]' : 'text-[#B6B6BC]'}`}>
+                <span className={`flex-none w-[22px] font-[family-name:var(--font-mono)] text-[10px] font-bold ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`}>
                   {item.num}
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className={`block font-[family-name:var(--font-heading)] font-semibold text-[13px] leading-tight ${isActive ? 'text-[var(--color-text-primary)]' : 'text-[#3A3A3E]'}`}>
+                  <span className={`block font-[family-name:var(--font-heading)] font-semibold text-[13px] leading-tight ${isActive ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-primary)]'}`}>
                     {item.name}
                   </span>
                   <span className={`block text-[10.5px] leading-tight mt-0.5 ${isActive ? 'text-[var(--color-text-dim)]' : 'text-[var(--color-text-muted)]'}`}>
@@ -138,7 +138,7 @@ export function Sidebar() {
                     ✓
                   </span>
                 ) : (
-                  <span className="w-[18px] h-[18px] rounded-md border-[1.5px] border-[#D4D4D8] bg-transparent" />
+                  <span className="w-[18px] h-[18px] rounded-md border-[1.5px] border-[var(--color-text-muted)] bg-transparent" />
                 )}
               </button>
             )}

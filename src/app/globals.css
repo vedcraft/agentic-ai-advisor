@@ -30,9 +30,9 @@
   --color-text-muted: #7b808d;
   --color-text-label: #565a66;
   --color-text-dim: #565a66;
-  --font-heading: "Space Grotesk", var(--font-lexend-deca), sans-serif;
-  --font-body: Inter, var(--font-roboto), system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", var(--font-roboto-mono), ui-monospace, monospace;
+  --font-heading: var(--font-space-grotesk), sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* shadcn/ui-compatible tokens, mapped onto the palette above. New
      components should be built from shadcn/ui primitives in

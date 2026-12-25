@@ -16,13 +16,13 @@ export function ArchitectureGapPanel() {
 
   if (selections.length === 0) {
     return (
-      <div className="bg-gray-50 border-t border-gray-200 p-8">
+      <div className="bg-[var(--color-surface)] border-t border-[var(--color-border)] p-8">
         <div className="max-w-7xl mx-auto text-center">
           <div className="text-4xl mb-3">📊</div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2">
             Maturity Gap Analysis
           </h3>
-          <p className="text-gray-600">
+          <p className="text-[var(--color-text-secondary)]">
             Select architecture options above to see how they align with your current capability maturity.
           </p>
         </div>
@@ -59,43 +59,43 @@ export function ArchitectureGapPanel() {
   }, {} as Record<string, { archLayerName: string; choiceLabel: string; gaps: typeof gaps }>);
 
   return (
-    <div className="bg-gray-50 border-t border-gray-200 p-8">
+    <div className="bg-[var(--color-surface)] border-t border-[var(--color-border)] p-8">
       <div className="max-w-7xl mx-auto">
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">
+        <h3 className="text-xl font-semibold text-[var(--color-text-primary)] mb-4">
           Capability Maturity Alignment
         </h3>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => void evaluateFit()} disabled={fitStatus === 'loading'} className="rounded-full border border-[var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] disabled:opacity-50">
             {fitStatus === 'loading' ? 'Evaluating business fit…' : 'Refresh contextual fit'}
           </button>
-          {fit && <span className="text-xs text-gray-600">{fit.filter((item) => item.score >= 3 && item.confidence >= 0.5).length} selections strongly support your stated priorities.</span>}
-          {fitStatus === 'error' && <span className="text-xs text-amber-700">Business-fit evaluation is unavailable; maturity analysis remains deterministic.</span>}
+          {fit && <span className="text-xs text-[var(--color-text-secondary)]">{fit.filter((item) => item.score >= 3 && item.confidence >= 0.5).length} selections strongly support your stated priorities.</span>}
+          {fitStatus === 'error' && <span className="text-xs text-[var(--color-warning)]">Business-fit evaluation is unavailable; maturity analysis remains deterministic.</span>}
         </div>
 
         {/* Summary bar */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+        <div className="bg-[var(--color-card)] rounded-lg border border-[var(--color-border)] p-4 mb-6">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                <span className="text-sm font-medium text-gray-700">
+                <div className="w-3 h-3 rounded-full bg-[var(--color-success)]"></div>
+                <span className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {addressedCount} addressed
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                <span className="text-sm font-medium text-gray-700">
+                <div className="w-3 h-3 rounded-full bg-[var(--color-text-muted)]"></div>
+                <span className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {neutralCount} neutral
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                <span className="text-sm font-medium text-gray-700">
+                <div className="w-3 h-3 rounded-full bg-[var(--color-warning)]"></div>
+                <span className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {gapCount} gaps
                 </span>
               </div>
             </div>
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-[var(--color-text-secondary)]">
               {selections.length} of 14 layers selected
             </div>
           </div>
@@ -110,32 +110,32 @@ export function ArchitectureGapPanel() {
             return (
               <div
                 key={layerNum}
-                className={`bg-white rounded-lg border-2 p-4 ${
-                  hasGap ? 'border-red-200' : allAddressed ? 'border-green-200' : 'border-yellow-200'
+                className={`bg-[var(--color-card)] rounded-lg border-2 p-4 ${
+                  hasGap ? 'border-[var(--color-warning)]' : allAddressed ? 'border-[var(--color-success)]' : 'border-[var(--color-border)]'
                 }`}
               >
                 <div className="flex items-start justify-between mb-2">
                   <div>
-                    <div className="text-xs font-mono text-gray-500">{layerNum}</div>
-                    <div className="font-semibold text-sm text-gray-900">{archLayerName}</div>
+                    <div className="text-xs font-mono text-[var(--color-text-secondary)]">{layerNum}</div>
+                    <div className="font-semibold text-sm text-[var(--color-text-primary)]">{archLayerName}</div>
                   </div>
                   <div className={`text-xs font-bold px-2 py-1 rounded ${
-                    hasGap ? 'bg-red-100 text-red-700' : allAddressed ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                    hasGap ? 'bg-[var(--color-warning-bg)] text-[var(--color-warning)]' : allAddressed ? 'bg-[var(--color-success-bg)] text-[var(--color-success)]' : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
                   }`}>
                     {hasGap ? 'Gap' : allAddressed ? 'Ready' : 'Near'}
                   </div>
                 </div>
-                <div className="text-xs text-gray-600 mb-3">
+                <div className="text-xs text-[var(--color-text-secondary)] mb-3">
                   Selected: <span className="font-medium">{choiceLabel}</span>
                 </div>
                 <div className="space-y-2">
                   {layerGaps.map((gap) => (
                     <div key={`${gap.archLayerNum}-${gap.maturityLayerNum}-${gap.choiceLabel}`} className="flex items-center justify-between text-xs">
-                      <span className="text-gray-600">{gap.maturityLayerName}</span>
+                      <span className="text-[var(--color-text-secondary)]">{gap.maturityLayerName}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-gray-500">L{gap.currentLevel} → L{gap.requiredLevel}</span>
+                        <span className="text-[var(--color-text-secondary)]">L{gap.currentLevel} → L{gap.requiredLevel}</span>
                         <div className={`w-2 h-2 rounded-full ${
-                          gap.status === 'addressed' ? 'bg-green-500' : gap.status === 'neutral' ? 'bg-yellow-500' : 'bg-red-500'
+                          gap.status === 'addressed' ? 'bg-[var(--color-success)]' : gap.status === 'neutral' ? 'bg-[var(--color-text-muted)]' : 'bg-[var(--color-warning)]'
                         }`}></div>
                       </div>
                     </div>

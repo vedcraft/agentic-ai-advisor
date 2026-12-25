@@ -21,5 +21,5 @@ export function Providers() {
 export function Contact() {
   return PRIVACY_EMAIL
     ? <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
-    : <span>{LEGAL_ENTITY} through <a href="https://vedcraft.ai">vedcraft.ai</a></span>;
+    : <span>{LEGAL_ENTITY} through <a href="https://vedcraft.com/contact-us/">vedcraft.com</a></span>;
 }

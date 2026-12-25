@@ -17,5 +17,7 @@ CREATE TABLE IF NOT EXISTS data_deletion_requests (
 CREATE TABLE IF NOT EXISTS user_memory_scopes (
   user_id uuid NOT NULL,
   memory_user_id varchar(64) NOT NULL,
-  PRIMARY KEY (user_id, memory_user_id)
+  -- 'server' for the deployment's Mem0 key, otherwise a fingerprint of the user's own key.
+  key_id varchar(64) NOT NULL,
+  PRIMARY KEY (user_id, memory_user_id, key_id)
 );

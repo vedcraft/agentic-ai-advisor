@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       <li><strong>Opt out of sale or sharing and limit use of sensitive information</strong>: not applicable, as we do neither.</li>
       <li><strong>No discrimination</strong> for exercising any right.</li>
     </ul>
-    <p>Use the <Link href="/account">Privacy page</Link> to download or delete your data yourself. Deletion there covers the application database, workspace memory and this browser. To delete your sign-in account, to remove data held in logs or traces, or for any other request, contact <Contact />. We will verify that you control the account and respond within 45 days, or tell you why we need more time. An authorized agent may make a request with your written permission.</p>
+    <p>Use the <Link href="/account">Privacy page</Link> to download or delete your data yourself. Deletion there covers the application database, workspace memory and this browser. Memory saved before self-service deletion was introduced, from a browser other than the one you delete from, cannot be matched automatically. To have it removed, to delete your sign-in account, to remove data held in logs or traces, or for any other request, contact <Contact />. We will verify that you control the account and respond within 45 days, or tell you why we need more time. An authorized agent may make a request with your written permission.</p>
     <h2>Children</h2>
     <p>The service is for adults aged 18 and over.</p>
     <h2>Security and changes</h2>

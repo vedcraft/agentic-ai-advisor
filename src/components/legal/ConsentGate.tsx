@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import { LEGAL_ENTITY, TERMS_VERSION } from '@/lib/legal';
+import { useEffect, useState } from 'react';
+import { LEGAL_ENTITY, TERMS_REQUIRED_HEADER, TERMS_VERSION } from '@/lib/legal';
 
 // Readable or usable without accepting: the notices themselves, and data export and deletion.
 const OPEN_PATHS = new Set(['/terms', '/privacy', '/account']);
@@ -14,6 +14,20 @@ export function ConsentGate({ accepted, children }: { accepted: boolean; childre
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  // Acceptance can lapse while a tab is open (new terms, or deletion elsewhere): reload to show this dialog.
+  useEffect(() => {
+    if (!accepted) return;
+    const original = window.fetch;
+    const watched: typeof fetch = async (...args) => {
+      const response = await original(...args);
+      if (response.status === 403 && response.headers.has(TERMS_REQUIRED_HEADER)) window.location.reload();
+      return response;
+    };
+    window.fetch = watched;
+    return () => { if (window.fetch === watched) window.fetch = original; };
+  }, [accepted]);
+
   if (accepted || OPEN_PATHS.has(pathname)) return children;
 
   const accept = async () => {

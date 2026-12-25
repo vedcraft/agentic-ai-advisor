@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { CONSENT_COOKIE, consentCookie, hasAcceptedTerms, validConsentCookie } from '@/lib/consent';
+import { TERMS_REQUIRED_HEADER } from '@/lib/legal';
 
 export async function proxy(request: NextRequest) {
   const authResponse = await auth0.middleware(request);
@@ -19,7 +20,7 @@ export async function proxy(request: NextRequest) {
     const cookie = request.cookies.get(CONSENT_COOKIE)?.value;
     if (validConsentCookie(subject, cookie)) return authResponse;
     if (!await hasAcceptedTerms(subject, cookie)) {
-      return NextResponse.json({ error: 'Accept the Terms and Conditions to continue.', code: 'terms_required' }, { status: 403 });
+      return NextResponse.json({ error: 'Accept the Terms and Conditions to continue.', code: 'terms_required' }, { status: 403, headers: { [TERMS_REQUIRED_HEADER]: '1' } });
     }
     authResponse.cookies.set(consentCookie(subject));
     return authResponse;

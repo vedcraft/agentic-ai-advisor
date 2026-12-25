@@ -1,5 +1,7 @@
 // Bump TERMS_VERSION whenever the Terms or Privacy Policy change materially: every user is asked to accept again.
 export const TERMS_VERSION = '2026-12-25';
+/** Set on API responses refused for lack of acceptance, so that an open tab can ask again. */
+export const TERMS_REQUIRED_HEADER = 'x-terms-required';
 export const LEGAL_ENTITY = 'Vedcraft LLC';
 export const PRIVACY_EMAIL = process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL?.trim() || '';
 

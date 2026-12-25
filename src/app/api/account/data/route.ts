@@ -37,6 +37,7 @@ export async function DELETE(request: NextRequest) {
   if (input.confirm !== 'DELETE') return NextResponse.json({ error: 'Type DELETE to confirm.' }, { status: 400 });
   const outcome = await deleteAccountData(input.account, input.options);
   const response = NextResponse.json(outcome, { status: outcome.complete ? 200 : 502 });
-  if (outcome.complete) response.cookies.delete(CONSENT_COOKIE);
+  // Acceptance is revoked with the data, so the cached cookie must not let anything be saved again.
+  if (outcome.appDataRemoved) response.cookies.delete(CONSENT_COOKIE);
   return response;
 }

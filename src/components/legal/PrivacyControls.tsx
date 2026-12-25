@@ -115,9 +115,9 @@ export function PrivacyControls() {
           <label className="mt-4 block text-sm">Type DELETE to confirm
             <input value={confirm} onChange={(event) => setConfirm(event.target.value)} className="mt-1.5 block w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-2.5" />
           </label>
-          <button type="button" disabled={busy || confirm !== 'DELETE'} onClick={remove} className="mt-4 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Working…' : 'Delete my data'}</button>
+          <button type="button" disabled={busy || confirm !== 'DELETE'} onClick={remove} className="mt-4 rounded-lg bg-[var(--color-destructive)] px-4 py-2.5 text-sm font-semibold text-[var(--color-destructive-foreground)] disabled:opacity-50">{busy ? 'Working…' : 'Delete my data'}</button>
         </section>
-        {message && <p role="alert" className="mt-4 text-sm text-red-600">{message}</p>}
+        {message && <p role="alert" className="mt-4 text-sm font-medium text-[var(--color-destructive)]">{message}</p>}
         {partial && <button type="button" onClick={finish} className="mt-3 text-sm underline">Clear this browser and log out without retrying</button>}
       </div>
     </main>

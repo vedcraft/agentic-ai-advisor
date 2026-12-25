@@ -35,7 +35,7 @@ export function Header() {
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-[9px] w-[9px] rounded-[2px] bg-[var(--color-signal)]" />
             <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">
-              Vedcraft · Agentic AI Advisory
+              Vedcraft · Agentic AI Advisor
             </span>
           </div>
           <div className="mt-[7px] flex flex-wrap items-baseline gap-[11px]">
@@ -109,13 +109,13 @@ export function Header() {
               </div>
               <div className="mt-1.5 flex items-center justify-start sm:justify-end gap-[7px] font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--color-text-primary)]">
                 <span>Azure {stackMix.azure}</span>
-                <span className="text-[#CFCFD4]">/</span>
+                <span className="text-[var(--color-text-muted)]">/</span>
                 <span>AWS {stackMix.aws}</span>
-                <span className="text-[#CFCFD4]">/</span>
+                <span className="text-[var(--color-text-muted)]">/</span>
                 <span>GCP {stackMix.gcp}</span>
                 {stackMix.cross > 0 && (
                   <>
-                    <span className="text-[#CFCFD4]">/</span>
+                    <span className="text-[var(--color-text-muted)]">/</span>
                     <span>OSS {stackMix.cross}</span>
                   </>
                 )}
@@ -134,9 +134,9 @@ export function Header() {
                 </div>
                 <div className="mt-1.5 flex items-center justify-start sm:justify-end gap-[7px] font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--color-text-primary)]">
                   <span>{decided} ADRs</span>
-                  <span className="text-[#CFCFD4]">/</span>
+                  <span className="text-[var(--color-text-muted)]">/</span>
                   <span>{highImpact} high-impact</span>
-                  <span className="text-[#CFCFD4]">/</span>
+                  <span className="text-[var(--color-text-muted)]">/</span>
                   <span>{domains.length} domains</span>
                 </div>
                 <div className="mt-1 text-[10.5px] text-[var(--color-text-dim)]">

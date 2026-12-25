@@ -7,9 +7,9 @@ import { auth0 } from '@/lib/auth0';
 import { ConsentGate } from '@/components/legal/ConsentGate';
 import { CONSENT_COOKIE, hasAcceptedTerms } from '@/lib/consent';
 
-const siteTitle = 'Vedcraft · Agentic AI Advisory';
+const siteTitle = 'Vedcraft · Agentic AI Advisor';
 const siteDescription = 'Vedcraft’s publication-grade advisor for agentic AI business cases, capability maturity, and technology choices.';
-const siteUrl = 'https://vedcraft.ai';
+const siteUrl = 'https://agentic-advisor.vedcraft.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -23,40 +23,41 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/advisor-architecture.svg',
-        width: 1200,
-        height: 360,
+        // Served to signed-out crawlers; src/proxy.ts redirects other public files.
+        url: '/icon.png',
+        width: 512,
+        height: 512,
         alt: siteTitle,
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: siteTitle,
     description: siteDescription,
-    images: ['/advisor-architecture.svg'],
+    images: ['/icon.png'],
   },
 };
 
-const lexendDeca = localFont({
-  src: '../../public/fonts/lexend-deca-latin.woff2',
-  variable: '--font-lexend-deca',
+const spaceGrotesk = localFont({
+  src: '../../public/fonts/space-grotesk-latin.woff2',
+  variable: '--font-space-grotesk',
   display: 'swap',
-  weight: '400 700',
+  weight: '300 700',
 });
 
-const roboto = localFont({
-  src: '../../public/fonts/roboto-latin.woff2',
-  variable: '--font-roboto',
+const inter = localFont({
+  src: '../../public/fonts/inter-latin.woff2',
+  variable: '--font-inter',
   display: 'swap',
-  weight: '400 700',
+  weight: '100 900',
 });
 
-const robotoMono = localFont({
-  src: '../../public/fonts/roboto-mono-latin.woff2',
-  variable: '--font-roboto-mono',
+const jetbrainsMono = localFont({
+  src: '../../public/fonts/jetbrains-mono-latin.woff2',
+  variable: '--font-jetbrains-mono',
   display: 'swap',
-  weight: '400 700',
+  weight: '100 800',
 });
 
 export default async function RootLayout({
@@ -67,8 +68,9 @@ export default async function RootLayout({
   const session = await auth0.getSession();
   const accepted = !session || await hasAcceptedTerms(session.user.sub, (await cookies()).get(CONSENT_COOKIE)?.value);
   return (
-    <html lang="en" data-account={session?.user.sub}>
-      <body className={`${lexendDeca.variable} ${roboto.variable} ${robotoMono.variable} antialiased`}>
+    // Font variables go on <html>: the theme tokens in globals.css resolve them at :root.
+    <html lang="en" data-account={session?.user.sub} className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="antialiased">
         {session?.user && <AppHeader account={session.user.name || session.user.email} />}
         <ConsentGate accepted={accepted}>{children}</ConsentGate>
       </body>

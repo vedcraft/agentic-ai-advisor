@@ -56,7 +56,7 @@ export function ConsentGate({ accepted, children }: { accepted: boolean; childre
           <input type="checkbox" autoFocus checked={checked} onChange={(event) => setChecked(event.target.checked)} className="mt-1 h-4 w-4" />
           <span>I am at least 18 years old, and I agree to the <Link href="/terms" target="_blank" className="underline">Terms and Conditions</Link> and <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link>.</span>
         </label>
-        {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm font-medium text-[var(--color-destructive)]">{error}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <button type="button" disabled={!checked || saving} onClick={accept} className="rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Saving…' : 'Accept and continue'}</button>
           <a href="/auth/logout" className="text-sm underline">Decline and log out</a>

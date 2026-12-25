@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: Vedcraft Agentic AI Advisory
+name: Vedcraft Agentic AI Advisor
 description: A calm, decision-oriented advisory workspace for enterprise agentic AI, with cool grey surfaces, one signal blue and editorial hierarchy.
 colors:
   primary: "#2454ff"
@@ -38,51 +38,51 @@ colors:
     on-surface-muted: "#98a0b0"
 typography:
   display:
-    fontFamily: Lexend Deca
+    fontFamily: Space Grotesk
     fontSize: 50px
     fontWeight: 600
     lineHeight: 1.12
     letterSpacing: -0.04em
   display-mobile:
-    fontFamily: Lexend Deca
+    fontFamily: Space Grotesk
     fontSize: 36px
     fontWeight: 600
     lineHeight: 1.12
     letterSpacing: -0.04em
   headline:
-    fontFamily: Lexend Deca
+    fontFamily: Space Grotesk
     fontSize: 23px
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: -0.025em
   title:
-    fontFamily: Lexend Deca
+    fontFamily: Space Grotesk
     fontSize: 17px
     fontWeight: 600
     lineHeight: 1.3
   body-lg:
-    fontFamily: Roboto
+    fontFamily: Inter
     fontSize: 18px
     fontWeight: 400
     lineHeight: 1.55
   body-md:
-    fontFamily: Roboto
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.7
   body-sm:
-    fontFamily: Roboto
+    fontFamily: Inter
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.65
   eyebrow:
-    fontFamily: Roboto Mono
+    fontFamily: JetBrains Mono
     fontSize: 11px
     fontWeight: 700
     lineHeight: 1.4
     letterSpacing: 0.14em
   label-caps:
-    fontFamily: Roboto Mono
+    fontFamily: JetBrains Mono
     fontSize: 9px
     fontWeight: 700
     lineHeight: 1.4
@@ -169,7 +169,7 @@ components:
     padding: 12px
 ---
 
-# Vedcraft Agentic AI Advisory
+# Vedcraft Agentic AI Advisor
 
 ## Overview
 
@@ -197,11 +197,11 @@ Cool greys carry the interface. One signal blue marks what can be acted on.
 
 ## Typography
 
-Three roles, three families.
+Three roles, three families, shared with vedcraft.com.
 
-- **Lexend Deca** for headings and figures: semibold with tight tracking on large sizes.
-- **Roboto** for body text and controls.
-- **Roboto Mono** for eyebrows, step numbers and small uppercase labels. This is the product's signature detail; use it for wayfinding, not for sentences.
+- **Space Grotesk** for headings and figures: semibold with tight tracking on large sizes.
+- **Inter** for body text and controls.
+- **JetBrains Mono** for eyebrows, step numbers and small uppercase labels. This is the product's signature detail; use it for wayfinding, not for sentences.
 
 Product screens are dense: 14px for card copy and 12px in chat and forms. Reserve the display size for the dashboard headline.
 
@@ -241,10 +241,10 @@ Short and functional: about 150ms color, border and shadow transitions, a 300ms 
 
 ## Components
 
-- **App header:** sticky, 56px, bottom outline. Product name on the left; Workspaces, Settings, Privacy and Log out on the right.
+- **App header:** sticky, 56px, bottom outline. Vedcraft logo, `vedcraft` wordmark and product name on the left, using `VedcraftBrand`; Workspaces, Settings, Privacy and Log out on the right.
 - **Journey card:** round numbered marker, optional "Start here" badge, headline, purpose, divider, outcome label and a text action with an arrow. The recommended card has a blue outline.
 - **Setup banner:** shown when no AI key is set. A 2px blue outline on the blue container color, a title, one sentence, an "Open Settings" button and a short note on how the key is handled.
-- **Tabs:** text in Lexend Deca with a 3px blue underline on the active tab.
+- **Tabs:** text in Space Grotesk with a 3px blue underline on the active tab.
 - **Master-detail list:** number, name, short description, a status dot and a value badge. The selected row is highlighted.
 - **Copilot panel:** title and controls on top, scrolling messages, then an "AI settings" link, the "Search Agentic Knowledge Base" checkbox (on by default, home page only) and an input with a Send button. User messages are blue-tinted and inset from the left; answers are neutral and inset from the right. Empty state offers three starter questions.
 - **Inputs:** outlined; focus shows a blue border with a soft 3px blue ring.

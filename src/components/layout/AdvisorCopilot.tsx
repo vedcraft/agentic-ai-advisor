@@ -53,6 +53,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
   const [knowledgeBase, setKnowledgeBase] = useState(true);
   const needsModel = useModelSettingsStore((settings) => settings.loaded && !settings.configured && !settings.credential);
   const openSettings = useModelSettingsStore((settings) => settings.openSettings);
+  const settingsOpen = useModelSettingsStore((settings) => settings.open);
   const neonDatabaseUrl = useModelSettingsStore((settings) => settings.neonDatabaseUrl);
   const [chats, setChats] = useState<Chats>({ activeId: '', threads: [] });
   const [loadedKey, setLoadedKey] = useState('');
@@ -157,7 +158,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
     finally { setPending(false); }
   };
 
-  return <div className="fixed bottom-5 right-5 z-50 print:hidden">
+  return <div className={'fixed bottom-5 right-5 z-50 print:hidden' + (settingsOpen ? ' hidden' : '')}>
     {open && <section role="dialog" aria-label="Aura Assistant" className={(fullscreen ? 'fixed inset-3 sm:inset-5 ' : 'mb-3 h-[min(650px,calc(100vh-7rem))] w-[min(430px,calc(100vw-2.5rem))] ') + 'flex overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl'}>
       {fullscreen && historyOpen && <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--color-border)] bg-[var(--color-surface-alt)] sm:flex" aria-label="Conversation history">
         <div className="border-b border-[var(--color-border)] p-3"><button type="button" onClick={newChat} className="w-full rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-white">+ New chat</button></div>

@@ -1,8 +1,7 @@
 import { useModelSettingsStore } from '@/store/model-settings-store';
 
 /** Send only the credentials needed by a first-party route. */
-export function sessionAiKeyHeaders(scope: 'recommend' | 'research' | 'typesafe' | 'decision' | 'memory' | 'storage' | 'chat' | 'observe'): Record<string, string> {
-  const state = useModelSettingsStore.getState();
+export function sessionAiKeyHeaders(scope: 'recommend' | 'research' | 'typesafe' | 'decision' | 'memory' | 'storage' | 'chat' | 'observe', state = useModelSettingsStore.getState()): Record<string, string> {
   if (scope === 'storage') return state.neonDatabaseUrl ? { 'x-neon-database-url': state.neonDatabaseUrl } : {};
   const entries: Array<[string, string]> = [['x-observability-provider', state.observabilityProvider]];
   if (state.observabilityProvider !== 'none') {

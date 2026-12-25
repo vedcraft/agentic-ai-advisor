@@ -7,7 +7,7 @@
 ## About
 
 The **Agentic AI Advisor** is an engineering advisory toolkit that turns a handful of
-business inputs into a CFO-grade business case for adopting Agentic and Generative
+business inputs into a CxO-grade business case for adopting Agentic and Generative
 AI. In one workspace it produces:
 
 - **Business case & ROI** — per-use-case ROI, 3-year NPV, payback period, and

@@ -15,6 +15,47 @@ The **Agentic AI Advisor** turns a small set of business inputs into a defensibl
 - **Tailored portfolio:** Optional OpenAI, Gemini, or Azure OpenAI generation from business context, priorities, and constraints.
 - **Reference architecture:** A 14-layer builder with maturity-gap analysis, generated diagram, and bill of materials.
 
+## Key Capabilities
+
+### Enterprise Reference Architecture Formulation
+
+> A guided workflow for engineering leaders to build, assess current-state architecture and organizational readiness, and formulate a target-state Agentic AI architecture.
+
+- **11-Layer Maturity Assessment:** Evaluate current readiness and priority gaps across four core domains (Control Plane, Enterprise Context, Agentic Mesh, and Governance), mapped to an Agentic Transformation ladder.
+- **Architecture Decision Register (ADRs):** Review, compare, and record 28 high-impact decisions across cloud topology, sovereignty, gateways, model sourcing, and security with explicit trade-offs.
+- **Vendor-Neutral Tech Stack Selection:** Map each of the 11 capability layers to preferred cloud and tooling options (Azure, AWS, GCP, or pluggable third-party providers) while maintaining portability.
+- **Decision-Backed 14-Layer Reference Architecture:** Automatically project your ADR and tech stack choices into a 5-plane, 14-layer target architecture diagram with a closed feedback loop.
+- **Executive Traceability:** Connect business case assumptions, maturity baselines, and target architecture decisions into a share-ready executive summary
+
+### Enterprise Control Plane Blueprint
+
+> Elevating enterprise-level building blocks for Agentic AI governance.
+
+A dedicated target operating architecture view for discovering, governing, and improving enterprise agents at scale. *(Blueprint view only: does not act as a live registry, gateway, policy editor, or runtime.)*
+
+- **Governed Operating Loop:** `Discover` → `Authorize` → `Execute` → `Observe` → `Improve`
+- **Agent Registry & Control Center:** System of record for agent ownership, lifecycle, risk tier, guardrails, and scorecards.
+- **MCP Registry:** Governed inventory of MCP servers, exposed tools, endpoints, scopes, and version history.
+- **Enterprise Skills Registry:** Versioned, reusable skills mapped to approved MCP tools, instructions, and promotion evidence.
+
+### AI Software Factory
+
+> A guided, evidence-driven delivery loop based on Anthropic's **[AI-SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)** for building an AI-native software factory practices in an enterprise with **bounded autonomy**.
+
+- **Six-Stage Governed Lifecycle:** Progress from *Plan, Design, Build, Test, Deploy,* and *Maintain* in a closed learning loop where humans govern every gate.
+- **Artifact-Driven Handoffs:** Every stage commits a reviewed Markdown artifact (`intent.md` → `spec.md` → `plan.md + diff` → test/eval evidence → release record → incident record) that feeds the next stage with full traceability.
+- **Risk-Scored Scope Selection:** Evaluate candidate work areas across *Verify*, *Reproduce*, and *Blast Radius* before allowing agents to touch a repository.
+- **Decision-Model Charter Pressure-Testing:** Automatically assess autonomy tier (starting at supervised Level 4), pilot readiness, and missing evidence with a deterministic checklist fallback.
+- **Skills vs. Hard Guardrails:** Separate advisory skills from non-negotiable enforcement rules (required tests, protected paths, secret scanning, and release approvals).
+- **Vendor-Neutral Execution:** Ground the factory in Advisor-seeded use cases or your own enterprise scenarios without locking into a single model or CI/CD provider.
+
+### In-Wizard AI Assistant (CopilotKit)
+
+> Always-on AI Assistant grounded in enterprise context using the **Enterprise Context Graph**.
+
+- A context-aware **CopilotKit** assistant runs alongside every guided wizard step (Use Cases, Maturity Assessment, ADRs, Tech Stack, Reference Architecture, and AI Software Factory stages).
+- It reads live workspace state via `useAgentContext`, invokes Zod-validated backend tools (`saveMemory`, `retrieveMemory`, `queryEnterpriseContextGraph`), and proposes structured updates via `useFrontendTool` with human-in-the-loop approval before committing stage artifacts.
+
 ## Tech Stack
 
 ### Core Application
@@ -32,35 +73,29 @@ The **Agentic AI Advisor** turns a small set of business inputs into a defensibl
 | **State & Validation** | Zustand 5, Zod |
 | **Data Visualization** | Recharts |
 
-### AI Agent Assitant & Integrations
-
-- **LLM Providers (Configurable, customize as per your stack):** OpenAI, Google Gemini, Azure OpenAI (via AI SDK Azure)
-- **Agent Runtime & Protocols:** CopilotKit Runtime, Model Context Protocol (MCP)
-- **Decision & Research (Configurable):** TypeSafe / Jev, Microsoft Decision-1, Tavily
+### AI Agent Assistant & Integrations
 
 ![CopilotKit](https://img.shields.io/badge/CopilotKit-Agent_Runtime-6B46C1)
 ![MCP](https://img.shields.io/badge/Model_Context_Protocol-2F6FEB)
 
+- **LLM Providers (Configurable, bring your own):** OpenAI, Google Gemini, Azure OpenAI (via AI SDK Azure)
+- **Agent Runtime & Protocols:** CopilotKit Runtime, Model Context Protocol (MCP)
+- **Decision & Research (Optional):** TypeSafe / Jev, Microsoft Decision-1, Tavily
+
 ### Data & Memory
-
-> Data storage for this application (PostgreSQL using Neon) and Agentic Memory (short-term and long-term memory) provides optionality to ensure configurability as per your choice. For example - you can choose *Mem0* or any other memory & context provider.  
-
-- **Relational Persistence (Pluggable, bring your own):** Neon PostgreSQL with versioned migrations (browser local storage fallback)
-- **Workspace Memory (Pluggable, choose one):** Mem0, Zep
-- **Context Graphs (Pluggable, choose one):** Neo4j, FalkorDB, Graphify Cloud (MCP)
 
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Neon](https://img.shields.io/badge/Neon_Postgres-00E699)
 ![Neo4j](https://img.shields.io/badge/Neo4j-4581C3?logo=neo4j&logoColor=white)
 ![Mem0](https://img.shields.io/badge/Mem0-Memory_Store-111111)
 
+> Data storage (Neon PostgreSQL) and Agentic AI memory (short-term and long-term) are modular and configurable. Swap in Mem0 or another supported memory and context provider to fit your environment.
+
+- **Relational Persistence (Pluggable, bring your own):** Neon PostgreSQL with versioned migrations (browser local storage fallback)
+- **Workspace Memory (Pluggable, choose one):** Mem0, Zep
+- **Context Graphs (Pluggable, choose one):** Neo4j, FalkorDB, Graphify Cloud (MCP)
+
 ### Infrastructure & Observability
-
-> Observability is configurable and you can choose any supported provider.
-
-- **Tracing & Telemetry (Pluggable, choose one):** Langfuse, Braintrust
-- **Runtime & Hosting:** Node.js 22+, Vercel
-- **Security & Tooling:** HTTP Basic authentication, ESLint 9
 
 ![Langfuse](https://img.shields.io/badge/Langfuse-Tracing-111111)
 ![Braintrust](https://img.shields.io/badge/Braintrust-Tracing-111111)
@@ -69,6 +104,12 @@ The **Agentic AI Advisor** turns a small set of business inputs into a defensibl
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white)
 ![ESLint](https://img.shields.io/badge/ESLint-9-4B32C3?logo=eslint&logoColor=white)
 
+> Observability is optional and configurable. Bring any supported tracing provider.
+
+- **Tracing & Telemetry (Pluggable, choose one):** Langfuse, Braintrust (via OpenTelemetry OTLP)
+- **Runtime & Hosting:** Node.js 22+, Vercel
+- **Security & Tooling:** HTTP Basic authentication, ESLint 9
+
 ## Getting Started
 
 ```bash
@@ -76,4 +117,3 @@ yarn install   # install dependencies
 yarn dev       # start dev server on http://localhost:3000
 yarn build     # production build
 yarn start     # serve production build
-```

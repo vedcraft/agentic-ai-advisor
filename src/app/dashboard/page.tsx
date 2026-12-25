@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ModelSetupBanner } from '@/components/dashboard/ModelSetupBanner';
+import { AdvisorCopilot } from '@/components/layout/AdvisorCopilot';
 import { WorkspaceManager } from '@/components/dashboard/WorkspaceManager';
 
 const journeys = [
@@ -46,6 +48,8 @@ export default function DashboardPage() {
         <p className="mt-5 text-base leading-7 text-[var(--color-text-secondary)] sm:text-lg">Follow these four journeys in order, or open the one you need today. Each journey leads to a concrete decision or plan.</p>
       </div>
 
+      <ModelSetupBanner />
+
       <section className="mt-10" aria-labelledby="journeys-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <h2 id="journeys-heading" className="font-[family-name:var(--font-heading)] text-xl font-semibold">Four journeys</h2>
@@ -76,5 +80,6 @@ export default function DashboardPage() {
         <div className="border-t border-[var(--color-border)] px-5 pb-5 [&_section]:mt-5"><WorkspaceManager /></div>
       </details>
     </div>
+    <AdvisorCopilot home />
   </main>;
 }

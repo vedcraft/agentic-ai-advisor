@@ -1,0 +1,54 @@
+{
+  "name": "agentic-ai-advisor",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "db:migrate": "node --env-file=.env scripts/migrate.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test:journey": "node --test --experimental-strip-types tests/journey.test.ts tests/journey-state.test.ts",
+    "test:adrs": "node --test --experimental-strip-types tests/adrs.test.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/amazon-bedrock": "3",
+    "@ai-sdk/azure": "^3.0.147",
+    "@auth0/nextjs-auth0": "^4",
+    "@copilotkit/runtime": "1.84.0",
+    "@langfuse/otel": "^6.1.1",
+    "@langfuse/tracing": "^6.1.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@neondatabase/serverless": "^1.1.0",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.205.0",
+    "@opentelemetry/sdk-trace-base": "^2.2.0",
+    "@typesafe-ai/sdk": "^0.6.0",
+    "ai": "5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "falkordb": "^7",
+    "mem0ai": "^3.3.0",
+    "neo4j-driver": "^6",
+    "next": "16.5.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "recharts": "^3.9.1",
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* Don't scan documentation for class names. Markdown like AGENT.md documents
+   placeholder utilities (e.g. `text-[var(--color-...)]`) that Tailwind would
+   otherwise turn into invalid CSS, breaking the build. */
+@source not "../../**/*.md";
+
+@theme inline {
+  --color-signal: #2454ff;
+  --color-signal-dark: #173bb8;
+  --color-circuit: #0e9384;
+  --color-paper: #e8e9ec;
+  --color-ink: #12151c;
+  --color-wire: #cbcdd4;
+  --color-slate: #565a66;
+  --color-card-surface: #f7f8fa;
+  --color-primary: #2454ff;
+  --color-primary-light: #6d92ff;
+  --color-primary-bg: #e7edff;
+  --color-success: #0e9384;
+  --color-success-bg: #dff3ef;
+  --color-warning: #a56a00;
+  --color-warning-bg: #fff2d8;
+  --color-surface: #e8e9ec;
+  --color-surface-alt: #f7f8fa;
+  --color-border: #cbcdd4;
+  --color-border-light: #dfe1e6;
+  --color-text-primary: #12151c;
+  --color-text-secondary: #565a66;
+  --color-text-muted: #7b808d;
+  --color-text-label: #565a66;
+  --color-text-dim: #565a66;
+  --font-heading: "Space Grotesk", var(--font-lexend-deca), sans-serif;
+  --font-body: Inter, var(--font-roboto), system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", var(--font-roboto-mono), ui-monospace, monospace;
+
+  /* shadcn/ui-compatible tokens, mapped onto the palette above. New
+     components should be built from shadcn/ui primitives in
+     src/components/ui (see AGENT.md "Component conventions"); these
+     tokens let bg-background/text-muted-foreground/etc. resolve to this
+     app's brand colors instead of shadcn's own defaults. */
+  --color-background: #e8e9ec;
+  --color-foreground: var(--color-text-primary);
+  --color-card: #f7f8fa;
+  --color-card-foreground: var(--color-text-primary);
+  --color-popover: #f7f8fa;
+  --color-popover-foreground: var(--color-text-primary);
+  --color-primary-foreground: #f7f8fa;
+  --color-secondary: #f7f8fa;
+  --color-secondary-foreground: var(--color-text-primary);
+  --color-muted: #e8e9ec;
+  --color-muted-foreground: var(--color-slate);
+  --color-accent: #f7f8fa;
+  --color-accent-foreground: var(--color-text-primary);
+  --color-destructive: var(--color-primary);
+  --color-destructive-foreground: #f7f8fa;
+  --color-input: var(--color-border);
+  --color-ring: var(--color-primary);
+  --color-chart-1: var(--color-primary);
+  --color-chart-2: var(--color-success);
+  --color-chart-3: var(--color-warning);
+  --color-chart-4: #4338CA;
+  --color-chart-5: var(--color-text-primary);
+  --radius: 0.625rem;
+}
+
+:root {
+  --bg: #e8e9ec;
+  --fg: #12151c;
+  --muted: #565a66;
+  --line: #cbcdd4;
+  --accent: #2454ff;
+  --color-focus-ring: #2454ff;
+  --color-signal-rgb: 36, 84, 255;
+}
+
+[data-theme='dark'] {
+  --bg: #0d1016;
+  --fg: #eceef2;
+  --muted: #98a0b0;
+  --line: #262b36;
+  --accent: #6d92ff;
+  --color-signal: #6d92ff;
+  --color-signal-dark: #9db4ff;
+  --color-circuit: #35b5a4;
+  --color-paper: #0d1016;
+  --color-ink: #eceef2;
+  --color-wire: #262b36;
+  --color-slate: #98a0b0;
+  --color-card-surface: #141922;
+  --color-primary: #6d92ff;
+  --color-primary-light: #9db4ff;
+  --color-primary-bg: #1b2b5f;
+  --color-success: #35b5a4;
+  --color-success-bg: #123e3a;
+  --color-warning: #f0bd61;
+  --color-warning-bg: #3b2d16;
+  --color-surface: #0d1016;
+  --color-surface-alt: #141922;
+  --color-border: #262b36;
+  --color-border-light: #303744;
+  --color-text-primary: #eceef2;
+  --color-text-secondary: #c3c8d3;
+  --color-text-muted: #98a0b0;
+  --color-text-label: #98a0b0;
+  --color-text-dim: #98a0b0;
+  --color-background: #0d1016;
+  --color-foreground: #eceef2;
+  --color-card: #141922;
+  --color-card-foreground: #eceef2;
+  --color-popover: #141922;
+  --color-popover-foreground: #eceef2;
+  --color-primary-foreground: #0d1016;
+  --color-secondary: #141922;
+  --color-secondary-foreground: #eceef2;
+  --color-muted: #0d1016;
+  --color-muted-foreground: #98a0b0;
+  --color-accent: #141922;
+  --color-accent-foreground: #eceef2;
+  --color-destructive: #6d92ff;
+  --color-destructive-foreground: #0d1016;
+  --color-input: #262b36;
+  --color-ring: #6d92ff;
+  --color-chart-1: #6d92ff;
+  --color-chart-2: #35b5a4;
+  --color-chart-3: #f0bd61;
+  --color-chart-4: #9db4ff;
+  --color-chart-5: #eceef2;
+  --color-focus-ring: #6d92ff;
+  --color-signal-rgb: 109, 146, 255;
+}
+
+/* Base resets/element styles must live in @layer base so that Tailwind's
+   utility classes (mx-auto, px-*, mt-*, …) — which sit in @layer utilities —
+   are able to override them. An unlayered `* { margin:0 }` reset wins over
+   every layered utility and silently breaks all spacing/centering. */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    height: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    font-family: var(--font-body);
+    color: var(--color-text-primary);
+    background: var(--bg);
+    font-size: 16.5px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+textarea,
+input[type="text"] {
+  font-family: var(--font-body);
+}
+
+textarea:focus,
+input:focus {
+  outline: none;
+  border-color: var(--color-signal) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-signal) 18%, transparent);
+}
+
+/* Custom range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-border-light);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  cursor: pointer;
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  cursor: pointer;
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+@media print {
+  body * { visibility: hidden; }
+  [data-print-area], [data-print-area] * { visibility: visible; }
+  [data-print-area] { position: absolute; left: 0; top: 0; width: 100%; }
+}

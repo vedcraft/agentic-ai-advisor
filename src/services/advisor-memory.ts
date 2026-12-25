@@ -1,0 +1,92 @@
+import 'server-only';
+import { accountScope } from '@/lib/account-scope';
+import { MemoryClient } from 'mem0ai';
+import type { RetrievedMemoryInsight } from '@/types';
+
+const APP_ID = 'agentic-ai-advisor';
+
+type MemoryRecallResult = { status: 'ready' | 'disabled' | 'unavailable' | 'project-mismatch'; insights: RetrievedMemoryInsight[] };
+
+function client(overrideKey?: string): MemoryClient | null {
+  const apiKey = overrideKey?.trim() || process.env.MEM0_API_KEY?.trim();
+  return apiKey ? new MemoryClient({ apiKey, host: process.env.MEM0_BASE_URL?.trim() || undefined }) : null;
+}
+
+const projectChecks = new Map<string, Promise<MemoryRecallResult['status']>>();
+async function projectStatus(overrideKey?: string, overrideProjectId?: string): Promise<MemoryRecallResult['status']> {
+  const apiKey = overrideKey?.trim() || process.env.MEM0_API_KEY?.trim();
+  if (!apiKey) return 'disabled';
+  const expected = overrideProjectId?.trim() || process.env.MEM0_PROJECT_ID?.trim();
+  if (!expected) return 'ready';
+  const host = (process.env.MEM0_BASE_URL?.trim() || 'https://api.mem0.ai').replace(/\/$/, '');
+  const cacheKey = [host, apiKey, expected].join('\0');
+  let check = projectChecks.get(cacheKey);
+  if (!check) {
+    check = fetch(host + '/v1/ping/', { headers: { Authorization: 'Token ' + apiKey }, signal: AbortSignal.timeout(10_000) })
+      .then(async (response) => {
+        if (!response.ok) return 'unavailable' as const;
+        const body = await response.json() as { project_id?: string; projectId?: string };
+        const actual = body.project_id || body.projectId;
+        return actual ? actual === expected ? 'ready' as const : 'project-mismatch' as const : 'unavailable' as const;
+      }).catch(() => 'unavailable' as const);
+    projectChecks.set(cacheKey, check);
+    void check.then((status) => { if (status === 'unavailable') projectChecks.delete(cacheKey); });
+  }
+  return check;
+}
+
+export async function memoryProjectStatus(overrideKey?: string, overrideProjectId?: string): Promise<MemoryRecallResult['status']> {
+  return projectStatus(overrideKey, overrideProjectId);
+}
+
+function normalize(response: { results?: Array<{ id: string; memory?: string; data?: { memory?: string } | null; score?: number }> }): RetrievedMemoryInsight[] {
+  return (response.results ?? []).map((item) => ({
+    id: item.id,
+    text: item.memory ?? item.data?.memory ?? '',
+    ...(typeof item.score === 'number' ? { score: item.score } : {}),
+  })).filter((item) => Boolean(item.text.trim())).slice(0, 5);
+}
+
+export async function listWorkspaceMemory(scope: string, overrideKey?: string, overrideProjectId?: string): Promise<MemoryRecallResult> {
+  const status = await projectStatus(overrideKey, overrideProjectId);
+  if (status !== 'ready') return { status, insights: [] };
+  const mem0 = client(overrideKey);
+  if (!mem0) return { status: 'disabled', insights: [] };
+  if (!scope) return { status: 'ready', insights: [] };
+  try {
+    // Mem0 attributes facts extracted from user messages to user_id; agent_id is null.
+    const response = await mem0.getAll({ filters: { user_id: (await accountScope('memory', scope)).id, app_id: APP_ID }, pageSize: 5, latestOnly: true });
+    return { status: 'ready', insights: normalize(response) };
+  } catch {
+    return { status: 'unavailable', insights: [] };
+  }
+}
+
+export async function recallMemory(scope: string, query: string, overrideKey?: string, overrideProjectId?: string, fallbackToRecent = true): Promise<RetrievedMemoryInsight[]> {
+  if (await projectStatus(overrideKey, overrideProjectId) !== 'ready') return [];
+  const mem0 = client(overrideKey);
+  if (!mem0 || !scope || !query) return [];
+  try {
+    const response = await mem0.search(query, {
+      // Keep the same entity scope as getAll so user-authored facts remain visible.
+      filters: { user_id: (await accountScope('memory', scope)).id, app_id: APP_ID },
+      topK: 5,
+      latestOnly: true,
+    });
+    const insights = normalize(response);
+    if (insights.length) return insights;
+    return fallbackToRecent ? (await listWorkspaceMemory(scope, overrideKey, overrideProjectId)).insights : [];
+  } catch {
+    return fallbackToRecent ? (await listWorkspaceMemory(scope, overrideKey, overrideProjectId)).insights : [];
+  }
+}
+
+export async function rememberMemory(scope: string, content: string, agentId = 'advisor', overrideKey?: string, overrideProjectId?: string, infer = true): Promise<boolean> {
+  if (await projectStatus(overrideKey, overrideProjectId) !== 'ready') return false;
+  const mem0 = client(overrideKey);
+  if (!mem0 || !scope || !content) return false;
+  try {
+    await mem0.add([{ role: 'user', content }], { userId: (await accountScope('memory', scope)).id, agentId, appId: APP_ID, infer });
+    return true;
+  } catch { return false; }
+}

@@ -1,0 +1,26 @@
+import { NextResponse } from 'next/server';
+import { publicProviderConfig } from '@/services/provider-config';
+import { graphConfig, graphConfigured } from '@/services/enterprise-context-graph';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  if (process.env.NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS !== 'true') {
+    return NextResponse.json({ error: 'Technical details are disabled.' }, { status: 404 });
+  }
+  const provider = publicProviderConfig(process.env);
+  const graph = graphConfig(process.env);
+  const configured = [
+    ...(provider.configured ? [{ id: 'model', label: provider.provider === 'azure-openai' ? 'Azure OpenAI' : provider.provider === 'gemini' ? 'Google Gemini' : provider.provider === 'bedrock' ? 'Amazon Bedrock' : 'OpenAI', detail: provider.modelId }] : []),
+    ...(process.env.TYPESAFE_API_KEY?.trim() ? [{ id: 'jev', label: 'Jev (TypeSafe)', detail: 'Decision guidance' }] : []),
+    ...(process.env.MICROSOFT_DECISION_API_KEY?.trim() && process.env.MICROSOFT_DECISION_ENDPOINT?.trim() && process.env.MICROSOFT_DECISION_DEPLOYMENT?.trim() ? [{ id: 'decision-1', label: 'Microsoft Decision-1', detail: 'Portfolio ranking' }] : []),
+    ...(process.env.MEM0_API_KEY?.trim() ? [{ id: 'mem0', label: 'Mem0', detail: 'Semantic recall' }] : []),
+    ...(process.env.DATABASE_URL?.trim() ? [{ id: 'postgres', label: 'Postgres', detail: 'Workspace snapshots' }] : []),
+    ...(process.env.TAVILY_API_KEY?.trim() ? [{ id: 'tavily', label: 'Tavily', detail: 'Organization research' }] : []),
+    ...(graphConfigured(graph) ? [{ id: 'ecg', label: graph.provider === 'graphify' ? 'Graphify Cloud' : graph.provider === 'neo4j' ? 'Neo4j AuraDB' : 'FalkorDB', detail: graph.mcpUrl ? 'Enterprise Context Graph · MCP' : 'Enterprise Context Graph' }] : []),
+    ...(provider.observability?.provider === 'langfuse' && provider.observability.langfuse ? [{ id: 'observability', label: 'Langfuse Cloud', detail: 'AI traces · US' }] : []),
+    ...(provider.observability?.provider === 'braintrust' && provider.observability.braintrust ? [{ id: 'observability', label: 'Braintrust Cloud', detail: 'AI traces' }] : []),
+  ];
+  return NextResponse.json({ configured }, { headers: { 'Cache-Control': 'no-store' } });
+}

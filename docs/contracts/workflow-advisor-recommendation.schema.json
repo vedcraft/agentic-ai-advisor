@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-ai-advisor.local/contracts/workflow-advisor-recommendation.schema.json",
+  "title": "Workflow provider Agentic AI Advisor Recommendation",
+  "description": "The raw JSON object that a compatible Workflow provider workflow must return in the final control-end event at params[\"0\"].data.reply.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "narrative", "useCases", "suggestedPlan"],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "narrative": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "useCases": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 10,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/costUseCase" },
+          { "$ref": "#/$defs/revenueUseCase" }
+        ]
+      }
+    },
+    "suggestedPlan": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 10,
+      "items": { "type": "boolean" },
+      "contains": { "const": true },
+      "minContains": 3
+    }
+  },
+  "$defs": {
+    "priorityRating": {
+      "type": "string",
+      "enum": ["Low", "Medium", "High"]
+    },
+    "valueArea": {
+      "type": "string",
+      "enum": [
+        "Productivity",
+        "Customer experience",
+        "Business growth",
+        "Marketing",
+        "Security"
+      ]
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rationale", "priorityMatches", "origin", "assumptionNotes"],
+      "properties": {
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "priorityMatches": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "origin": {
+          "type": "string",
+          "enum": ["adapted-pattern", "new-opportunity"]
+        },
+        "assumptionNotes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "baseUseCase": {
+      "type": "object",
+      "required": [
+        "dept",
+        "valueArea",
+        "title",
+        "headline",
+        "kind",
+        "investBase",
+        "metricLabel",
+        "problem",
+        "signal",
+        "opportunity",
+        "steps",
+        "businessValue",
+        "speed",
+        "feasibility",
+        "discovery"
+      ],
+      "properties": {
+        "dept": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "valueArea": { "$ref": "#/$defs/valueArea" },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["cost", "revenue"]
+        },
+        "investBase": {
+          "type": "number",
+          "description": "First-year implementation investment. The advisor clamps this value to 50000–3000000 before calculations."
+        },
+        "metricLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "problem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "signal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "opportunity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "businessValue": { "$ref": "#/$defs/priorityRating" },
+        "speed": { "$ref": "#/$defs/priorityRating" },
+        "feasibility": { "$ref": "#/$defs/priorityRating" },
+        "discovery": { "$ref": "#/$defs/discovery" }
+      }
+    },
+    "costUseCase": {
+      "allOf": [
+        { "$ref": "#/$defs/baseUseCase" },
+        {
+          "type": "object",
+          "required": ["ftesShare", "capacityGain"],
+          "properties": {
+            "kind": { "const": "cost" },
+            "ftesShare": {
+              "type": "number",
+              "description": "Share of in-scope FTEs affected. The advisor clamps this value to 0.01–0.35."
+            },
+            "capacityGain": {
+              "type": "number",
+              "description": "Modeled capacity gain. The advisor clamps this value to 0.05–0.80."
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "revenueUseCase": {
+      "allOf": [
+        { "$ref": "#/$defs/baseUseCase" },
+        {
+          "type": "object",
+          "required": ["revShare", "revLift"],
+          "properties": {
+            "kind": { "const": "revenue" },
+            "revShare": {
+              "type": "number",
+              "description": "Share of revenue influenced. The advisor clamps this value to 0.05–0.80."
+            },
+            "revLift": {
+              "type": "number",
+              "description": "Modeled lift within influenced revenue. The advisor clamps this value to 0.005–0.25."
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

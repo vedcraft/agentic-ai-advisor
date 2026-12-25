@@ -1,0 +1,213 @@
+import { create } from 'zustand';
+import type { AdvisorRecommendation, AppPhase, AppState, CaseScope, FinancialAssumptions, IntakeStep, JourneyStep, JevActivity, MemoryTypeId, RetrievedMemoryInsight, TabId } from '@/types';
+import { INDUSTRY_PRESETS, REFERENCE_USE_CASES } from '@/data';
+import { advanceJourneyState, backJourneyState, exitJourneyState, finishJourneyState, setJourneyStepState, startJourneyState } from '@/services/journey-state';
+import { recommendationStarted, recommendationSucceeded, recommendationFailed, applyReferenceFallback } from '@/services/recommendation-state';
+
+interface AdvisorActions {
+  toggleTechnicalDetails: () => void;
+  recordJevActivity: (activity: Omit<JevActivity, 'id' | 'createdAt'>) => void;
+  hydrateWorkspace: (workspaceId: string, snapshot: Partial<AppState>) => void;
+  requireWorkspaceSelection: (required: boolean) => void;
+  resetForNewWorkspace: () => void;
+  setPhase: (phase: AppPhase) => void;
+  setIntakeStep: (step: IntakeStep) => void;
+  hydrateJourney: (completed: boolean) => void;
+  startJourney: () => void;
+  exitJourney: () => void;
+  setJourneyStep: (step: JourneyStep) => void;
+  advanceJourney: () => void;
+  backJourney: () => void;
+  finishJourney: () => void;
+  markJourneyVisited: (step: JourneyStep) => void;
+  setTab: (tab: TabId) => void;
+  setSelectedItem: (index: number) => void;
+  setOrgName: (name: string) => void;
+  setOrganizationContext: (context: string) => void;
+  setIndustry: (industry: string) => void;
+  setScope: (scope: CaseScope) => void;
+  setCurrency: (currency: '$' | '€' | '£') => void;
+  updateAssumptions: (partial: Partial<FinancialAssumptions>) => void;
+  setAutomateText: (text: string) => void;
+  setGoalsText: (text: string) => void;
+  setConstraintText: (text: string) => void;
+  setDesiredUseCaseCount: (count: number) => void;
+  setMaturityLevel: (layerIndex: number, level: number) => void;
+  setStackChoice: (layerIndex: number, optionIndex: number) => void;
+  setMemoryChoice: (typeId: MemoryTypeId, optionIndex: number) => void;
+  setMemoryManagement: (typeId: MemoryTypeId, optionId: string) => void;
+  setAdrChoice: (adrIndex: number, optionIndex: number) => void;
+  togglePlanItem: (useCaseIndex: number) => void;
+  resetToIndustryPreset: (industry: string) => void;
+  buildAdvisor: () => void;
+  editInputs: () => void;
+  startRecommendation: () => void;
+  completeRecommendation: (recommendation: AdvisorRecommendation) => void;
+  failRecommendation: (error: string) => void;
+  setRetrievedMemoryInsights: (insights: RetrievedMemoryInsight[]) => void;
+  fallbackToReference: () => void;
+  revealNextUseCase: () => void;
+  resetRevealedCount: () => void;
+}
+
+type AdvisorStore = AppState & AdvisorActions;
+
+export const useAdvisorStore = create<AdvisorStore>((set) => ({
+  // State
+  // New visitors begin in the guided journey. AdvisorShell hydrates this mode
+  // from browser completion metadata before rendering either experience.
+  workspaceId: undefined,
+  workspaceHydrated: false,
+  workspaceSelectionRequired: false,
+  phase: 'intake',
+  intakeStep: 0,
+  journeyMode: 'guided',
+  journeyStep: 1,
+  journeyVisited: [],
+  journeyCompleted: false,
+  journeyHydrated: false,
+  orgName: 'Your Enterprise',
+  organizationContext: '',
+  industry: 'Generic',
+  scope: 'Whole organization',
+  currency: '$',
+  activeTab: 'case',
+  selectedItemIndex: 0,
+  assumptions: {
+    revenue: 500,
+    ftes: 200,
+    loadedCost: 95,
+    adoption: 6,
+    ambition: 'Balanced',
+    confidence: 'Expected',
+  },
+  automateText: '',
+  goalsText: '',
+  constraintText: '',
+  desiredUseCaseCount: 6,
+  maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3],
+  stackChoices: Array(11).fill(0),
+  useCases: [...REFERENCE_USE_CASES],
+  planIncluded: REFERENCE_USE_CASES.map(() => true),
+  memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 },
+  memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
+  adrChoices: [2, 1, 1, 2, 2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 1, 2, 2, 0, 0, 0, 2],
+  recommendationStatus: 'idle',
+  recommendationNarrative: '',
+  retrievedMemoryInsights: [],
+  recommendationError: null,
+  portfolioInputSignature: null,
+  decisionTrace: null,
+  revealedUseCaseCount: 0,
+  showTechnicalDetails: false,
+  jevActivity: [],
+
+  // Actions
+  toggleTechnicalDetails: () => set((state) => ({ showTechnicalDetails: !state.showTechnicalDetails })),
+  recordJevActivity: (activity) => set((state) => ({ jevActivity: [...(state.jevActivity ?? []), { ...activity, id: crypto.randomUUID(), createdAt: new Date().toISOString() }].slice(-20) })),
+  hydrateWorkspace: (workspaceId, snapshot) => set({
+    ...snapshot,
+    workspaceId,
+    workspaceHydrated: true,
+    workspaceSelectionRequired: false,
+    journeyHydrated: true,
+  }),
+  requireWorkspaceSelection: (workspaceSelectionRequired) => set({ workspaceHydrated: true, workspaceSelectionRequired }),
+  resetForNewWorkspace: () => set({
+    workspaceId: undefined,
+    workspaceHydrated: true,
+    workspaceSelectionRequired: false,
+    phase: 'intake', intakeStep: 0, journeyMode: 'guided', journeyStep: 1, journeyVisited: [], journeyCompleted: false, journeyHydrated: true,
+    orgName: 'Your Enterprise', organizationContext: '', industry: 'Generic', scope: 'Whole organization', currency: '$', activeTab: 'case', selectedItemIndex: 0,
+    assumptions: { revenue: 500, ftes: 200, loadedCost: 95, adoption: 6, ambition: 'Balanced', confidence: 'Expected' },
+    automateText: '', goalsText: '', constraintText: '', desiredUseCaseCount: 6,
+    maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3], stackChoices: Array(11).fill(0), useCases: [...REFERENCE_USE_CASES], planIncluded: REFERENCE_USE_CASES.map(() => true),
+    memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 }, memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
+    adrChoices: [2, 1, 1, 2, 2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 1, 2, 2, 0, 0, 0, 2],
+    recommendationStatus: 'idle', recommendationNarrative: '', retrievedMemoryInsights: [], recommendationError: null, portfolioInputSignature: null, decisionTrace: null, revealedUseCaseCount: 0,
+  }),
+  setPhase: (phase) => set({ phase }),
+  setIntakeStep: (intakeStep) => set({ intakeStep }),
+  hydrateJourney: (completed) => set({
+    journeyHydrated: true,
+    journeyCompleted: completed,
+    journeyMode: completed ? 'workspace' : 'guided',
+    journeyStep: completed ? 6 : 1,
+    phase: completed ? 'advisor' : 'intake',
+    activeTab: completed ? 'summary' : 'case',
+  }),
+  // The detail views share one selected index, but their catalogs have
+  // different lengths (for example, ADRs have more entries than stack
+  // layers). Reset it whenever the guided journey changes screens so an ADR
+  // index can never leave the stack detail with no valid layer to render.
+  startJourney: () => set((state) => ({ ...startJourneyState(state), intakeStep: 0, selectedItemIndex: 0 })),
+  exitJourney: () => set((state) => exitJourneyState(state)),
+  setJourneyStep: (step) => set((state) => ({ ...setJourneyStepState(state, step), selectedItemIndex: 0 })),
+  advanceJourney: () => set((state) => ({ ...advanceJourneyState(state), selectedItemIndex: 0 })),
+  backJourney: () => set((state) => ({ ...backJourneyState(state), selectedItemIndex: 0 })),
+  finishJourney: () => set((state) => finishJourneyState(state)),
+  markJourneyVisited: (step) => set((state) => ({
+    journeyVisited: state.journeyVisited.includes(step) ? state.journeyVisited : [...state.journeyVisited, step],
+  })),
+  setTab: (tab) => set({ activeTab: tab, selectedItemIndex: 0 }),
+  setSelectedItem: (index) => set({ selectedItemIndex: index }),
+  setOrgName: (name) => set({ orgName: name }),
+  setOrganizationContext: (organizationContext) => set({ organizationContext }),
+  setIndustry: (industry) => set((state) => {
+    const preset = INDUSTRY_PRESETS[industry];
+    return {
+      industry,
+      maturityLevels: preset ? [...preset.levels] : state.maturityLevels,
+    };
+  }),
+  setScope: (scope) => set({ scope }),
+  setCurrency: (currency) => set({ currency }),
+  updateAssumptions: (partial) => set((state) => ({
+    assumptions: { ...state.assumptions, ...partial },
+  })),
+  setAutomateText: (automateText) => set({ automateText }),
+  setGoalsText: (goalsText) => set({ goalsText }),
+  setConstraintText: (constraintText) => set({ constraintText }),
+  setDesiredUseCaseCount: (desiredUseCaseCount) => set({
+    desiredUseCaseCount: Math.max(3, Math.min(12, Math.round(desiredUseCaseCount))),
+  }),
+  setMaturityLevel: (layerIndex, level) => set((state) => {
+    const levels = [...state.maturityLevels];
+    levels[layerIndex] = level;
+    return { maturityLevels: levels };
+  }),
+  setStackChoice: (layerIndex, optionIndex) => set((state) => {
+    const choices = [...state.stackChoices];
+    choices[layerIndex] = optionIndex;
+    return { stackChoices: choices };
+  }),
+  setMemoryChoice: (typeId, optionIndex) => set((state) => ({
+    memoryChoices: { ...state.memoryChoices, [typeId]: optionIndex },
+  })),
+  setMemoryManagement: (typeId, optionId) => set((state) => ({
+    memoryManagement: { ...state.memoryManagement, [typeId]: optionId },
+  })),
+  setAdrChoice: (adrIndex, optionIndex) => set((state) => {
+    const choices = [...state.adrChoices];
+    choices[adrIndex] = optionIndex;
+    return { adrChoices: choices };
+  }),
+  togglePlanItem: (useCaseIndex) => set((state) => {
+    const plan = [...state.planIncluded];
+    plan[useCaseIndex] = !plan[useCaseIndex];
+    return { planIncluded: plan };
+  }),
+  resetToIndustryPreset: (industry) => set(() => {
+    const preset = INDUSTRY_PRESETS[industry];
+    return preset ? { maturityLevels: [...preset.levels] } : {};
+  }),
+  buildAdvisor: () => set({ phase: 'advisor', activeTab: 'case', selectedItemIndex: 0 }),
+  editInputs: () => set({ phase: 'intake', intakeStep: 0, journeyMode: 'workspace' }),
+  startRecommendation: () => set((state) => recommendationStarted(state)),
+  completeRecommendation: (recommendation) => set((state) => recommendationSucceeded(state, recommendation)),
+  failRecommendation: (error) => set((state) => recommendationFailed(state, error)),
+  setRetrievedMemoryInsights: (retrievedMemoryInsights) => set({ retrievedMemoryInsights }),
+  fallbackToReference: () => set((state) => applyReferenceFallback(state, REFERENCE_USE_CASES)),
+  revealNextUseCase: () => set((state) => ({ revealedUseCaseCount: state.revealedUseCaseCount + 1 })),
+  resetRevealedCount: () => set({ revealedUseCaseCount: 0 }),
+}));

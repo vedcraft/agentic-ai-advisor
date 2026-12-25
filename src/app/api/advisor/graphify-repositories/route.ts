@@ -1,0 +1,20 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { graphConfig, listGraphifyRepositories } from '@/services/enterprise-context-graph';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
+  const config = graphConfig(process.env, {
+    provider: 'graphify',
+    mcpUrl: request.headers.get('x-ecg-mcp-url') || undefined,
+    mcpToken: request.headers.get('x-ecg-mcp-token') || undefined,
+  });
+  if (!config.mcpToken) return NextResponse.json({ repositories: [], error: 'Set a Graphify MCP access token.' }, { status: 400 });
+  try {
+    const repositories = await listGraphifyRepositories(config);
+    return NextResponse.json({ repositories }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    return NextResponse.json({ repositories: [], error: 'Graphify repositories could not be loaded. Check the MCP endpoint and token.' }, { status: 502 });
+  }
+}

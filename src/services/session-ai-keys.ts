@@ -35,9 +35,10 @@ export function sessionAiKeyHeaders(scope: 'recommend' | 'research' | 'typesafe'
       if (state.falkorGraph) entries.push(['x-falkordb-graph', state.falkorGraph]);
     }
   }
-  if (['decision', 'recommend'].includes(scope)) {
+  if (['decision', 'recommend', 'research', 'typesafe'].includes(scope)) {
     if (state.decisionApiKey) entries.push(['x-decision-api-key', state.decisionApiKey]);
     if (state.decisionModel) entries.push(['x-decision-model', state.decisionModel]);
+    if (state.decisionModelName) entries.push(['x-decision-model-name', state.decisionModelName]);
     if (state.decisionEndpoint) entries.push(['x-decision-endpoint', state.decisionEndpoint]);
     if (state.decisionDeployment) entries.push(['x-decision-deployment', state.decisionDeployment]);
   }

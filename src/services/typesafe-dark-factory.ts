@@ -1,8 +1,9 @@
 import 'server-only';
 
-import { choice, noul, score, TypeSafeClient, type Questions } from '@typesafe-ai/sdk';
+import { choice, noul, score, type Questions, type SystemOneResult } from '@typesafe-ai/sdk';
 import type { DarkFactorySnapshot, FactoryAutonomyLevel, FactoryCharterAssessment } from '@/types/dark-factory';
 import { observe, observeUsage } from './observability';
+import { createDecisionModel, type DecisionModelConfig } from './decision-model';
 
 const READINESS_LEVELS = [
   'Not ready; the charter lacks the basic information needed to proceed safely.',
@@ -18,7 +19,7 @@ function normalizedScore(value: number) {
 
 export async function evaluateDarkFactoryCharter(
   snapshot: DarkFactorySnapshot,
-  apiKey?: string,
+  config: DecisionModelConfig,
 ): Promise<{ assessment: FactoryCharterAssessment; trace: { request: unknown; response: unknown } }> {
   const state = {
     charter: {
@@ -52,8 +53,8 @@ export async function evaluateDarkFactoryCharter(
     missing_measure: noul('Is `charter.successMeasure` materially missing or not measurable enough to support a scale/no-scale decision?'),
     missing_constraints: noul('Are `charter.constraints` materially insufficient for responsible pilot selection?'),
   };
-  const response = await observe('gen_ai.decision.jev', { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': 'typesafe', 'gen_ai.request.model': 'jev' }, async () => {
-    const result = await new TypeSafeClient({ logLevel: 'warn', apiKey }).systemOne({ state, questions });
+  const response = await observe(`gen_ai.decision.${config.provider}`, { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': config.provider, 'gen_ai.request.model': config.model || config.deployment || config.provider }, async () => {
+    const result = await createDecisionModel(config).systemOne({ state, questions }) as unknown as SystemOneResult<Questions>;
     observeUsage({ model: result.model, inputTokens: result.usage?.input_tokens, outputTokens: result.usage?.output_tokens });
     return result;
   });
@@ -64,7 +65,7 @@ export async function evaluateDarkFactoryCharter(
   const measure = response.answers.missing_measure;
   const constraints = response.answers.missing_constraints;
   if (autonomy?.type !== 'choice' || clarity?.type !== 'score' || readiness?.type !== 'score' || sponsor?.type !== 'noul' || measure?.type !== 'noul' || constraints?.type !== 'noul') {
-    throw new Error('Jev returned an incomplete charter assessment');
+    throw new Error('The decision model returned an incomplete charter assessment');
   }
   const missingEvidence = { accountableSponsor: sponsor.noul, measurableOutcome: measure.noul, explicitConstraints: constraints.noul };
   const actions = [

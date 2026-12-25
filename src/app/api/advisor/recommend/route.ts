@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAmazonBedrock } from '@ai-sdk/amazon-bedrock';
-import { generateText } from 'ai';
 import type { AdvisorRecommendation, AdvisorRequest, UseCase, ValueArea, PriorityRating } from '@/types';
 import { recallMemory, rememberMemory } from '@/services/advisor-memory';
 import { applyTypeSafePortfolioRanking, evaluateAdvisorWithDecisionModel } from '@/services/typesafe-advisor';
 import { getDecisionModelConfig } from '@/services/decision-model';
 import { observe, observeRequest, observeUsage } from '@/services/observability';
+import { generateModelText, modelNameFor, type Execution } from '@/services/generate-text';
+import { publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
 
 export const runtime = 'nodejs';
 
-type Execution = { provider?: 'openai' | 'gemini' | 'azure-openai' | 'bedrock'; modelId?: string; credential?: string; endpoint?: string; region?: string; apiVersion?: string };
 const areas = new Set<ValueArea>(['Productivity', 'Customer experience', 'Business growth', 'Marketing', 'Security']);
 const ratings = new Set<PriorityRating>(['Low', 'Medium', 'High']);
 const str = (value: unknown, fallback = ''): string => typeof value === 'string' ? value.trim().slice(0, 1500) : fallback;
@@ -36,52 +35,8 @@ function normalize(value: unknown): UseCase | null {
   };
 }
 
-async function generate(prompt: string, settings: Execution): Promise<string> {
-  const provider = settings.provider ?? 'openai';
-  const model = settings.modelId || (provider === 'bedrock' ? process.env.BEDROCK_MODEL_ID || '' : provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4.1-mini');
-  if (provider === 'bedrock') {
-    const region = settings.region || process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION;
-    if (!region) throw new Error('AWS region is required for Bedrock.');
-    if (!model) throw new Error('Bedrock model ID is required.');
-    if (!settings.credential && !process.env.AWS_BEARER_TOKEN_BEDROCK && !(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY)) throw new Error('Bedrock credentials are required.');
-    const bedrock = createAmazonBedrock({ region, ...(settings.credential ? { apiKey: settings.credential } : {}) });
-    const result = await generateText({ model: bedrock(model), prompt, abortSignal: AbortSignal.timeout(120_000) });
-    observeUsage({ model, inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, totalTokens: result.usage.totalTokens });
-    return result.text;
-  }
-  if (provider === 'gemini') {
-    const key = settings.credential || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-    if (!key) throw new Error('Set GOOGLE_GENERATIVE_AI_API_KEY or provide a Gemini API key.');
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }),
-      signal: AbortSignal.timeout(120_000),
-    });
-    const body = await response.json();
-    if (!response.ok) throw new Error(str(body.error?.message, 'Gemini request failed.'));
-    observeUsage({ model, inputTokens: body.usageMetadata?.promptTokenCount, outputTokens: body.usageMetadata?.candidatesTokenCount, totalTokens: body.usageMetadata?.totalTokenCount });
-    return body.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  }
-  const key = settings.credential || (provider === 'azure-openai' ? process.env.AZURE_OPENAI_API_KEY : process.env.OPENAI_API_KEY);
-  if (!key) throw new Error(provider === 'azure-openai' ? 'Azure OpenAI API key is required.' : 'OpenAI API key is required.');
-  const base = (settings.credential && settings.endpoint) || process.env.AZURE_OPENAI_ENDPOINT || '';
-  if (provider === 'azure-openai' && !base) throw new Error('Azure OpenAI endpoint is required.');
-  const url = provider === 'azure-openai'
-    ? base.replace(/\/$/, '') + '/openai/deployments/' + encodeURIComponent(model) + '/chat/completions?api-version=' + encodeURIComponent(settings.apiVersion || '2024-10-21')
-    : 'https://api.openai.com/v1/chat/completions';
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', [provider === 'azure-openai' ? 'api-key' : 'Authorization']: provider === 'azure-openai' ? key : 'Bearer ' + key },
-    body: JSON.stringify({ ...(provider === 'openai' ? { model } : {}), messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' } }),
-    signal: AbortSignal.timeout(120_000),
-  });
-  const body = await response.json();
-  if (!response.ok) throw new Error(str(body.error?.message, 'AI provider request failed.'));
-  observeUsage({ model: body.model || model, inputTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens, totalTokens: body.usage?.total_tokens });
-  return body.choices?.[0]?.message?.content ?? '';
-}
-
 async function handlePost(request: NextRequest) {
+  let execution: Execution = {};
   try {
     const body = await request.json() as { advisor?: AdvisorRequest; execution?: Execution; memoryScope?: string } & AdvisorRequest;
     const advisor = body.advisor ?? body;
@@ -106,8 +61,11 @@ async function handlePost(request: NextRequest) {
       'Each use case must have dept, valueArea (Productivity, Customer experience, Business growth, Marketing, Security), title, headline, kind (cost or revenue), investBase (year-one dollars), metricLabel, problem, signal, opportunity, steps (array of 3-5), businessValue, speed, feasibility (Low/Medium/High), and rationale.',
       'Cost cases need ftesShare and capacityGain as fractions 0-1. Revenue cases need revShare and revLift as fractions 0-1. Use conservative assumptions. Narrative should explain priorities and uncertainty in 2-4 sentences.',
     ].join('\n');
-    const modelProvider = body.execution?.provider || process.env.AI_PROVIDER || 'openai';
-    const raw = JSON.parse(await observe('gen_ai.model.generate_portfolio', { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': modelProvider, 'gen_ai.request.model': body.execution?.modelId || (modelProvider === 'bedrock' ? process.env.BEDROCK_MODEL_ID : process.env.OPENAI_MODEL_ID) || 'gpt-4.1-mini' }, () => generate(prompt, body.execution ?? {}), { input: prompt, output: (result) => result })) as { useCases?: unknown[]; narrative?: unknown };
+    execution = { ...body.execution, provider: body.execution?.provider || publicProviderConfig(process.env).provider };
+    const modelProvider = execution.provider!;
+    const reply = await observe('gen_ai.model.generate_portfolio', { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': modelProvider, 'gen_ai.request.model': modelNameFor(execution) }, () => generateModelText(prompt, execution, { json: true }), { input: prompt, output: (result) => result });
+    // Some OpenRouter models fence their JSON even when asked for a JSON object.
+    const raw = JSON.parse(reply.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) as { useCases?: unknown[]; narrative?: unknown };
     const useCases = (raw.useCases ?? []).map(normalize).filter((item): item is UseCase => item !== null).slice(0, count);
     if (useCases.length < 3) throw new Error('The AI response did not contain enough valid business cases.');
     let rankedCases = useCases;
@@ -136,7 +94,7 @@ async function handlePost(request: NextRequest) {
     await rememberMemory(memoryScope, JSON.stringify({ organization: advisor.orgName, industry: advisor.industry, priorities: advisor.businessContext?.priorityOutcomes, constraints: advisor.businessContext?.constraints, selectedCases: useCases.map((item) => item.title) }), 'advisor', mem0Key, mem0ProjectId);
     return NextResponse.json({ success: true, data });
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'Generation failed.' }, { status: 502 });
+    return NextResponse.json({ success: false, error: sharedKeyLimitMessage(execution.provider, execution.credential, error) || (error instanceof Error ? error.message : 'Generation failed.') }, { status: 502 });
   }
 }
 

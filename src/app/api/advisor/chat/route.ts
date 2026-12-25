@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAzure } from '@ai-sdk/azure';
+import { createOpenAI } from '@ai-sdk/openai';
 import { createAmazonBedrock } from '@ai-sdk/amazon-bedrock';
 import { BuiltInAgent, defineTool } from '@copilotkit/runtime/v2';
 import { z } from 'zod';
 import { recallMemory, rememberMemory } from '@/services/advisor-memory';
 import { resolveChatProvider } from '@/services/chat-provider';
+import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
 import { graphConfig, graphConfigured, knowledgeBaseConfig, queryEnterpriseContextGraph, type GraphProvider } from '@/services/enterprise-context-graph';
 import { observe, observeRequest } from '@/services/observability';
 
@@ -37,6 +39,12 @@ function agentModel(credential: string, execution: ModelSettings) {
     });
     return { model: azure.chat(deployment) };
   }
+  if (isSharedKeyProvider(provider.provider)) {
+    const { baseUrl, keyEnv } = SHARED_KEY_PROVIDERS[provider.provider];
+    const compatible = createOpenAI({ baseURL: baseUrl, apiKey: credential || process.env[keyEnv]?.trim() || '' });
+    // Groq and OpenRouter speak Chat Completions, not OpenAI's Responses API.
+    return { model: compatible.chat(provider.model!) };
+  }
   if (provider.provider === 'gemini') return {
     model: 'google:' + (execution.modelId?.trim() || process.env.GEMINI_MODEL_ID?.trim() || 'gemini-2.5-flash'),
     apiKey: credential || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() || '',
@@ -45,7 +53,7 @@ function agentModel(credential: string, execution: ModelSettings) {
 }
 
 function runAgent(agent: BuiltInAgent, threadId: string, messages: Message[], model: { provider: string; name: string }, systemPrompt: string): Promise<string> {
-  const providerName = model.provider === 'azure-openai' ? 'Azure OpenAI' : model.provider === 'gemini' ? 'Google Gemini' : model.provider === 'bedrock' ? 'Amazon Bedrock' : 'OpenAI';
+  const providerName = isSharedKeyProvider(model.provider) ? SHARED_KEY_PROVIDERS[model.provider].label : model.provider === 'azure-openai' ? 'Azure OpenAI' : model.provider === 'gemini' ? 'Google Gemini' : model.provider === 'bedrock' ? 'Amazon Bedrock' : 'OpenAI';
   return observe('Agent run', { 'gen_ai.operation.name': 'agent', 'agent.thread_id': threadId, 'langfuse.observation.type': 'agent' }, () => observe(`${providerName} · ${model.name.slice(0, 100)}`, { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': model.provider, 'gen_ai.request.model': model.name, 'langfuse.observation.type': 'generation' }, () => new Promise((resolve, reject) => {
     const textById = new Map<string, string>();
     let lastMessageId = '';
@@ -80,7 +88,7 @@ async function handlePost(request: NextRequest, body: ChatBody) {
     const reason = error instanceof Error ? error.message : 'The AI model is not configured.';
     console.warn('AI model not configured:', reason);
     // With a key entered, the specific reason (missing region, endpoint, model) is what helps.
-    return NextResponse.json({ error: read(body?.credential, 1000) ? reason : 'Set up your AI model to start chatting: open AI settings, choose a provider (OpenAI, Azure OpenAI, Google Gemini or Amazon Bedrock), add your key, then send your question again.' }, { status: 503 });
+    return NextResponse.json({ error: read(body?.credential, 1000) ? reason : 'Set up your AI model to start chatting: open AI settings, choose a provider (OpenAI, Azure OpenAI, Google Gemini, Amazon Bedrock, Groq or OpenRouter), add your key, then send your question again.' }, { status: 503 });
   }
   const mem0Key = request.headers.get('x-mem0-api-key') || undefined;
   const mem0ProjectId = request.headers.get('x-mem0-project-id') || undefined;
@@ -203,7 +211,7 @@ async function handlePost(request: NextRequest, body: ChatBody) {
   try {
     const selected = agentModel(read(body?.credential, 1000), body?.execution ?? {});
     const resolved = resolveChatProvider(process.env, read(body?.credential, 1000), body?.execution ?? {});
-    const model = { provider: resolved.provider, name: body?.execution?.modelId?.trim() || resolved.model || (resolved.provider === 'azure-openai' ? process.env.AZURE_OPENAI_DEPLOYMENT || process.env.OPENAI_MODEL_ID : process.env.GEMINI_MODEL_ID || 'gemini-2.5-flash') || 'unknown' };
+    const model = { provider: resolved.provider, name: resolved.model || body?.execution?.modelId?.trim() || (resolved.provider === 'azure-openai' ? process.env.AZURE_OPENAI_DEPLOYMENT || process.env.OPENAI_MODEL_ID : process.env.GEMINI_MODEL_ID || 'gemini-2.5-flash') || 'unknown' };
     const portfolioAnalyst = defineTool({
       name: 'portfolioAnalyst',
       description: 'Delegate a complex use-case portfolio, ROI, or capability-maturity analysis to a specialist agent when focused analysis would help.',
@@ -247,7 +255,8 @@ async function handlePost(request: NextRequest, body: ChatBody) {
       ? '\n\nSources:\n' + [...knowledgePages].slice(0, 3).map(([url, title]) => `- ${title}: ${url}`).join('\n') : '';
     return NextResponse.json({ answer: answer.slice(0, 7000) + sources + (knowledgeBase && !knowledgeSearched ? '\n\n(Knowledge base search was unavailable, so this answer may not be grounded in the wiki.)' : ''), memorySubmitted, toolsUsed });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'The advisor is unavailable.' }, { status: 502 });
+    const limited = sharedKeyLimitMessage(body?.execution?.provider || process.env.AI_PROVIDER?.trim() || publicProviderConfig(process.env).provider, read(body?.credential, 1000), error);
+    return NextResponse.json({ error: limited || (error instanceof Error ? error.message : 'The advisor is unavailable.') }, { status: 502 });
   }
 }
 

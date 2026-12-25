@@ -17,7 +17,7 @@ interface TavilySearchResponse {
 export async function researchOrganization(
   organizationName: string,
   fetchImpl: typeof fetch = fetch,
-  keys?: { tavilyApiKey?: string; typesafeApiKey?: string },
+  keys?: { tavilyApiKey?: string; decision?: DecisionModelConfig },
 ): Promise<OrganizationResearchResult> {
   const apiKey = keys?.tavilyApiKey?.trim() || process.env.TAVILY_API_KEY?.trim();
   if (!apiKey) throw new Error('Organization research is not configured yet');
@@ -53,9 +53,9 @@ export async function researchOrganization(
     .map((item) => ({ title: item.title?.trim() || new URL(item.url).hostname, url: item.url, content: item.content?.trim() || '' }));
   let evidenceIndexes = candidates.map((_, index) => index);
   let jevUsed = false;
-  const typesafeApiKey = keys?.typesafeApiKey?.trim() || process.env.TYPESAFE_API_KEY?.trim();
-  if (typesafeApiKey) {
-    try { evidenceIndexes = await selectResearchEvidence(organizationName, candidates, typesafeApiKey); jevUsed = true; } catch { /* retain deterministic fallback */ }
+  const decision = keys?.decision?.apiKey ? keys.decision : undefined;
+  if (decision) {
+    try { evidenceIndexes = await selectResearchEvidence(organizationName, candidates, decision); jevUsed = true; } catch { /* retain deterministic fallback */ }
   }
   const evidence = evidenceIndexes.map((index) => candidates[index]).filter(Boolean);
   const sources = evidence.map(({ title, url }) => ({ title, url }));
@@ -66,7 +66,7 @@ export async function researchOrganization(
     .join('\n\n');
   // Prefer evidence-backed source text when Jev has accepted sources; retain the
   // search answer only as the no-Jev/no-evidence compatibility fallback.
-  const context = typesafeApiKey
+  const context = decision
     ? fallbackContext || data.answer?.trim()
     : data.answer?.trim() || fallbackContext;
 
@@ -74,3 +74,4 @@ export async function researchOrganization(
   return { context: context.slice(0, 5000), sources, jevUsed };
 }
 import { selectResearchEvidence } from './typesafe-opportunities';
+import type { DecisionModelConfig } from './decision-model';

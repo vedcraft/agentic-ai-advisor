@@ -1,6 +1,6 @@
 import { choice, noul, score, TypeSafeClient, type Questions } from '@typesafe-ai/sdk';
 import type { AdvisorRequest, UseCase } from '../types';
-import type { DecisionModelConfig } from './decision-model';
+import type { DecisionModelConfig, DecisionModelId } from './decision-model';
 
 export type PrimaryObjective = 'cost' | 'growth' | 'experience' | 'risk' | 'capacity' | 'unspecified';
 
@@ -29,7 +29,7 @@ export interface AdvisorJudgments {
   intake: IntakeJudgments;
   candidates: CandidateJudgment[];
   /** Optional for compatibility with existing injected evaluators and tests. */
-  provider?: 'jev' | 'microsoft-decision-1';
+  provider?: DecisionModelId;
   model: string;
   usage: { inputTokens: number; outputTokens: number; totalTokens?: number; costUsd?: number; latencyMs?: number };
 }
@@ -110,7 +110,7 @@ export async function evaluateAdvisorWithTypeSafe(
   advisor: AdvisorRequest,
   useCases: UseCase[],
   client = new TypeSafeClient({ logLevel: 'warn' }),
-  provider: 'jev' | 'microsoft-decision-1' = 'jev',
+  provider: DecisionModelId = 'jev',
 ): Promise<AdvisorJudgments> {
   const startedAt = performance.now();
   const response = await client.systemOne({
@@ -199,7 +199,7 @@ function readReportedCost(usage: unknown): number | undefined {
 export async function evaluateAdvisorWithDecisionModel(advisor: AdvisorRequest, useCases: UseCase[], config: DecisionModelConfig): Promise<AdvisorJudgments> {
   // Keep the server-only transport out of shared question/score test imports.
   const { createDecisionModel } = await import('./decision-model');
-  return evaluateAdvisorWithTypeSafe(advisor, useCases, createDecisionModel(config) as TypeSafeClient, config.provider);
+  return evaluateAdvisorWithTypeSafe(advisor, useCases, createDecisionModel(config) as unknown as TypeSafeClient, config.provider);
 }
 
 export function rankUseCases(useCases: UseCase[], judgments: AdvisorJudgments): UseCase[] {

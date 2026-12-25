@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recommendReferenceArchitecture } from '@/services/typesafe-opportunities';
-import { getTypeSafeApiKey } from '@/services/request-ai-keys';
+import { getDecisionModelConfig } from '@/services/decision-model';
 import { observeRequest } from '@/services/observability';
 
 export const runtime = 'nodejs';
@@ -14,11 +14,11 @@ const bodySchema = z.object({
 });
 
 async function handlePost(request: NextRequest) {
-  const apiKey = getTypeSafeApiKey(request);
-  if (!apiKey) return NextResponse.json({ success: false, error: 'Contextual guidance needs a TypeSafe API key in AI settings.' }, { status: 503 });
+  const decision = getDecisionModelConfig(request.headers);
+  if (!decision.apiKey) return NextResponse.json({ success: false, error: 'Contextual guidance needs a decision model key in AI settings.' }, { status: 503 });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Invalid reference architecture context' }, { status: 400 });
-  try { const result = await recommendReferenceArchitecture(parsed.data, apiKey); return NextResponse.json({ success: true, data: result.advice, trace: result.trace }); }
+  try { const result = await recommendReferenceArchitecture(parsed.data, decision); return NextResponse.json({ success: true, data: result.advice, trace: result.trace }); }
   catch { return NextResponse.json({ success: false, error: 'Could not refresh the reference architecture' }, { status: 502 }); }
 }
-export async function POST(request: NextRequest) { return observeRequest(request.headers, 'advisor.reference_architecture', { 'gen_ai.provider.name': 'typesafe' }, () => handlePost(request)); }
+export async function POST(request: NextRequest) { return observeRequest(request.headers, 'advisor.reference_architecture', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }

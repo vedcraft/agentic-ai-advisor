@@ -1,6 +1,6 @@
 ![Agentic AI Advisor](public/advisor-architecture.svg)
 
-# Agentic AI Maturity Framework
+# Agentic AI Advisor (for Engineering Leaders)
 
 > Agentic AI and Generative AI Architecture Maturity Assessment + Technology Stack + Business Use-case ROI Analysis
 

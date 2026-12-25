@@ -12,6 +12,10 @@ export function ThemeToggle() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(stored);
     applyTheme(stored, document.documentElement);
+    // A page can hold two toggles (app header and journey header): follow changes made by the other.
+    const observer = new MutationObserver(() => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
   }, []);
 
   function toggleTheme() {

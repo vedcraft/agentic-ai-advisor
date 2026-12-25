@@ -30,7 +30,7 @@ jobs:
 
       - name: Extract codebase graph and generate wiki
         run: |
-          graphify update . --no-cluster
+          graphify update . --no-cluster --force
           graphify cluster-only . --no-label --no-viz
           graphify export wiki
 

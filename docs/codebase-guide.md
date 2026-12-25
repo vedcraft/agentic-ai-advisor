@@ -48,7 +48,7 @@ Stores are client-side state containers, not service clients.
 - `useAdvisorStore` owns the active workspace's advisor values and navigation state. Its `hydrateWorkspace` action loads a saved advisor draft. Components read and update this store directly.
 - `useArchitectureStore` owns selected architecture options. It is separate because architecture editing and the visual diagram have their own state lifecycle.
 - `useDarkFactoryStore` owns factory workflow inputs, stage state, and persisted snapshot hydration. `darkFactorySnapshot()` selects the serializable state to save.
-- `useModelSettingsStore` owns the selected provider and session-only integration overrides, plus settings-panel state. Secrets in this store are browser memory values and are sent only with requests that use them.
+- `useModelSettingsStore` owns the selected provider and integration overrides, plus settings-panel state. Secrets in this store are browser memory values and are sent only with requests that use them. For keys saved to the account it holds only their names; `services/saved-keys.ts` keeps the encrypted values.
 
 When adding a state field, update the relevant store type and initial state, then check snapshot serialization and hydration. If it must survive reloads, add it to the persistence projection instead of serializing the entire store. Avoid storing derived metrics when they can be recomputed from source values.
 

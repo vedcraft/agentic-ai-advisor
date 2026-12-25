@@ -103,15 +103,15 @@ export function PrivacyControls() {
       <div className="mx-auto max-w-2xl">
         <p className="text-sm"><Link href="/dashboard" className="underline">← Back to the app</Link></p>
         <h1 className="mt-4 font-[family-name:var(--font-heading)] text-3xl font-semibold">Your data</h1>
-        <p className="mt-3 text-sm text-[var(--color-text-secondary)]">Read the <Link href="/privacy" className="underline">Privacy Policy</Link> and <Link href="/terms" className="underline">Terms and Conditions</Link>. If you connected your own database or Mem0 key, enter it in Settings first so that it is included.</p>
+        <p className="mt-3 text-sm text-[var(--color-text-secondary)]">Read the <Link href="/privacy" className="underline">Privacy Policy</Link> and <Link href="/terms" className="underline">Terms and Conditions</Link>. If you connected your own database, or a Mem0 key that is not saved to your account, enter it in Settings first so that it is included.</p>
         <section className={card}>
           <h2 className="font-semibold">Download a copy</h2>
-          <p className="mt-2 text-sm text-[var(--color-text-secondary)]">A JSON file of your stored workspaces, conversations, memory and acceptance record.</p>
+          <p className="mt-2 text-sm text-[var(--color-text-secondary)]">A JSON file of your stored workspaces, conversations, memory and acceptance record. It lists which API keys you have saved, but not the keys themselves.</p>
           <button type="button" disabled={busy} onClick={download} className="mt-4 rounded-lg border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold disabled:opacity-50">Download my data</button>
         </section>
         <section className={card}>
           <h2 className="font-semibold">Delete my data</h2>
-          <p className="mt-2 text-sm text-[var(--color-text-secondary)]">Permanently removes your workspaces, conversations, memory and email from the application database, and this browser’s copies. It cannot be undone. Memory saved in another browser before this option existed may not be found: contact us to have it removed. Your sign-in account and third-party logs are not removed here; see the Privacy Policy. Close other tabs first, and clear site data on your other devices.</p>
+          <p className="mt-2 text-sm text-[var(--color-text-secondary)]">Permanently removes your workspaces, conversations, memory, saved API keys and email from the application database, and this browser’s copies. It cannot be undone. Memory saved in another browser before this option existed may not be found: contact us to have it removed. Your sign-in account and third-party logs are not removed here; see the Privacy Policy. Close other tabs first, and clear site data on your other devices.</p>
           <label className="mt-4 block text-sm">Type DELETE to confirm
             <input value={confirm} onChange={(event) => setConfirm(event.target.value)} className="mt-1.5 block w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-2.5" />
           </label>

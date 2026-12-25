@@ -104,7 +104,7 @@ async function deleteRows(sql: Sql, subject: string, clientIds: string[], primar
     sql.query('DELETE FROM users WHERE id=$1::uuid', [owner]),
   ];
   // The consent history is kept as proof of agreement, stripped of the email address.
-  if (primary) queries.push(sql.query('UPDATE terms_acceptances SET email=NULL, revoked_at=coalesce(revoked_at,now()) WHERE user_id=$1::uuid', [owner]));
+  if (primary) queries.push(sql.query('DELETE FROM user_api_keys WHERE user_id=$1::uuid', [owner]), sql.query('UPDATE terms_acceptances SET email=NULL, revoked_at=coalesce(revoked_at,now()) WHERE user_id=$1::uuid', [owner]));
   await sql.transaction(queries);
 }
 
@@ -175,6 +175,8 @@ export async function exportAccountData(account: Account, options: DataRequestOp
       stores[target.label] = {
       users: await sql.query('SELECT * FROM users WHERE id=$1::uuid', [owner]),
       termsAcceptances: target.primary ? await sql.query('SELECT * FROM terms_acceptances WHERE user_id=$1::uuid', [owner]) : [],
+      // Which keys are saved, but never the keys: the download is an unprotected file.
+      savedApiKeys: target.primary ? await sql.query('SELECT connection, created_at, updated_at FROM user_api_keys WHERE user_id=$1::uuid', [owner]) : [],
       organizations: await sql.query('SELECT * FROM organizations WHERE created_by_user_id=$1::uuid', [owner]),
       // The snapshot holds the full workspace, of which the other workspace tables are projections.
       workspaceSnapshots: await sql.query('SELECT * FROM advisor_workspace_snapshots WHERE id=ANY($1::uuid[])', [ids]),

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { normalizeIntake } from '@/services/typesafe-opportunities';
 import { getDecisionModelConfig } from '@/services/decision-model';
 import { observeRequest } from '@/services/observability';
+import { withSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 const option = z.object({ label: z.string().max(100), value: z.string().max(240), description: z.string().max(500) });
@@ -16,4 +17,6 @@ async function handlePost(request: NextRequest) {
   try { return NextResponse.json({ success: true, data: await normalizeIntake(parsed.data, decision) }); }
   catch { return NextResponse.json({ success: false, error: 'The decision model could not interpret the intake' }, { status: 502 }); }
 }
-export async function POST(request: NextRequest) { return observeRequest(request.headers, 'advisor.intake_normalize', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }
+async function postRequest(request: NextRequest) { return observeRequest(request.headers, 'advisor.intake_normalize', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }
+
+export const POST = withSavedKeys(postRequest);

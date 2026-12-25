@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useStore } from 'zustand';
-import { createSettingsDraft, useModelSettingsStore } from '@/store/model-settings-store';
+import { createSettingsDraft, draftWithSavedKeys, hasOwnModelKey, savedKeysChange, useModelSettingsStore } from '@/store/model-settings-store';
 import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, type PortfolioProvider, type PublicProviderConfig } from '@/services/provider-config';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import type { GraphifyRepository } from '@/services/enterprise-context-graph';
 import { DECISION_PROVIDERS, type DecisionModelId } from '@/services/decision-providers';
+import type { SavedKeys, SecretField } from '@/services/connections';
+import { KeyStorageSection } from './KeyStorageSection';
 import { SharedKeyMessage } from './SharedKeyNotice';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -14,10 +16,10 @@ const providerLabels: Record<PortfolioProvider, string> = {
   openai: 'OpenAI', gemini: 'Google Gemini', 'azure-openai': 'Azure OpenAI', bedrock: 'Amazon Bedrock', groq: 'Groq', openrouter: 'OpenRouter',
 };
 const integrations = [
-  { key: 'tavilyApiKey', label: 'Tavily search', status: 'tavily', input: 'API key' },
-  { key: 'typesafeApiKey', label: 'TypeSafe / Jev', status: 'typesafe', input: 'API key' },
-  { key: 'neonDatabaseUrl', label: 'Neon Postgres', status: 'neon', input: 'Connection URL' },
-  { key: 'mem0ApiKey', label: 'Mem0 memory', status: 'mem0', input: 'API key' },
+  { key: 'tavilyApiKey', label: 'Tavily search', status: 'tavily', input: 'API key', connection: 'tavily' },
+  { key: 'typesafeApiKey', label: 'TypeSafe / Jev', status: 'typesafe', input: 'API key', connection: 'typesafe' },
+  { key: 'neonDatabaseUrl', label: 'Neon Postgres', status: 'neon', input: 'Connection URL', connection: null },
+  { key: 'mem0ApiKey', label: 'Mem0 memory', status: 'mem0', input: 'API key', connection: 'mem0' },
 ] as const;
 type Credential = typeof integrations[number];
 type IntegrationKey = Credential['key'];
@@ -99,10 +101,15 @@ function SettingsForm() {
   const [mem0Result, setMem0Result] = useState<{ key: string; status: 'ready' | 'disabled' | 'unavailable' | 'project-mismatch' } | null>(null);
   const [graphifyRepositories, setGraphifyRepositories] = useState<GraphifyRepository[]>([]);
   const [graphifyError, setGraphifyError] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const storedCount = useModelSettingsStore((state) => Object.keys(state.savedKeys).length + state.unreadableKeys.length);
+  const needsConsent = useModelSettingsStore((state) => state.keyStorage !== 'account');
   const [showKey, setShowKey] = useState(false);
   const [section, setSection] = useState('settings-model');
   // A status only counts for the key and project it was checked against.
-  const mem0Key = JSON.stringify([settings.mem0ApiKey, settings.mem0ProjectId]);
+  const mem0Key = JSON.stringify([settings.mem0ApiKey, settings.mem0ProjectId, settings.savedKeys.mem0]);
   const mem0Status = mem0Result?.key === mem0Key ? mem0Result.status : null;
 
   useEffect(() => {
@@ -120,10 +127,7 @@ function SettingsForm() {
   useEffect(() => {
     if (settings.graphProvider !== 'graphify') return;
     const controller = new AbortController();
-    const headers: Record<string, string> = {};
-    if (settings.graphMcpToken) headers['x-ecg-mcp-token'] = settings.graphMcpToken;
-    if (settings.graphMcpUrl) headers['x-ecg-mcp-url'] = settings.graphMcpUrl;
-    void fetch('/api/advisor/graphify-repositories', { headers, signal: controller.signal })
+    void fetch('/api/advisor/graphify-repositories', { headers: sessionAiKeyHeaders('graph', draft.getState()), signal: controller.signal })
       .then(async (response) => {
         const body = await response.json() as { repositories?: GraphifyRepository[]; error?: string };
         if (!response.ok) throw new Error(body.error || 'Graphify repositories are unavailable.');
@@ -139,11 +143,14 @@ function SettingsForm() {
       })
       .catch((error) => { if (!controller.signal.aborted) { setGraphifyRepositories([]); setGraphifyError(error instanceof Error ? error.message : 'Graphify repositories are unavailable.'); } });
     return () => controller.abort();
-  }, [draft, settings.graphProvider, settings.graphMcpToken, settings.graphMcpUrl]);
+  }, [draft, settings.graphProvider, settings.graphMcpToken, settings.graphMcpUrl, settings.savedKeys.graph]);
 
-  const modeOf = (key: IntegrationKey) => integrationModes[key] ?? (settings[key] ? 'custom' : 'server');
+  const isSaved = ({ connection }: Credential) => Boolean(connection && settings.savedKeys[connection]);
+  const savedPlaceholder = 'Saved to your account. Paste a key to replace it';
+  const placeholderFor = (connection: 'graph' | 'tracing', field: SecretField, otherwise?: string) => settings.savedKeys[connection]?.includes(field) ? savedPlaceholder : otherwise;
+  const modeOf = (item: Credential) => integrationModes[item.key] ?? (settings[item.key] || isSaved(item) ? 'custom' : 'server');
   // An empty custom field still falls back to the server credential.
-  const isActive = ({ key, status }: Credential) => Boolean(settings[key]) || settings.serverIntegrations[status];
+  const isActive = (item: Credential) => Boolean(settings[item.key]) || isSaved(item) || settings.serverIntegrations[item.status];
   const activeCount = integrations.filter(isActive).length;
 
   function badge(item: Credential) {
@@ -153,29 +160,29 @@ function SettingsForm() {
       if (mem0Status === 'ready') return <Badge tone="success">Project verified</Badge>;
       return <Badge>{mem0Status === 'project-mismatch' ? 'Project mismatch' : mem0Status === 'disabled' ? 'Not configured' : 'Check unavailable'}</Badge>;
     }
-    return <Badge tone="info">{settings[item.key] ? 'Session key' : 'Server active'}</Badge>;
+    return <Badge tone="info">{settings[item.key] ? 'Session key' : isSaved(item) ? 'Saved key' : 'Server active'}</Badge>;
   }
 
   function credential(item: Credential, label: string) {
     const { key, status, input } = item;
-    const mode = modeOf(key);
+    const mode = modeOf(item);
     return <div className="text-xs font-medium">
       <label htmlFor={`integration-${key}`} className={hint}>{label}</label>
       <select id={`integration-${key}`} value={mode} onChange={(event) => {
         const next = event.target.value as 'server' | 'custom';
         setIntegrationModes((current) => ({ ...current, [key]: next }));
-        if (next === 'server') settings.setIntegration(key, '');
+        if (next === 'server') { settings.setIntegration(key, ''); if (item.connection) settings.forgetSavedKey(item.connection); }
       }} className={control}>
         <option value="server">{settings.serverIntegrations[status] ? 'Use server configuration' : 'Not configured on server'}</option>
         <option value="custom">{key === 'neonDatabaseUrl' ? 'Provide connection URL' : 'Provide API key'}</option>
       </select>
-      {mode === 'custom' && <label className="mt-2 block font-normal">{input}<input type="password" autoComplete="off" value={settings[key]} onChange={(event) => settings.setIntegration(key, event.target.value)} placeholder={key === 'neonDatabaseUrl' ? 'postgresql://…neon.tech/…' : `Enter ${input}`} className={control} /></label>}
+      {mode === 'custom' && <label className="mt-2 block font-normal">{input}<input type="password" autoComplete="off" value={settings[key]} onChange={(event) => settings.setIntegration(key, event.target.value)} placeholder={key === 'neonDatabaseUrl' ? 'postgresql://…neon.tech/…' : isSaved(item) ? savedPlaceholder : `Enter ${input}`} className={control} /></label>}
     </div>;
   }
 
   // Groq and OpenRouter offer a short model list to the user's own key, and none on the shared one.
   const compatible = isSharedKeyProvider(settings.provider) ? settings.provider : null;
-  const onSharedKey = Boolean(compatible && settings.configured && !settings.credential);
+  const onSharedKey = Boolean(compatible && settings.configured && !hasOwnModelKey(settings));
   const serverModel = settings.serverProviders[settings.provider]?.modelId;
   const listedModels = compatible ? [...new Set<string>([...SHARED_KEY_PROVIDERS[compatible].models, ...(serverModel ? [serverModel] : [])])] : [];
   const selectedModel = !compatible || (!onSharedKey && listedModels.includes(settings.modelId)) ? settings.modelId : serverModel ?? SHARED_KEY_PROVIDERS[compatible].defaultModel;
@@ -187,14 +194,37 @@ function SettingsForm() {
   ];
   const decisionModels: readonly string[] = settings.decisionModel ? DECISION_PROVIDERS[settings.decisionModel].models : [];
   const activeDecision = settings.decisionModel || settings.decisionDefault;
-  const sharedDecision = activeDecision === 'openrouter' && !settings.decisionApiKey && settings.decisionServerKeys.includes('openrouter');
+  const ownDecisionKey = Boolean(settings.decisionApiKey || settings.savedKeys.decision);
+  const sharedDecision = activeDecision === 'openrouter' && !ownDecisionKey && settings.decisionServerKeys.includes('openrouter');
   const tracing = settings.observabilityProvider !== 'none';
   const graphing = settings.graphProvider !== 'none';
   const sideBySide = !tracing && !graphing;
 
+  /** Keys go to the account first, so a failure leaves the form open and nothing half-applied. */
+  const save = async () => {
+    const current = draft.getState();
+    if (current.keyStorage === 'account' && needsConsent && !consent) {
+      setSaveError('Confirm that you want your keys saved to your account, or choose “This browser session only”.');
+      return;
+    }
+    const change = current.savingAvailable ? savedKeysChange(current) : null;
+    if (!change) { saveSettings(current); return; }
+    setSaving(true);
+    setSaveError('');
+    try {
+      const response = await fetch('/api/advisor/saved-keys', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) });
+      const body = await response.json().catch(() => null) as SavedKeys & { error?: string } | null;
+      if (!response.ok || !body?.saved) throw new Error(body?.error);
+      saveSettings(draftWithSavedKeys(current, body));
+    } catch (error) {
+      setSaveError(error instanceof Error && error.message ? error.message : 'Your keys could not be saved. Check your connection and try again.');
+      setSaving(false);
+    }
+  };
+
   const actions = <>
     <button type="button" onClick={closeSettings} className={`${button} border-[var(--color-border)] bg-[var(--color-card)]`}>Cancel</button>
-    <button type="button" onClick={() => saveSettings(draft.getState())} className={`${button} border-transparent bg-[var(--color-primary)] text-[var(--color-primary-foreground)]`}>Save settings</button>
+    <button type="button" disabled={saving} onClick={() => void save()} className={`${button} border-transparent bg-[var(--color-primary)] text-[var(--color-primary-foreground)] disabled:opacity-60`}>{saving ? 'Saving…' : 'Save settings'}</button>
   </>;
 
   return <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 md:px-10">
@@ -202,7 +232,7 @@ function SettingsForm() {
         <div className="max-w-2xl">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">AI &amp; Integrations</p>
           <h1 className="mt-1 font-[family-name:var(--font-heading)] text-[23px] font-semibold tracking-tight">Settings</h1>
-          <p className={lead}>Configure model providers, observability, and session-scoped integrations for tailored business cases.</p>
+          <p className={lead}>Configure model providers, observability, and integrations for tailored business cases.</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="sm:hidden"><ThemeToggle /></span>
@@ -210,10 +240,8 @@ function SettingsForm() {
         </div>
       </div>
 
-      <section aria-label="Credential handling" className="rounded-2xl border-2 border-[var(--color-primary)] bg-[var(--color-primary-bg)] px-6 py-4">
-        <p className="text-sm font-medium">Server credentials are used automatically when available.</p>
-        <p className="mt-1 max-w-3xl text-xs leading-5 text-[var(--color-text-secondary)]">Any key or connection value entered here is held only in this page’s memory: it is not saved to browser storage or our database, is sent to this app’s server only to call the service it belongs to, and is cleared when you reload, close the tab or open a saved workspace.</p>
-      </section>
+      <KeyStorageSection draft={settings} storedCount={storedCount} needsConsent={needsConsent} consent={consent} onStorage={(keyStorage) => { draft.setState({ keyStorage }); setSaveError(''); }} onConsent={(value) => { setConsent(value); setSaveError(''); }} />
+      {saveError && <p role="alert" className="rounded-lg border border-[var(--color-destructive)] px-4 py-3 text-sm font-medium text-[var(--color-destructive)]">{saveError}</p>}
 
       <div className="grid items-start gap-6 md:grid-cols-12">
         <nav aria-label="Settings sections" className="flex flex-col gap-1 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-3 md:sticky md:top-6 md:col-span-3">
@@ -227,7 +255,7 @@ function SettingsForm() {
           <section id="settings-model" aria-labelledby="heading-model" className={card}>
             <div className="flex items-start justify-between gap-3">
               <div><h2 id="heading-model" className={title}>Primary AI Model</h2><p className={lead}>Default model used to build use cases and tailored business cases.</p></div>
-              {settings.loaded && (settings.credential ? <Badge tone="info">Session key</Badge> : settings.configured ? <Badge tone="info">{onSharedKey ? 'Shared free key' : 'Server active'}</Badge> : <Badge>Not configured</Badge>)}
+              {settings.loaded && (settings.credential ? <Badge tone="info">Session key</Badge> : settings.savedKeys.model ? <Badge tone="info">Saved key</Badge> : settings.configured ? <Badge tone="info">{onSharedKey ? 'Shared free key' : 'Server active'}</Badge> : <Badge>Not configured</Badge>)}
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className={field}>Provider<select value={settings.provider} onChange={(event) => settings.setProvider(event.target.value as PortfolioProvider)} className={control}>{Object.entries(providerLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
@@ -239,7 +267,7 @@ function SettingsForm() {
               <div className={`${field} sm:col-span-2`}>
                 <label htmlFor="model-api-key">{settings.provider === 'bedrock' ? 'Bedrock API key' : 'API key'} <span className={hint}>(optional if set on server)</span></label>
                 <div className="relative">
-                  <input id="model-api-key" type={showKey ? 'text' : 'password'} autoComplete="off" spellCheck={false} value={settings.credential} onChange={(event) => settings.setCredential(event.target.value)} placeholder={onSharedKey ? 'Using the shared free key. Paste your own (recommended)' : settings.configured ? 'Using server credentials. Paste a key to override' : 'Paste your API key'} className={`${control} pr-16`} />
+                  <input id="model-api-key" type={showKey ? 'text' : 'password'} autoComplete="off" spellCheck={false} value={settings.credential} onChange={(event) => settings.setCredential(event.target.value)} placeholder={settings.savedKeys.model ? savedPlaceholder : onSharedKey ? 'Using the shared free key. Paste your own (recommended)' : settings.configured ? 'Using server credentials. Paste a key to override' : 'Paste your API key'} className={`${control} pr-16`} />
                   <button type="button" onClick={() => setShowKey(!showKey)} aria-label={showKey ? 'Hide API key' : 'Show API key'} className={`absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-xs focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] ${hint}`}>{showKey ? 'Hide' : 'Show'}</button>
                 </div>
               </div>
@@ -251,8 +279,8 @@ function SettingsForm() {
               <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={title}>Decision Engine</h3><span className="text-xs text-[var(--color-text-secondary)]">Used for structured judgment calls</span></div>
               <div className="mt-3 grid items-start gap-4 sm:grid-cols-2">
                 <label className={field}><span className={hint}>Decision provider</span><select value={settings.decisionModel} onChange={(event) => settings.setIntegration('decisionModel', event.target.value)} className={control}><option value="">Server default ({DECISION_PROVIDERS[settings.decisionDefault].label})</option>{Object.entries(DECISION_PROVIDERS).map(([value, { label }]) => <option key={value} value={value}>{label}{settings.decisionServerKeys.includes(value as DecisionModelId) ? ' · configured on server' : ''}</option>)}</select></label>
-                {settings.decisionModel && <label className={field}><span className={hint}>API key {settings.decisionServerKeys.includes(settings.decisionModel) ? '(optional)' : ''}</span><input type="password" autoComplete="off" value={settings.decisionApiKey} onChange={(event) => settings.setIntegration('decisionApiKey', event.target.value)} placeholder={settings.decisionServerKeys.includes(settings.decisionModel) ? 'Using server credentials. Paste a key to override' : 'Paste your API key'} className={control} /></label>}
-                {decisionModels.length > 0 && <label className={field}><span className={hint}>Decision model</span><select value={settings.decisionApiKey && settings.decisionModelName ? settings.decisionModelName : decisionModels[0]} disabled={!settings.decisionApiKey} onChange={(event) => settings.setIntegration('decisionModelName', event.target.value)} className={`${control} font-[family-name:var(--font-mono)] disabled:opacity-70`}>{(settings.decisionApiKey ? decisionModels : decisionModels.slice(0, 1)).map((model) => <option key={model} value={model}>{model}</option>)}</select>{!settings.decisionApiKey && <span className={`mt-1 block ${hint}`}>Add your own API key to choose a model.</span>}</label>}
+                {settings.decisionModel && <label className={field}><span className={hint}>API key {settings.decisionServerKeys.includes(settings.decisionModel) ? '(optional)' : ''}</span><input type="password" autoComplete="off" value={settings.decisionApiKey} onChange={(event) => settings.setIntegration('decisionApiKey', event.target.value)} placeholder={settings.savedKeys.decision ? savedPlaceholder : settings.decisionServerKeys.includes(settings.decisionModel) ? 'Using server credentials. Paste a key to override' : 'Paste your API key'} className={control} /></label>}
+                {decisionModels.length > 0 && <label className={field}><span className={hint}>Decision model</span><select value={ownDecisionKey && settings.decisionModelName ? settings.decisionModelName : decisionModels[0]} disabled={!ownDecisionKey} onChange={(event) => settings.setIntegration('decisionModelName', event.target.value)} className={`${control} font-[family-name:var(--font-mono)] disabled:opacity-70`}>{(ownDecisionKey ? decisionModels : decisionModels.slice(0, 1)).map((model) => <option key={model} value={model}>{model}</option>)}</select>{!ownDecisionKey && <span className={`mt-1 block ${hint}`}>Add your own API key to choose a model.</span>}</label>}
                 {settings.decisionModel === 'microsoft-decision-1' && <><label className={field}>Foundry endpoint<input value={settings.decisionEndpoint} onChange={(event) => settings.setIntegration('decisionEndpoint', event.target.value)} className={control} /></label><label className={field}>Decision deployment<input value={settings.decisionDeployment} onChange={(event) => settings.setIntegration('decisionDeployment', event.target.value)} className={control} /></label></>}
                 {settings.decisionModel === 'cloudflare' && <label className={field}>Cloudflare account ID <span className={hint}>(optional if set on server)</span><input value={settings.decisionEndpoint} onChange={(event) => settings.setIntegration('decisionEndpoint', event.target.value)} className={control} /></label>}
                 {sharedDecision && <p role="note" className="rounded-lg bg-[var(--color-warning-bg)] px-3 py-2 text-xs leading-5 sm:col-span-2"><strong>Experimental free access.</strong> Decisions use a shared OpenRouter key, offered free courtesy of the model providers. Free endpoints have daily request caps and are not meant for heavy production use; when a cap is reached, guidance falls back or fails until it resets. Add your own decision model key for reliable use.</p>}
@@ -262,7 +290,7 @@ function SettingsForm() {
 
           <section id="settings-integrations" aria-labelledby="heading-integrations" className={card}>
             <h2 id="heading-integrations" className={title}>Optional Integrations</h2>
-            <p className={lead}>Use server configuration or provide your own session-scoped credential.</p>
+            <p className={lead}>Use server configuration or provide your own credential.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {integrations.map((item) => <div key={item.key} className={`${inset} ${item.key === 'neonDatabaseUrl' || item.key === 'mem0ApiKey' ? 'sm:col-span-2' : ''}`}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-medium">{item.label}</h3>{badge(item)}</div>
@@ -280,8 +308,8 @@ function SettingsForm() {
               <div className="flex items-center justify-between gap-2"><h2 id="heading-observability" className={title}>AI Observability</h2><Badge tone={tracing ? 'info' : 'neutral'}>{traceLabels[settings.observabilityProvider]}</Badge></div>
               <p className={lead}>Trace advisor agents, tools, model calls, and decision judgments.</p>
               <label className={`${field} mt-4`}>Trace provider<select value={settings.observabilityProvider} onChange={(event) => settings.setIntegration('observabilityProvider', event.target.value)} className={control}><option value="none">Disabled</option><option value="langfuse">Langfuse Cloud (US){settings.serverObservability.langfuse ? ' · configured on server' : ''}</option><option value="braintrust">Braintrust Cloud{settings.serverObservability.braintrust ? ' · configured on server' : ''}</option></select></label>
-              {settings.observabilityProvider === 'langfuse' && <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className={field}>Public key <span className={hint}>(optional if set on server)</span><input type="password" autoComplete="off" value={settings.langfusePublicKey} onChange={(event) => settings.setIntegration('langfusePublicKey', event.target.value)} className={control} /></label><label className={field}>Secret key <span className={hint}>(optional if set on server)</span><input type="password" autoComplete="off" value={settings.langfuseSecretKey} onChange={(event) => settings.setIntegration('langfuseSecretKey', event.target.value)} className={control} /></label><p className={`text-xs sm:col-span-2 ${hint}`}>Endpoint: us.cloud.langfuse.com. The key pair selects the Langfuse project.</p></div>}
-              {settings.observabilityProvider === 'braintrust' && <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className={field}>API key <span className={hint}>(optional if set on server)</span><input type="password" autoComplete="off" value={settings.braintrustApiKey} onChange={(event) => settings.setIntegration('braintrustApiKey', event.target.value)} className={control} /></label><label className={field}>Project ID<input value={settings.braintrustProjectId} onChange={(event) => settings.setIntegration('braintrustProjectId', event.target.value)} placeholder="Braintrust project ID" className={control} /></label></div>}
+              {settings.observabilityProvider === 'langfuse' && <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className={field}>Public key <span className={hint}>(optional if set on server)</span><input type="password" autoComplete="off" value={settings.langfusePublicKey} onChange={(event) => settings.setIntegration('langfusePublicKey', event.target.value)} placeholder={placeholderFor('tracing', 'langfusePublicKey')} className={control} /></label><label className={field}>Secret key <span className={hint}>(optional if set on server)</span><input type="password" autoComplete="off" value={settings.langfuseSecretKey} onChange={(event) => settings.setIntegration('langfuseSecretKey', event.target.value)} placeholder={placeholderFor('tracing', 'langfuseSecretKey')} className={control} /></label><p className={`text-xs sm:col-span-2 ${hint}`}>Endpoint: us.cloud.langfuse.com. The key pair selects the Langfuse project.</p></div>}
+              {settings.observabilityProvider === 'braintrust' && <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className={field}>API key <span className={hint}>(optional if set on server)</span><input type="password" autoComplete="off" value={settings.braintrustApiKey} onChange={(event) => settings.setIntegration('braintrustApiKey', event.target.value)} placeholder={placeholderFor('tracing', 'braintrustApiKey')} className={control} /></label><label className={field}>Project ID<input value={settings.braintrustProjectId} onChange={(event) => settings.setIntegration('braintrustProjectId', event.target.value)} placeholder="Braintrust project ID" className={control} /></label></div>}
               {tracing && <label className="mt-3 flex items-center gap-2 text-xs"><input type="checkbox" checked={settings.observabilityCaptureContent} onChange={(event) => settings.setObservabilityCaptureContent(event.target.checked)} />Capture prompt and response content in cloud traces</label>}
             </section>
 
@@ -292,7 +320,7 @@ function SettingsForm() {
               {graphing && <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <label className={field}>MCP endpoint <span className={hint}>{settings.graphProvider === 'graphify' ? '(Graphify hosted endpoint by default)' : '(optional; uses MCP when set)'}</span><input value={settings.graphMcpUrl} onChange={(event) => settings.setIntegration('graphMcpUrl', event.target.value)} placeholder={settings.graphProvider === 'graphify' ? 'https://api.graphify.com/v1/mcp' : 'https://your-graph-mcp.example/mcp'} className={control} /></label>
                 <label className={field}>MCP tool name <span className={hint}>{settings.graphProvider === 'graphify' ? '(query_graph by default)' : '(required for MCP)'}</span><input value={settings.graphMcpTool} onChange={(event) => settings.setIntegration('graphMcpTool', event.target.value)} placeholder={settings.graphProvider === 'graphify' ? 'query_graph' : 'read_neo4j_cypher'} className={control} /></label>
-                <label className={`${field} sm:col-span-2`}>MCP access token <span className={hint}>(optional if configured on server)</span><input type="password" autoComplete="off" value={settings.graphMcpToken} onChange={(event) => settings.setIntegration('graphMcpToken', event.target.value)} placeholder="Read-scoped Graphify key or MCP bearer token" className={control} /></label>
+                <label className={`${field} sm:col-span-2`}>MCP access token <span className={hint}>(optional if configured on server)</span><input type="password" autoComplete="off" value={settings.graphMcpToken} onChange={(event) => settings.setIntegration('graphMcpToken', event.target.value)} placeholder={placeholderFor('graph', 'graphMcpToken', 'Read-scoped Graphify key or MCP bearer token')} className={control} /></label>
               </div>}
               {settings.graphProvider === 'graphify' && <p className={`mt-2 text-xs leading-5 ${hint}`}>Graphify Cloud uses its hosted MCP graph. Provide a read-scoped access token here or configure ECG_MCP_TOKEN on the server.</p>}
               {settings.graphProvider === 'graphify' && <div className="mt-3"><label className={field}>Graphify repository<select value={settings.graphifyRepository} onChange={(event) => settings.setIntegration('graphifyRepository', event.target.value)} className={control}><option value="">Choose a repository</option>{settings.graphifyRepository && !graphifyRepositories.some((repository) => repository.repositoryId === settings.graphifyRepository) && <option value={settings.graphifyRepository}>{settings.graphifyRepository}</option>}{graphifyRepositories.map((repository) => <option key={repository.repositoryId} value={repository.repositoryId}>{repository.fullName}</option>)}</select></label>{graphifyError && <p role="status" className="mt-2 text-xs text-[var(--color-warning)]">{graphifyError}</p>}<p className={`mt-1 text-xs ${hint}`}>Choose the indexed repository that contains your agentic AI knowledge graph.</p></div>}
@@ -300,16 +328,16 @@ function SettingsForm() {
                 <label className={field}>Neo4j URI<input value={settings.neo4jUri} onChange={(event) => settings.setIntegration('neo4jUri', event.target.value)} placeholder="neo4j+s://…databases.neo4j.io" className={control} /></label>
                 <label className={field}>Database<input value={settings.neo4jDatabase} onChange={(event) => settings.setIntegration('neo4jDatabase', event.target.value)} placeholder="neo4j" className={control} /></label>
                 <label className={field}>Username<input value={settings.neo4jUsername} onChange={(event) => settings.setIntegration('neo4jUsername', event.target.value)} placeholder="neo4j" className={control} /></label>
-                <label className={field}>Password<input type="password" autoComplete="off" value={settings.neo4jPassword} onChange={(event) => settings.setIntegration('neo4jPassword', event.target.value)} className={control} /></label>
+                <label className={field}>Password<input type="password" autoComplete="off" value={settings.neo4jPassword} onChange={(event) => settings.setIntegration('neo4jPassword', event.target.value)} placeholder={placeholderFor('graph', 'neo4jPassword')} className={control} /></label>
               </div>}
               {settings.graphProvider === 'falkordb' && <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <label className={field}>FalkorDB URL<input type="password" autoComplete="off" value={settings.falkorUrl} onChange={(event) => settings.setIntegration('falkorUrl', event.target.value)} placeholder="falkors://user:password@host:port" className={control} /></label>
+                <label className={field}>FalkorDB URL<input type="password" autoComplete="off" value={settings.falkorUrl} onChange={(event) => settings.setIntegration('falkorUrl', event.target.value)} placeholder={placeholderFor('graph', 'falkorUrl', 'falkors://user:password@host:port')} className={control} /></label>
                 <label className={field}>Graph name<input value={settings.falkorGraph} onChange={(event) => settings.setIntegration('falkorGraph', event.target.value)} placeholder="enterprise-context" className={control} /></label>
               </div>}
             </section>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-[var(--color-text-secondary)]">Session-only memory · Cleared on reload</p><div className="flex gap-3">{actions}</div></div>
+          <div className="flex flex-wrap items-center justify-between gap-3">{saveError ? <p className="text-xs font-medium text-[var(--color-destructive)]">{saveError}</p> : <p className="text-xs text-[var(--color-text-secondary)]">{settings.keyStorage === 'account' ? 'Keys are saved encrypted to your account' : 'Keys stay in this browser session · Cleared on reload'}</p>}<div className="flex gap-3">{actions}</div></div>
         </div>
       </div>
     </div>;

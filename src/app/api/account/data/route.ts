@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { CONSENT_COOKIE } from '@/lib/consent';
 import { deleteAccountData, exportAccountData, type DataRequestOptions } from '@/services/account-data';
+import { readSavedConnection } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 
@@ -14,7 +15,7 @@ async function handle(request: NextRequest) {
   const options: DataRequestOptions = {
     clientIds: Array.isArray(body?.clientIds) ? body.clientIds.filter((id): id is string => typeof id === 'string' && uuidPattern.test(id)).slice(0, 500) : [],
     databaseUrl: request.headers.get('x-neon-database-url') || undefined,
-    mem0ApiKey: request.headers.get('x-mem0-api-key') || undefined,
+    mem0ApiKey: request.headers.get('x-mem0-api-key') || (await readSavedConnection(session.user.sub, 'mem0'))?.mem0ApiKey,
   };
   const account = { subject: session.user.sub, email: session.user.email, name: session.user.name };
   return { account, options, confirm: body?.confirm };

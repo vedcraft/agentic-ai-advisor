@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { listWorkspaceMemory, memoryProjectStatus, rememberMemory } from '@/services/advisor-memory';
+import { withSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 
-export async function GET(request: NextRequest) {
+async function getRequest(request: NextRequest) {
   const status = await memoryProjectStatus(request.headers.get('x-mem0-api-key') || undefined, request.headers.get('x-mem0-project-id') || undefined);
   return NextResponse.json({ status });
 }
 
-export async function POST(request: NextRequest) {
+async function postRequest(request: NextRequest) {
   const body = await request.json().catch(() => null) as { workspaceId?: unknown } | null;
   const workspaceId = typeof body?.workspaceId === 'string' ? body.workspaceId.trim().slice(0, 100) : '';
   if (!workspaceId) return NextResponse.json({ error: 'Workspace ID is required.' }, { status: 400 });
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(result);
 }
 
-export async function PUT(request: NextRequest) {
+async function putRequest(request: NextRequest) {
   const body = await request.json().catch(() => null) as { workspaceId?: unknown; portfolio?: { organization?: unknown; industry?: unknown; priorities?: unknown; constraints?: unknown; selectedCases?: unknown } } | null;
   const workspaceId = typeof body?.workspaceId === 'string' ? body.workspaceId.trim().slice(0, 100) : '';
   const portfolio = body?.portfolio;
@@ -33,3 +34,7 @@ export async function PUT(request: NextRequest) {
   const saved = await rememberMemory(workspaceId, content, 'advisor', request.headers.get('x-mem0-api-key') || undefined, request.headers.get('x-mem0-project-id') || undefined);
   return NextResponse.json({ saved }, { status: saved ? 200 : 502 });
 }
+
+export const GET = withSavedKeys(getRequest);
+export const POST = withSavedKeys(postRequest);
+export const PUT = withSavedKeys(putRequest);

@@ -80,7 +80,7 @@ export function DarkFactoryCopilot() {
     setMessages((current) => [...current, { role: 'user' as const, content: next }]);
     try {
       const model = useModelSettingsStore.getState();
-      const response = await fetch('/api/advisor/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('memory') }, body: JSON.stringify({ experience: 'factory', scope: workspaceId, question: next, messages: prior, credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined, context: { organizationName, currentStep, outcome, sponsor, successMeasure, constraints, autonomy, selectedPilots: pilotCandidates.filter((item) => item.selected), buildPlan, proofTests } }) });
+      const response = await fetch('/api/advisor/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('factory-chat') }, body: JSON.stringify({ experience: 'factory', scope: workspaceId, question: next, messages: prior, credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined, context: { organizationName, currentStep, outcome, sponsor, successMeasure, constraints, autonomy, selectedPilots: pilotCandidates.filter((item) => item.selected), buildPlan, proofTests } }) });
       const body = await response.json() as { answer?: string; error?: string };
       if (!response.ok || !body.answer) throw new Error(body.error || 'Factory assistant is unavailable.');
       setMessages((current) => [...current, { role: 'assistant' as const, content: body.answer! }]);

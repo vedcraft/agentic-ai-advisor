@@ -155,6 +155,18 @@ Decision models power ranking and contextual guidance. Choose one with `DECISION
 
 All other variables in `.env.example` enable optional features: database-backed workspace persistence (`DATABASE_URL`), Mem0 memory, Tavily research, decision models, context graph integrations, and observability. Without `DATABASE_URL`, workspaces use browser local storage.
 
+### User API keys
+
+Keys that users enter in Settings stay in their browser session by default and are cleared on reload. To let users also save keys to their account, set both `DATABASE_URL` and `API_KEY_ENCRYPTION_KEY`, then run `yarn db:migrate`:
+
+```bash
+openssl rand -base64 32
+```
+
+Users opt in from Settings after reading a security notice. Keys are encrypted with AES-256-GCM, under a key derived for each user, and stored in `user_api_keys`. They are never returned to the browser: the server fills them in when a request needs them, always with the provider and endpoint they were saved for. Neon connection URLs are never saved. Users can remove saved keys in Settings, and deleting account data removes them too.
+
+Keep `API_KEY_ENCRYPTION_KEY` in your host's secret store, not beside the database backups: whoever holds both can read every saved key. If it is lost, users must enter their keys again. To rotate it, put the new key first and keep the old one after a comma; a saved key moves to the new one the next time its user saves Settings.
+
 ### Terms, privacy and data deletion
 
 Signed-in users must accept the Terms and Conditions before using the app. Acceptance is recorded in Postgres (`terms_acceptances`); without `DATABASE_URL` it is kept only in a signed cookie. Run `yarn db:migrate` before deploying to an existing database, or users cannot get past the acceptance dialog.

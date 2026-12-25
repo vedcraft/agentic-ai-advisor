@@ -3,6 +3,7 @@ import type { DarkFactorySnapshot, FactoryCharterAssessment } from '@/types/dark
 import { evaluateDarkFactoryCharter } from '@/services/typesafe-dark-factory';
 import { getDecisionModelConfig } from '@/services/decision-model';
 import { observeRequest } from '@/services/observability';
+import { withSavedKeys } from '@/services/saved-keys';
 
 async function handlePost(request: NextRequest) {
   const body = await request.json().catch(() => null) as { snapshot?: DarkFactorySnapshot } | null;
@@ -39,4 +40,6 @@ async function handlePost(request: NextRequest) {
   };
   return NextResponse.json({ assessment });
 }
-export async function POST(request: NextRequest) { return observeRequest(request.headers, 'factory.charter_evaluate', { 'app.route': '/api/dark-factory/charter-evaluate' }, () => handlePost(request)); }
+async function postRequest(request: NextRequest) { return observeRequest(request.headers, 'factory.charter_evaluate', { 'app.route': '/api/dark-factory/charter-evaluate' }, () => handlePost(request)); }
+
+export const POST = withSavedKeys(postRequest);

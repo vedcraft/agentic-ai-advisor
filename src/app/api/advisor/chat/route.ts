@@ -9,6 +9,7 @@ import { resolveChatProvider } from '@/services/chat-provider';
 import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
 import { graphConfig, graphConfigured, knowledgeBaseConfig, queryEnterpriseContextGraph, type GraphProvider } from '@/services/enterprise-context-graph';
 import { observe, observeRequest } from '@/services/observability';
+import { withSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 
@@ -260,7 +261,7 @@ async function handlePost(request: NextRequest, body: ChatBody) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postRequest(request: NextRequest) {
   const body = await request.json().catch(() => null) as ChatBody;
   const scope = read(body?.scope, 100).replace(/[^\x20-\x7E]/g, '_');
   const threadId = read(body?.threadId, 100).replace(/[^\x20-\x7E]/g, '_') || scope;
@@ -284,3 +285,5 @@ export async function POST(request: NextRequest) {
     },
   });
 }
+
+export const POST = withSavedKeys(postRequest);

@@ -4,6 +4,7 @@ import { researchOrganization } from '@/services/organization-research';
 import { getDecisionModelConfig } from '@/services/decision-model';
 import { getTavilyApiKey } from '@/services/request-ai-keys';
 import { observeRequest } from '@/services/observability';
+import { withSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -26,4 +27,6 @@ async function handlePost(request: NextRequest) {
     return NextResponse.json({ success: false, error: message }, { status: message.includes('not configured') ? 503 : 502 });
   }
 }
-export async function POST(request: NextRequest) { return observeRequest(request.headers, 'advisor.organization_context', { 'app.route': '/api/advisor/organization-context' }, () => handlePost(request)); }
+async function postRequest(request: NextRequest) { return observeRequest(request.headers, 'advisor.organization_context', { 'app.route': '/api/advisor/organization-context' }, () => handlePost(request)); }
+
+export const POST = withSavedKeys(postRequest);

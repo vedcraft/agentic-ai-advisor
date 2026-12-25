@@ -1,6 +1,6 @@
 # Configuration
 
-`.env.example` lists the standard environment variables intended for local setup. Copy it to `.env` and set only the integrations you use. Never commit secrets. The Model Settings panel can also hold supported provider credentials for the current browser session.
+`.env.example` lists the standard environment variables intended for local setup. Copy it to `.env` and set only the integrations you use. Never commit secrets. The Model Settings panel can also hold supported provider credentials for the current browser session or, when `API_KEY_ENCRYPTION_KEY` is set, encrypted in the user's account.
 
 ## Authentication
 
@@ -32,6 +32,7 @@ When `AI_PROVIDER` is blank, provider resolution selects a configured provider; 
 | Variables | Capability |
 | --- | --- |
 | `DATABASE_URL` | Neon/PostgreSQL workspace snapshots and conversation persistence |
+| `API_KEY_ENCRYPTION_KEY` | Optional, with `DATABASE_URL`: lets users save their own API keys, encrypted, to their account. Base64 of 32 random bytes |
 | `MEM0_API_KEY`, `MEM0_BASE_URL`, `MEM0_PROJECT_ID` | Optional assistant memory |
 | `TAVILY_API_KEY` | Optional organization research |
 | `TYPESAFE_API_KEY` | Optional TypeSafe/Jev guidance |
@@ -57,7 +58,7 @@ Tracing is optional. Set `OBSERVABILITY_PROVIDER` to `langfuse`, `braintrust`, o
 - Braintrust: `BRAINTRUST_API_KEY`, `BRAINTRUST_PROJECT_ID`.
 - `OBSERVABILITY_CAPTURE_CONTENT=true` opts in to capturing request/response content in traces. Review data-handling requirements before enabling it.
 
-The provider can also be configured through session-only model settings. Observability configuration is in `src/services/observability.ts`.
+The provider can also be configured through the in-app model settings. Observability configuration is in `src/services/observability.ts`.
 
 ## Configuration safety
 

@@ -16,7 +16,7 @@ export default function TermsPage() {
     <ul>
       <li>You decide what to enter, and you are solely responsible for it and for having the right to provide it.</li>
       <li>Do not enter trade secrets, confidential employer or client information, passwords, health, financial-account, government-ID or other sensitive personal information, or personal information about other people.</li>
-      <li>API keys or databases that you connect are yours; you are responsible for their security, cost and contents.</li>
+      <li>API keys or databases that you connect are yours; you are responsible for their security, cost and contents. Saving a key to your account is optional and at your own risk.</li>
       <li>Do not use the service unlawfully, attack it, or try to access another person’s data.</li>
     </ul>
     <h2>5. Third-party providers</h2>

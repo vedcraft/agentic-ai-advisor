@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { recommendReferenceArchitecture } from '@/services/typesafe-opportunities';
 import { getDecisionModelConfig } from '@/services/decision-model';
 import { observeRequest } from '@/services/observability';
+import { withSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 
@@ -21,4 +22,6 @@ async function handlePost(request: NextRequest) {
   try { const result = await recommendReferenceArchitecture(parsed.data, decision); return NextResponse.json({ success: true, data: result.advice, trace: result.trace }); }
   catch { return NextResponse.json({ success: false, error: 'Could not refresh the reference architecture' }, { status: 502 }); }
 }
-export async function POST(request: NextRequest) { return observeRequest(request.headers, 'advisor.reference_architecture', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }
+async function postRequest(request: NextRequest) { return observeRequest(request.headers, 'advisor.reference_architecture', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }
+
+export const POST = withSavedKeys(postRequest);

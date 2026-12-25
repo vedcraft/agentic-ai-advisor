@@ -175,7 +175,8 @@ Server credentials stay tied to their configured remote destinations. If a reque
 ```mermaid
 flowchart TD
   Settings[Settings panel]
-  Session[Session-only credential and endpoint]
+  Session[Session credential and endpoint]
+  Saved[Saved credential and endpoint<br/>encrypted in Postgres]
   Env[Server environment]
   Resolve[Provider resolver]
   Match{Credential and destination<br/>come from same source?}
@@ -183,6 +184,7 @@ flowchart TD
   Reject[Configuration error]
 
   Settings --> Session --> Resolve
+  Settings -->|opt-in| Saved --> Resolve
   Env --> Resolve
   Resolve --> Match
   Match -->|yes| Outbound
@@ -190,6 +192,8 @@ flowchart TD
 ```
 
 `provider-config.ts` reports which integrations are configured and provides safe model metadata to the UI. It does not return secret values. Session keys are sent in request headers or payloads for the specific operation and are held by the client settings store for the current browser session. Server environment values are the fallback only for the server-configured destination.
+
+Users can opt in to saving keys. `connections.ts` defines what can be saved and which settings fix a key's destination. The browser then sends only connection names in `x-saved-keys`, and `withSavedKeys` in `saved-keys.ts` decrypts them and replaces everything the request said about those connections. A saved key therefore cannot be pointed at another endpoint. Wrap any new route that reads user credentials in `withSavedKeys`.
 
 ### API route map
 
@@ -205,6 +209,7 @@ flowchart TD
 | `/api/advisor/memory` | Check Mem0 configuration, retrieve or save memory | `advisor-memory` |
 | `/api/advisor/graphify-repositories` | List Graphify repositories for the selected integration | `enterprise-context-graph` |
 | `/api/advisor/provider-config` | Return safe provider readiness metadata | `provider-config` |
+| `/api/advisor/saved-keys` | Save or remove the user's encrypted keys; never returns one | `saved-keys` |
 | `/api/advisor/integration-status` | Return non-secret integration status | provider and graph configuration |
 | `/api/workspaces/[workspaceId]` | Load and save advisor or factory snapshots | `workspace-snapshots` |
 | `/api/workspaces/[workspaceId]/chat` | Load and save chat histories | `conversation-history` and `workspace-snapshots` |

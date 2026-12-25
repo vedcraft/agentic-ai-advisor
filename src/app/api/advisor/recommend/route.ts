@@ -6,6 +6,7 @@ import { getDecisionModelConfig } from '@/services/decision-model';
 import { observe, observeRequest, observeUsage } from '@/services/observability';
 import { generateModelText, modelNameFor, type Execution } from '@/services/generate-text';
 import { publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
+import { withSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 
@@ -98,6 +99,8 @@ async function handlePost(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postRequest(request: NextRequest) {
   return observeRequest(request.headers, 'advisor.recommend', { 'app.route': '/api/advisor/recommend' }, () => handlePost(request));
 }
+
+export const POST = withSavedKeys(postRequest);

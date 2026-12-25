@@ -54,7 +54,7 @@ OPENAI_MODEL_ID=gpt-4.1-mini
 
 The supported portfolio/chat providers are OpenAI, Gemini, Azure OpenAI, and Amazon Bedrock. See [[Configuration]] for the corresponding environment variables and optional integrations. Without a model provider, deterministic calculations and built-in reference content remain available, while provider-backed features cannot generate responses.
 
-Credentials may also be supplied through the in-app model settings for the current browser session. Session-only credentials are sent to first-party routes for the operation that needs them; do not treat them as persistent deployment configuration.
+Credentials may also be supplied through the in-app model settings for the current browser session. Session-only credentials are sent to first-party routes for the operation that needs them; do not treat them as persistent deployment configuration. If the deployment allows it, users can instead save keys, encrypted, to their account.
 
 ## Add database-backed persistence (optional)
 

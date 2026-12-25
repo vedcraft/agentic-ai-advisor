@@ -119,7 +119,7 @@ export function FactoryPodDemo() {
     setRunning(true); setError('');
     try {
       const model = useModelSettingsStore.getState();
-      const response = await fetch(appPath('/api/dark-factory/pod-run'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('observe') }, body: JSON.stringify({ credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined, harness: pod.harness, role: assigned.role, persona: assigned.name, pod: pod.name, orgUnit: unit?.name ?? 'Example organization', useCase: pod.useCase, goal: pod.goal, task: current.task, priorArtifact: pod.runs.at(-1)?.output ?? '' }) });
+      const response = await fetch(appPath('/api/dark-factory/pod-run'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('pod-run') }, body: JSON.stringify({ credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined, harness: pod.harness, role: assigned.role, persona: assigned.name, pod: pod.name, orgUnit: unit?.name ?? 'Example organization', useCase: pod.useCase, goal: pod.goal, task: current.task, priorArtifact: pod.runs.at(-1)?.output ?? '' }) });
       const result = await response.json() as { output?: string; error?: string };
       if (!response.ok || !result.output) throw new Error(result.error ?? 'The harness returned no artifact.');
       updatePod({ runs: [...pod.runs, { step: nextStep, output: result.output, harness: pod.harness }] });

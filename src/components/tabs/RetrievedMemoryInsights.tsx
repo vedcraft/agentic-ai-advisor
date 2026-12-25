@@ -17,6 +17,7 @@ export function RetrievedMemoryInsights() {
   const planIncluded = useAdvisorStore((state) => state.planIncluded);
   const recommendationStatus = useAdvisorStore((state) => state.recommendationStatus);
   const mem0ApiKey = useModelSettingsStore((state) => state.mem0ApiKey);
+  const mem0Saved = useModelSettingsStore((state) => state.savedKeys.mem0);
   const mem0ProjectId = useModelSettingsStore((state) => state.mem0ProjectId);
   const isGenerating = recommendationStatus === 'generating';
   const [status, setStatus] = useState<'loading' | 'ready' | 'disabled' | 'unavailable' | 'project-mismatch'>('loading');
@@ -56,7 +57,7 @@ export function RetrievedMemoryInsights() {
     };
     void recall();
     return () => controller.abort();
-  }, [workspaceId, setInsights, mem0ApiKey, mem0ProjectId, refresh]);
+  }, [workspaceId, setInsights, mem0ApiKey, mem0Saved, mem0ProjectId, refresh]);
 
   if (status === 'disabled') return null;
 

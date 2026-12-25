@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { evaluateArchitectureFit } from '@/services/typesafe-opportunities';
 import { getDecisionModelConfig } from '@/services/decision-model';
 import { observeRequest } from '@/services/observability';
+import { withSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
 const bodySchema = z.object({ priorities: z.string().max(5000), constraints: z.string().max(5000), selections: z.array(z.object({ layerNum: z.string(), optionId: z.string() })).max(30) });
@@ -14,4 +15,6 @@ async function handlePost(request: NextRequest) {
   try { return NextResponse.json({ success: true, data: await evaluateArchitectureFit(parsed.data, decision) }); }
   catch { return NextResponse.json({ success: false, error: 'The decision model could not evaluate architecture fit' }, { status: 502 }); }
 }
-export async function POST(request: NextRequest) { return observeRequest(request.headers, 'advisor.architecture_fit', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }
+async function postRequest(request: NextRequest) { return observeRequest(request.headers, 'advisor.architecture_fit', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }
+
+export const POST = withSavedKeys(postRequest);

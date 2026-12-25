@@ -1,5 +1,6 @@
 // @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
 import { DECISION_PROVIDERS, defaultDecisionProvider, type DecisionModelId } from './decision-providers.ts';
+import type { SavedKeys } from './connections';
 
 export type PortfolioProvider = 'openai' | 'gemini' | 'azure-openai' | 'bedrock' | 'groq' | 'openrouter';
 
@@ -51,6 +52,8 @@ export type PublicProviderConfig = {
   integrations?: Record<'tavily' | 'typesafe' | 'mem0' | 'neon' | 'decision' | 'neo4j' | 'falkordb' | 'graphify', boolean>;
   graphProvider?: 'graphify' | 'neo4j' | 'falkordb';
   graphifyRepository?: string;
+  /** Keys saved to the account, without their values. `keys` is missing when they could not be read. */
+  savedKeys?: { available: boolean; keys?: SavedKeys };
   observability?: { provider: 'none' | 'langfuse' | 'braintrust'; langfuse: boolean; braintrust: boolean; captureContent: boolean };
 };
 

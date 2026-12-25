@@ -13,17 +13,18 @@ export function TechnicalDetailsPanel() {
   const decisionTrace = useAdvisorStore((state) => state.decisionTrace);
   const toggleTechnicalDetails = useAdvisorStore((state) => state.toggleTechnicalDetails);
   const sessionSettings = useModelSettingsStore();
+  const saved = sessionSettings.savedKeys;
   const sessionConfigured = [
-    sessionSettings.tavilyApiKey && 'Tavily',
-    sessionSettings.typesafeApiKey && 'Jev (TypeSafe)',
-    sessionSettings.mem0ApiKey && 'Mem0',
+    (sessionSettings.tavilyApiKey || saved.tavily) && 'Tavily',
+    (sessionSettings.typesafeApiKey || saved.typesafe) && 'Jev (TypeSafe)',
+    (sessionSettings.mem0ApiKey || saved.mem0) && 'Mem0',
     sessionSettings.neonDatabaseUrl && 'Neon Postgres',
-    sessionSettings.decisionApiKey && (sessionSettings.decisionModel ? DECISION_PROVIDERS[sessionSettings.decisionModel].label : 'Decision model'),
+    (sessionSettings.decisionApiKey || saved.decision) && (sessionSettings.decisionModel ? DECISION_PROVIDERS[sessionSettings.decisionModel].label : 'Decision model'),
     sessionSettings.graphProvider === 'neo4j' && sessionSettings.neo4jUri && 'Neo4j AuraDB · Enterprise Context Graph',
-    sessionSettings.graphProvider === 'falkordb' && sessionSettings.falkorUrl && 'FalkorDB · Enterprise Context Graph',
-    sessionSettings.graphProvider === 'graphify' && sessionSettings.graphMcpToken && 'Graphify Cloud · Enterprise Context Graph (MCP)',
-    sessionSettings.observabilityProvider === 'langfuse' && sessionSettings.langfusePublicKey && sessionSettings.langfuseSecretKey && 'Langfuse Cloud · AI traces',
-    sessionSettings.observabilityProvider === 'braintrust' && sessionSettings.braintrustApiKey && 'Braintrust Cloud · AI traces',
+    sessionSettings.graphProvider === 'falkordb' && (sessionSettings.falkorUrl || saved.graph) && 'FalkorDB · Enterprise Context Graph',
+    sessionSettings.graphProvider === 'graphify' && (sessionSettings.graphMcpToken || saved.graph) && 'Graphify Cloud · Enterprise Context Graph (MCP)',
+    sessionSettings.observabilityProvider === 'langfuse' && ((sessionSettings.langfusePublicKey && sessionSettings.langfuseSecretKey) || saved.tracing) && 'Langfuse Cloud · AI traces',
+    sessionSettings.observabilityProvider === 'braintrust' && (sessionSettings.braintrustApiKey || saved.tracing) && 'Braintrust Cloud · AI traces',
   ].filter(Boolean) as string[];
   const [collapsed, setCollapsed] = useState(false);
   const [configured, setConfigured] = useState<Array<{ id: string; label: string; detail: string }> | null>(null);

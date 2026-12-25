@@ -8,7 +8,7 @@ import { LAYERS, ADRS, MEMORY_TYPES } from '@/data';
 import { calculatePortfolioMetrics, calculateReadiness } from '@/services/calculations';
 import type { TabId } from '@/types';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
-import { useModelSettingsStore } from '@/store/model-settings-store';
+import { hasOwnModelKey, useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
 import { mergeAdvisorConversations, readAdvisorConversations, type AdvisorConversations, type ConversationMessage, type ConversationThread } from '@/services/conversation-history';
 
@@ -52,7 +52,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [knowledgeBase, setKnowledgeBase] = useState(true);
-  const needsModel = useModelSettingsStore((settings) => settings.loaded && !settings.configured && !settings.credential);
+  const needsModel = useModelSettingsStore((settings) => settings.loaded && !settings.configured && !hasOwnModelKey(settings));
   const openSettings = useModelSettingsStore((settings) => settings.openSettings);
   const settingsOpen = useModelSettingsStore((settings) => settings.open);
   const neonDatabaseUrl = useModelSettingsStore((settings) => settings.neonDatabaseUrl);

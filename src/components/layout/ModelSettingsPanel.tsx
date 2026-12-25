@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useModelSettingsStore } from '@/store/model-settings-store';
+import { useStore } from 'zustand';
+import { createSettingsDraft, useModelSettingsStore } from '@/store/model-settings-store';
 import type { PortfolioProvider, PublicProviderConfig } from '@/services/provider-config';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import type { GraphifyRepository } from '@/services/enterprise-context-graph';
+import { ThemeToggle } from './ThemeToggle';
 
 const providerLabels: Record<PortfolioProvider, string> = {
   openai: 'OpenAI', gemini: 'Google Gemini', 'azure-openai': 'Azure OpenAI', bedrock: 'Amazon Bedrock',
@@ -41,19 +43,9 @@ function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'info' | 'su
 }
 
 export function ModelSettingsPanel() {
-  const settings = useModelSettingsStore();
-  const [integrationModes, setIntegrationModes] = useState<Partial<Record<IntegrationKey, 'server' | 'custom'>>>({});
-  const [mem0Status, setMem0Status] = useState<'ready' | 'disabled' | 'unavailable' | 'project-mismatch' | null>(null);
-  const [graphifyRepositories, setGraphifyRepositories] = useState<GraphifyRepository[]>([]);
-  const [graphifyError, setGraphifyError] = useState('');
-  const [showKey, setShowKey] = useState(false);
-  const [section, setSection] = useState('settings-model');
-  const snapshot = useRef<ReturnType<typeof useModelSettingsStore.getState> | null>(null);
-
-  // Fields apply as they are typed, so Cancel needs the values from when the page opened.
-  useEffect(() => {
-    snapshot.current = settings.open && settings.loaded ? useModelSettingsStore.getState() : null;
-  }, [settings.open, settings.loaded]);
+  const open = useModelSettingsStore((state) => state.open);
+  const loaded = useModelSettingsStore((state) => state.loaded);
+  const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -68,20 +60,64 @@ export function ModelSettingsPanel() {
   }, []);
 
   useEffect(() => {
-    if (!settings.open || !settings.loaded) return;
+    const element = panel.current;
+    if (!open || !element) return;
+    const close = () => useModelSettingsStore.getState().closeSettings();
+    const onKey = (event: KeyboardEvent) => {
+      // Escape on a dropdown dismisses the dropdown, not the page.
+      if (event.key === 'Escape' && !(event.target instanceof HTMLSelectElement)) close();
+    };
+    const previous = document.activeElement as HTMLElement | null;
+    // Keep the header usable but take the covered page out of the tab order.
+    const covered = [...(element.parentElement?.children ?? [])].filter((child) => child !== element && child.tagName !== 'HEADER' && !child.hasAttribute('inert'));
+    covered.forEach((child) => child.setAttribute('inert', ''));
+    element.focus();
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('popstate', close);
+    return () => {
+      covered.forEach((child) => child.removeAttribute('inert'));
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('popstate', close);
+      previous?.focus();
+    };
+  }, [open]);
+
+  if (!open) return null;
+  return <div ref={panel} tabIndex={-1} role="dialog" aria-label="Settings" className="fixed inset-x-0 bottom-0 top-14 z-[80] overflow-y-auto overscroll-contain bg-[var(--color-background)] text-[var(--color-text-primary)] focus:outline-none print:hidden">
+    {loaded ? <SettingsForm /> : <p role="status" className="p-10 text-center text-sm">Loading settings…</p>}
+  </div>;
+}
+
+/** Mounted only while Settings is open, so leaving any way but Save drops the edits. */
+function SettingsForm() {
+  const [draft] = useState(createSettingsDraft);
+  const settings = useStore(draft);
+  const closeSettings = useModelSettingsStore((state) => state.closeSettings);
+  const saveSettings = useModelSettingsStore((state) => state.saveSettings);
+  const [integrationModes, setIntegrationModes] = useState<Partial<Record<IntegrationKey, 'server' | 'custom'>>>({});
+  const [mem0Result, setMem0Result] = useState<{ key: string; status: 'ready' | 'disabled' | 'unavailable' | 'project-mismatch' } | null>(null);
+  const [graphifyRepositories, setGraphifyRepositories] = useState<GraphifyRepository[]>([]);
+  const [graphifyError, setGraphifyError] = useState('');
+  const [showKey, setShowKey] = useState(false);
+  const [section, setSection] = useState('settings-model');
+  // A status only counts for the key and project it was checked against.
+  const mem0Key = JSON.stringify([settings.mem0ApiKey, settings.mem0ProjectId]);
+  const mem0Status = mem0Result?.key === mem0Key ? mem0Result.status : null;
+
+  useEffect(() => {
     const controller = new AbortController();
-    void fetch('/api/advisor/memory', { headers: sessionAiKeyHeaders('memory'), signal: controller.signal })
+    void fetch('/api/advisor/memory', { headers: sessionAiKeyHeaders('memory', draft.getState()), signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Mem0 status unavailable');
         return response.json() as Promise<{ status: 'ready' | 'disabled' | 'unavailable' | 'project-mismatch' }>;
       })
-      .then((result) => { if (!controller.signal.aborted) setMem0Status(result.status); })
-      .catch(() => { if (!controller.signal.aborted) setMem0Status('unavailable'); });
+      .then((result) => { if (!controller.signal.aborted) setMem0Result({ key: mem0Key, status: result.status }); })
+      .catch(() => { if (!controller.signal.aborted) setMem0Result({ key: mem0Key, status: 'unavailable' }); });
     return () => controller.abort();
-  }, [settings.open, settings.loaded, settings.mem0ApiKey, settings.mem0ProjectId]);
+  }, [draft, mem0Key]);
 
   useEffect(() => {
-    if (!settings.open || settings.graphProvider !== 'graphify') return;
+    if (settings.graphProvider !== 'graphify') return;
     const controller = new AbortController();
     const headers: Record<string, string> = {};
     if (settings.graphMcpToken) headers['x-ecg-mcp-token'] = settings.graphMcpToken;
@@ -96,37 +132,27 @@ export function ModelSettingsPanel() {
         if (controller.signal.aborted) return;
         setGraphifyRepositories(repositories.filter((repository) => repository.queryable));
         setGraphifyError('');
-        const current = useModelSettingsStore.getState().graphifyRepository.toLowerCase();
+        const current = draft.getState().graphifyRepository.toLowerCase();
         const match = repositories.find((repository) => repository.repositoryId.toLowerCase() === current || repository.fullName.toLowerCase() === current || repository.fullName.toLowerCase().endsWith('/' + current));
-        if (match && current && current !== match.repositoryId.toLowerCase()) useModelSettingsStore.getState().setIntegration('graphifyRepository', match.repositoryId);
+        if (match && current && current !== match.repositoryId.toLowerCase()) draft.getState().setIntegration('graphifyRepository', match.repositoryId);
       })
       .catch((error) => { if (!controller.signal.aborted) { setGraphifyRepositories([]); setGraphifyError(error instanceof Error ? error.message : 'Graphify repositories are unavailable.'); } });
     return () => controller.abort();
-  }, [settings.open, settings.graphProvider, settings.graphMcpToken, settings.graphMcpUrl]);
-
-  // The panel stays mounted when closed, so hide the key again for the next visit.
-  if (showKey && !settings.open) setShowKey(false);
-  if (!settings.open) return null;
-
-  function cancel() {
-    const before = snapshot.current;
-    if (before) {
-      // Server-reported status is not the user's to undo.
-      const { loaded, serverIntegrations, serverObservability } = useModelSettingsStore.getState();
-      useModelSettingsStore.setState({ ...before, loaded, serverIntegrations, serverObservability });
-    }
-    setIntegrationModes({});
-    settings.closeSettings();
-  }
+  }, [draft, settings.graphProvider, settings.graphMcpToken, settings.graphMcpUrl]);
 
   const modeOf = (key: IntegrationKey) => integrationModes[key] ?? (settings[key] ? 'custom' : 'server');
-  const isActive = ({ key, status }: Credential) => modeOf(key) === 'custom' ? Boolean(settings[key]) : settings.serverIntegrations[status];
+  // An empty custom field still falls back to the server credential.
+  const isActive = ({ key, status }: Credential) => Boolean(settings[key]) || settings.serverIntegrations[status];
   const activeCount = integrations.filter(isActive).length;
 
   function badge(item: Credential) {
-    if (item.key === 'mem0ApiKey' && mem0Status === 'ready') return <Badge tone="success">Project verified</Badge>;
     if (!isActive(item)) return <Badge>Not configured</Badge>;
-    return <Badge tone="info">{modeOf(item.key) === 'custom' ? 'Session key' : 'Server active'}</Badge>;
+    if (item.key === 'mem0ApiKey') {
+      if (!mem0Status) return <Badge>Checking</Badge>;
+      if (mem0Status === 'ready') return <Badge tone="success">Project verified</Badge>;
+      return <Badge>{mem0Status === 'project-mismatch' ? 'Project mismatch' : mem0Status === 'disabled' ? 'Not configured' : 'Check unavailable'}</Badge>;
+    }
+    return <Badge tone="info">{settings[item.key] ? 'Session key' : 'Server active'}</Badge>;
   }
 
   function credential(item: Credential, label: string) {
@@ -156,17 +182,21 @@ export function ModelSettingsPanel() {
   const graphing = settings.graphProvider !== 'none';
   const sideBySide = !tracing && !graphing;
 
-  return <div role="dialog" aria-label="Settings" className="fixed inset-x-0 bottom-0 top-14 z-[80] overflow-y-auto overscroll-contain bg-[var(--color-background)] text-[var(--color-text-primary)] print:hidden">
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 md:px-10">
+  const actions = <>
+    <button type="button" onClick={closeSettings} className={`${button} border-[var(--color-border)] bg-[var(--color-card)]`}>Cancel</button>
+    <button type="button" onClick={() => saveSettings(draft.getState())} className={`${button} border-transparent bg-[var(--color-primary)] text-[var(--color-primary-foreground)]`}>Save settings</button>
+  </>;
+
+  return <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 md:px-10">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">AI &amp; Integrations</p>
           <h1 className="mt-1 font-[family-name:var(--font-heading)] text-[23px] font-semibold tracking-tight">Settings</h1>
           <p className={lead}>Configure model providers, observability, and session-scoped integrations for tailored business cases.</p>
         </div>
-        <div className="flex gap-3">
-          <button type="button" onClick={cancel} className={`${button} border-[var(--color-border)] bg-[var(--color-card)]`}>Cancel</button>
-          <button type="button" onClick={settings.closeSettings} className={`${button} border-transparent bg-[var(--color-primary)] text-[var(--color-primary-foreground)]`}>Save settings</button>
+        <div className="flex items-center gap-3">
+          <span className="sm:hidden"><ThemeToggle /></span>
+          {actions}
         </div>
       </div>
 
@@ -261,9 +291,8 @@ export function ModelSettingsPanel() {
             </section>
           </div>
 
-          <p className="text-xs text-[var(--color-text-secondary)]">Session-only memory · Cleared on reload</p>
+          <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-[var(--color-text-secondary)]">Session-only memory · Cleared on reload</p><div className="flex gap-3">{actions}</div></div>
         </div>
       </div>
-    </div>
-  </div>;
+    </div>;
 }

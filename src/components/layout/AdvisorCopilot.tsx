@@ -9,6 +9,7 @@ import { calculatePortfolioMetrics, calculateReadiness } from '@/services/calcul
 import type { TabId } from '@/types';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import { useModelSettingsStore } from '@/store/model-settings-store';
+import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
 import { mergeAdvisorConversations, readAdvisorConversations, type AdvisorConversations, type ConversationMessage, type ConversationThread } from '@/services/conversation-history';
 
 type Message = ConversationMessage;
@@ -170,7 +171,8 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
           <div className={home ? 'hidden' : 'mt-3 flex gap-2 overflow-x-auto'}>{tabs.map((tab) => <button key={tab.id} type="button" onClick={() => state.setTab(tab.id)} className="shrink-0 rounded-full border border-[var(--color-border)] px-2 py-1 text-[10px] hover:border-[var(--color-primary)]">{tab.label}</button>)}</div></div>
         {fullscreen && historyOpen && <div className="flex gap-2 overflow-x-auto border-b border-[var(--color-border)] p-2 sm:hidden" aria-label="Conversation history">{chats.threads.map((thread) => <button type="button" key={thread.id} onClick={() => setChats((current) => ({ ...current, activeId: thread.id }))} className={'max-w-36 shrink-0 truncate rounded-full border px-2 py-1 text-[10px] ' + (thread.id === chats.activeId ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]')}>{thread.title}</button>)}</div>}
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
-          {needsModel && <p className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary-bg)] p-3 text-xs leading-5">Use any AI provider you like: OpenAI, Azure OpenAI, Google Gemini or Amazon Bedrock. <button type="button" onClick={openSettings} className="font-semibold text-[var(--color-primary)] underline">Set it up in Settings</button> to start chatting.</p>}
+          {needsModel && <p className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary-bg)] p-3 text-xs leading-5">Use any AI provider you like: OpenAI, Azure OpenAI, Google Gemini, Amazon Bedrock, Groq or OpenRouter. <button type="button" onClick={openSettings} className="font-semibold text-[var(--color-primary)] underline">Set it up in Settings</button> to start chatting.</p>}
+          <SharedKeyNotice />
           {messages.length === 0 && <div><p className="text-xs text-[var(--color-text-secondary)]">{home ? 'Ask about agentic AI concepts, patterns, and platforms.' : 'Ask about the modeled portfolio, maturity gaps, architecture choices, or next steps.'}</p><div className="mt-4 space-y-2">{(home ? homePrompts : prompts).map((prompt) => <button type="button" key={prompt} onClick={() => void send(prompt)} className="block w-full rounded-lg border border-[var(--color-border)] p-2.5 text-left text-xs hover:border-[var(--color-primary)]">{prompt}</button>)}</div></div>}
           {messages.map((message, index) => <div key={index} className={'rounded-xl p-3 text-xs leading-5 whitespace-pre-wrap ' + (message.role === 'user' ? 'ml-8 bg-[var(--color-primary-bg)] text-[var(--color-text-primary)]' : 'mr-6 border border-[var(--color-border)] bg-[var(--color-background)]')}>{linkify(message.content)}</div>)}
           {pending && <p className="text-xs text-[var(--color-text-muted)]">Thinking…</p>}

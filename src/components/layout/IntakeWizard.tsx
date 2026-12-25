@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useModelSettingsStore } from '@/store/model-settings-store';
+import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
 import { AMBITION_OPTIONS, CONFIDENCE_OPTIONS, INDUSTRIES } from '@/data';
 import type { AdvisorResponse, CaseScope, FinancialAssumptions } from '@/types';
 import { HybridChoiceField, AUTOMATION_OPTIONS, OUTCOME_OPTIONS, CONSTRAINT_OPTIONS } from './HybridChoiceField';
@@ -391,6 +392,7 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
           </div>
         )}
 
+        {!isStepOne && <SharedKeyNotice className="mt-5" />}
         {generationError && <p role="alert" className="mt-5 rounded-lg bg-[var(--color-primary-bg)] px-4 py-3 text-xs text-[var(--color-primary)]">{generationError}</p>}
         <div className="mt-[38px] flex flex-col gap-4 border-t border-[var(--color-border-light)] pt-[22px] sm:flex-row sm:items-center sm:justify-between">
           <div className="text-xs text-[var(--color-text-muted)]">{footerNote}</div>

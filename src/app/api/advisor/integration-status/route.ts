@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { publicProviderConfig } from '@/services/provider-config';
+import { DECISION_PROVIDERS, defaultDecisionProvider } from '@/services/decision-providers';
+import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, publicProviderConfig } from '@/services/provider-config';
 import { graphConfig, graphConfigured } from '@/services/enterprise-context-graph';
 
 export const runtime = 'nodejs';
@@ -11,10 +12,10 @@ export async function GET() {
   }
   const provider = publicProviderConfig(process.env);
   const graph = graphConfig(process.env);
+  const decision = defaultDecisionProvider(process.env);
   const configured = [
-    ...(provider.configured ? [{ id: 'model', label: provider.provider === 'azure-openai' ? 'Azure OpenAI' : provider.provider === 'gemini' ? 'Google Gemini' : provider.provider === 'bedrock' ? 'Amazon Bedrock' : 'OpenAI', detail: provider.modelId }] : []),
-    ...(process.env.TYPESAFE_API_KEY?.trim() ? [{ id: 'jev', label: 'Jev (TypeSafe)', detail: 'Decision guidance' }] : []),
-    ...(process.env.MICROSOFT_DECISION_API_KEY?.trim() && process.env.MICROSOFT_DECISION_ENDPOINT?.trim() && process.env.MICROSOFT_DECISION_DEPLOYMENT?.trim() ? [{ id: 'decision-1', label: 'Microsoft Decision-1', detail: 'Portfolio ranking' }] : []),
+    ...(provider.configured ? [{ id: 'model', label: provider.provider === 'azure-openai' ? 'Azure OpenAI' : provider.provider === 'gemini' ? 'Google Gemini' : provider.provider === 'bedrock' ? 'Amazon Bedrock' : isSharedKeyProvider(provider.provider) ? SHARED_KEY_PROVIDERS[provider.provider].label : 'OpenAI', detail: provider.modelId }] : []),
+    ...(process.env[DECISION_PROVIDERS[decision].keyEnv]?.trim() ? [{ id: decision, label: DECISION_PROVIDERS[decision].label, detail: 'Decision guidance' }] : []),
     ...(process.env.MEM0_API_KEY?.trim() ? [{ id: 'mem0', label: 'Mem0', detail: 'Semantic recall' }] : []),
     ...(process.env.DATABASE_URL?.trim() ? [{ id: 'postgres', label: 'Postgres', detail: 'Workspace snapshots' }] : []),
     ...(process.env.TAVILY_API_KEY?.trim() ? [{ id: 'tavily', label: 'Tavily', detail: 'Organization research' }] : []),

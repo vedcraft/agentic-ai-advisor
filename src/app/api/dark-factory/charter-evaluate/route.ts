@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { DarkFactorySnapshot, FactoryCharterAssessment } from '@/types/dark-factory';
 import { evaluateDarkFactoryCharter } from '@/services/typesafe-dark-factory';
+import { getDecisionModelConfig } from '@/services/decision-model';
 import { observeRequest } from '@/services/observability';
 
 async function handlePost(request: NextRequest) {
   const body = await request.json().catch(() => null) as { snapshot?: DarkFactorySnapshot } | null;
   const snapshot = body?.snapshot;
   if (!snapshot) return NextResponse.json({ error: 'A charter is required.' }, { status: 400 });
-  if (process.env.TYPESAFE_API_KEY) {
+  const decision = getDecisionModelConfig(request.headers);
+  if (decision.apiKey) {
     try {
-      const result = await evaluateDarkFactoryCharter(snapshot, process.env.TYPESAFE_API_KEY);
+      const result = await evaluateDarkFactoryCharter(snapshot, decision);
       return NextResponse.json({ assessment: result.assessment, trace: result.trace });
     } catch { /* Preserve a usable checklist when the decision service is unavailable. */ }
   }

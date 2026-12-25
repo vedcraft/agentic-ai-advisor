@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { DECISION_PROVIDERS, isDecisionModelId } from '@/services/decision-providers';
 import type { DecisionTrace as DecisionTraceData } from '@/types';
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
@@ -10,6 +11,7 @@ function providerLabel(provider: string) {
   if (provider === 'microsoft-decision-1') return 'Microsoft Decision-1';
   if (provider === 'jev') return 'Jev';
   if (provider === 'typesafe') return 'TypeSafe';
+  if (isDecisionModelId(provider)) return DECISION_PROVIDERS[provider].label;
   return provider.replace(/[-_]/g, ' ');
 }
 

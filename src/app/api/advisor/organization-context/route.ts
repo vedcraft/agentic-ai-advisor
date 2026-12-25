@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { researchOrganization } from '@/services/organization-research';
-import { getTavilyApiKey, getTypeSafeApiKey } from '@/services/request-ai-keys';
+import { getDecisionModelConfig } from '@/services/decision-model';
+import { getTavilyApiKey } from '@/services/request-ai-keys';
 import { observeRequest } from '@/services/observability';
 
 export const runtime = 'nodejs';
@@ -18,7 +19,7 @@ async function handlePost(request: NextRequest) {
   }
 
   try {
-    const data = await researchOrganization(parsed.data.organizationName, fetch, { tavilyApiKey: getTavilyApiKey(request), typesafeApiKey: getTypeSafeApiKey(request) });
+    const data = await researchOrganization(parsed.data.organizationName, fetch, { tavilyApiKey: getTavilyApiKey(request), decision: getDecisionModelConfig(request.headers) });
     return NextResponse.json({ success: true, data });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Organization research failed';

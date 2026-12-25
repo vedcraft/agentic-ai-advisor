@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { DecisionTrace } from '@/components/tabs/TypeSafeDecisionTrace';
 import { TECHNICAL_DETAILS_ENABLED } from '@/services/feature-flags';
+import { DECISION_PROVIDERS } from '@/services/decision-providers';
 import { useModelSettingsStore } from '@/store/model-settings-store';
 
 export function TechnicalDetailsPanel() {
@@ -17,7 +18,7 @@ export function TechnicalDetailsPanel() {
     sessionSettings.typesafeApiKey && 'Jev (TypeSafe)',
     sessionSettings.mem0ApiKey && 'Mem0',
     sessionSettings.neonDatabaseUrl && 'Neon Postgres',
-    sessionSettings.decisionApiKey && (sessionSettings.decisionModel === 'microsoft-decision-1' ? 'Microsoft Decision-1' : 'Decision model'),
+    sessionSettings.decisionApiKey && (sessionSettings.decisionModel ? DECISION_PROVIDERS[sessionSettings.decisionModel].label : 'Decision model'),
     sessionSettings.graphProvider === 'neo4j' && sessionSettings.neo4jUri && 'Neo4j AuraDB · Enterprise Context Graph',
     sessionSettings.graphProvider === 'falkordb' && sessionSettings.falkorUrl && 'FalkorDB · Enterprise Context Graph',
     sessionSettings.graphProvider === 'graphify' && sessionSettings.graphMcpToken && 'Graphify Cloud · Enterprise Context Graph (MCP)',

@@ -1,4 +1,4 @@
-import { choice, noul, score, TypeSafeClient, type Questions } from '@typesafe-ai/sdk';
+import { choice, noul, score, type Questions, type SystemOneResult } from '@typesafe-ai/sdk';
 import type { ArchSelection } from '@/types/architecture';
 import type { AdvisorRequest, UseCase } from '@/types';
 import { ARCHITECTURE_LAYERS } from '../data/architecture-layers';
@@ -6,10 +6,11 @@ import { ADRS } from '../data/adrs';
 import { LAYERS } from '../data/layers';
 import { LEVEL_LABELS } from '../data/presets';
 import { observe, observeUsage } from './observability';
+import { createDecisionModel, type DecisionModelConfig } from './decision-model';
 
-async function observedJev(input: Parameters<TypeSafeClient['systemOne']>[0], apiKey?: string) {
-  return observe('gen_ai.decision.jev', { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': 'typesafe', 'gen_ai.request.model': 'jev' }, async () => {
-    const response = await new TypeSafeClient({ logLevel: 'warn', apiKey }).systemOne(input);
+async function observedDecision(input: { state: unknown; questions: Questions }, config: DecisionModelConfig): Promise<SystemOneResult<Questions>> {
+  return observe(`gen_ai.decision.${config.provider}`, { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': config.provider, 'gen_ai.request.model': config.model || config.deployment || config.provider }, async () => {
+    const response = await createDecisionModel(config).systemOne(input) as unknown as SystemOneResult<Questions>;
     observeUsage({ model: response.model, inputTokens: response.usage?.input_tokens, outputTokens: response.usage?.output_tokens });
     return response;
   });
@@ -31,8 +32,8 @@ export type IntakeNormalizationResult = Record<IntakeGroup, { selected: string[]
 const fragments = (text: string) => text.split(/[;\n]/).map((value) => value.trim()).filter(Boolean).slice(0, 12);
 
 /** Maps free-text intake clauses to the existing controlled taxonomy; exact text is
- * retained whenever Jev has no confident match. */
-export async function normalizeIntake(input: IntakeNormalizationInput, apiKey?: string): Promise<IntakeNormalizationResult> {
+ * retained whenever the decision model has no confident match. */
+export async function normalizeIntake(input: IntakeNormalizationInput, config: DecisionModelConfig): Promise<IntakeNormalizationResult> {
   const state: Record<string, unknown> = {};
   const questions: Questions = {};
   for (const group of Object.keys(input) as IntakeGroup[]) {
@@ -45,7 +46,7 @@ export async function normalizeIntake(input: IntakeNormalizationInput, apiKey?: 
       );
     }
   }
-  const response = await observedJev({ state: JSON.parse(JSON.stringify(state)), questions }, apiKey);
+  const response = await observedDecision({ state: JSON.parse(JSON.stringify(state)), questions }, config);
   const result = {} as IntakeNormalizationResult;
   for (const group of Object.keys(input) as IntakeGroup[]) {
     const selected = new Set<string>(); const other: string[] = []; const uncertain: string[] = [];
@@ -61,14 +62,14 @@ export async function normalizeIntake(input: IntakeNormalizationInput, apiKey?: 
 }
 
 export type ResearchCandidate = { title: string; url: string; content: string };
-export async function selectResearchEvidence(organizationName: string, candidates: ResearchCandidate[], apiKey?: string): Promise<number[]> {
+export async function selectResearchEvidence(organizationName: string, candidates: ResearchCandidate[], config: DecisionModelConfig): Promise<number[]> {
   if (candidates.length === 0) return [];
   const questions: Questions = {};
   for (const [index] of candidates.entries()) {
     questions[`source_${index}`] = score(`Rate whether \`sources[${index}]\` is reliable, materially about \`organization.name\`, and useful for an agentic-AI business-case context.`, FIT_LEVELS);
     questions[`supports_${index}`] = noul(`Does \`sources[${index}]\` contain concrete organization-specific evidence rather than generic commentary?`);
   }
-  const response = await observedJev({ state: { organization: { name: organizationName }, sources: candidates }, questions }, apiKey);
+  const response = await observedDecision({ state: { organization: { name: organizationName }, sources: candidates }, questions }, config);
   return candidates.flatMap((_, index) => {
     const fit = response.answers[`source_${index}`]; const evidence = response.answers[`supports_${index}`];
     return fit?.type === 'score' && evidence?.type === 'noul' && fit.score >= 3 && evidence.noul >= 0.65 ? [index] : [];
@@ -76,18 +77,18 @@ export async function selectResearchEvidence(organizationName: string, candidate
 }
 
 export type AgentSearchCandidate = { id: string; name: string; description: string; department: string; capabilities: string[] };
-export async function rankAgentsSemantically(query: string, agents: AgentSearchCandidate[], apiKey?: string): Promise<string[]> {
+export async function rankAgentsSemantically(query: string, agents: AgentSearchCandidate[], config: DecisionModelConfig): Promise<string[]> {
   if (!query.trim() || agents.length === 0) return [];
   const questions: Questions = {};
   agents.forEach((_, index) => { questions[`agent_${index}`] = score(`Rate whether \`agents[${index}]\` is a useful match for \`query\`. Match capability and operating purpose, not just shared words.`, FIT_LEVELS); });
-  const response = await observedJev({ state: { query, agents: agents.map((agent) => ({ id: agent.id, name: agent.name, description: agent.description, department: agent.department, capabilities: agent.capabilities })) }, questions }, apiKey);
+  const response = await observedDecision({ state: { query, agents: agents.map((agent) => ({ id: agent.id, name: agent.name, description: agent.description, department: agent.department, capabilities: agent.capabilities })) }, questions }, config);
   return agents.map((agent, index) => ({ agent, answer: response.answers[`agent_${index}`] }))
     .filter((item) => item.answer?.type === 'score' && item.answer.score >= 2 && item.answer.confidence >= 0.5)
     .sort((left, right) => (right.answer as { score: number }).score - (left.answer as { score: number }).score)
     .map((item) => item.agent.id);
 }
 
-export async function evaluateArchitectureFit(input: { priorities: string; constraints: string; selections: ArchSelection[] }, apiKey?: string): Promise<Array<{ layerNum: string; optionId: string; score: number; confidence: number }>> {
+export async function evaluateArchitectureFit(input: { priorities: string; constraints: string; selections: ArchSelection[] }, config: DecisionModelConfig): Promise<Array<{ layerNum: string; optionId: string; score: number; confidence: number }>> {
   const selected = input.selections.flatMap((selection) => {
     const layer = ARCHITECTURE_LAYERS.find((item) => item.num === selection.layerNum);
     const option = layer?.options.find((item) => item.id === selection.optionId);
@@ -95,7 +96,7 @@ export async function evaluateArchitectureFit(input: { priorities: string; const
   });
   const questions: Questions = {};
   selected.forEach((_, index) => { questions[`selection_${index}`] = score(`Rate how well \`selections[${index}]\` supports \`business.priorities\` while respecting \`business.constraints\`.`, FIT_LEVELS); });
-  const response = await observedJev({ state: { business: { priorities: input.priorities, constraints: input.constraints }, selections: selected }, questions }, apiKey);
+  const response = await observedDecision({ state: { business: { priorities: input.priorities, constraints: input.constraints }, selections: selected }, questions }, config);
   return selected.flatMap((selection, index) => {
     const answer = response.answers[`selection_${index}`];
     return answer?.type === 'score' ? [{ layerNum: selection.layerNum, optionId: selection.optionId, score: answer.score, confidence: answer.confidence }] : [];
@@ -119,7 +120,7 @@ export interface ReferenceArchitectureAdvice {
   needsEvidence: boolean;
 }
 
-export async function recommendReferenceArchitecture(input: ReferenceArchitectureInput, apiKey?: string): Promise<{ advice: ReferenceArchitectureAdvice[]; trace: { request: unknown; response: unknown } }> {
+export async function recommendReferenceArchitecture(input: ReferenceArchitectureInput, config: DecisionModelConfig): Promise<{ advice: ReferenceArchitectureAdvice[]; trace: { request: unknown; response: unknown } }> {
   const state = {
     context: {
       organization: { ...input.organization, context: input.organization.context.slice(0, 1600) }, priorities: input.priorities.slice(0, 1600), constraints: input.constraints.slice(0, 1600),
@@ -135,7 +136,7 @@ export async function recommendReferenceArchitecture(input: ReferenceArchitectur
     questions[`option_${index}`] = choice(`Choose the most appropriate approved option for \`layers[${index}]\` given the organization context, maturity assessment, selected ADRs, and selected tech stack. Choose defer when missing evidence makes a recommendation unsafe.`, Object.fromEntries([...layer.options.map((option) => [option.id, `${option.label}: ${option.description}; maturity requirement ${option.impliedLevel}; trade-offs: ${option.tradeoffs.join(', ')}`]), ['defer', 'Do not recommend an option until more evidence is available.']]));
     questions[`evidence_${index}`] = noul(`Does \`layers[${index}]\` require material missing evidence before a reference-architecture option can be responsibly recommended?`);
   });
-  const response = await observedJev({ state: JSON.parse(JSON.stringify(state)), questions }, apiKey);
+  const response = await observedDecision({ state: JSON.parse(JSON.stringify(state)), questions }, config);
   const advice = state.layers.flatMap((layer, index) => {
     const option = response.answers[`option_${index}`]; const evidence = response.answers[`evidence_${index}`];
     if (option?.type !== 'choice' || evidence?.type !== 'noul') return [];
@@ -144,7 +145,7 @@ export async function recommendReferenceArchitecture(input: ReferenceArchitectur
   return { advice, trace: { request: { state, questions }, response: response.answers } };
 }
 
-export async function findPortfolioReviewCases(advisor: AdvisorRequest, useCases: UseCase[]): Promise<Set<number>> {
+export async function findPortfolioReviewCases(advisor: AdvisorRequest, useCases: UseCase[], config: DecisionModelConfig): Promise<Set<number>> {
   const questions: Questions = {};
   useCases.forEach((_, index) => {
     questions[`plausible_${index}`] = score(`Rate whether \`useCases[${index}]\` is a plausible governed agentic-AI opportunity for \`organization\`, given its workflow, stated priorities, and constraints.`, FIT_LEVELS);
@@ -154,7 +155,7 @@ export async function findPortfolioReviewCases(advisor: AdvisorRequest, useCases
     const overlap = useCases[right].title.toLowerCase().split(/\W+/).filter((word) => words.has(word)).length;
     if (overlap >= 2) questions[`duplicate_${left}_${right}`] = noul(`Do \`useCases[${left}]\` and \`useCases[${right}]\` materially describe the same business workflow and should one be reviewed as a duplicate?`);
   }
-  const response = await observedJev({ state: JSON.parse(JSON.stringify({ organization: advisor, useCases })), questions });
+  const response = await observedDecision({ state: JSON.parse(JSON.stringify({ organization: advisor, useCases })), questions }, config);
   const review = new Set<number>();
   useCases.forEach((_, index) => { const answer = response.answers[`plausible_${index}`]; if (answer?.type === 'score' && answer.score <= 1 && answer.confidence >= 0.6) review.add(index); });
   Object.entries(response.answers).forEach(([key, answer]) => {

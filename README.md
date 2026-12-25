@@ -149,7 +149,11 @@ OPENAI_MODEL_ID=gpt-4.1-mini
 
 Alternatively, set `AI_PROVIDER` to `gemini`, `azure-openai`, or `bedrock` and provide the matching credentials in `.env.example`. Azure OpenAI needs `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, and `AZURE_OPENAI_DEPLOYMENT`. Gemini needs `GOOGLE_GENERATIVE_AI_API_KEY`. Bedrock needs a model ID, AWS credentials, and `AWS_REGION` (or `AWS_DEFAULT_REGION`). You can also enter provider credentials in the app's AI settings.
 
-All other variables in `.env.example` enable optional features: database-backed workspace persistence (`DATABASE_URL`), Mem0 memory, Tavily research, TypeSafe or Microsoft Decision services, context graph integrations, and observability. Without `DATABASE_URL`, workspaces use browser local storage.
+`groq` and `openrouter` are also supported through `GROQ_API_KEY` and `OPENROUTER_API_KEY`; with `AI_PROVIDER` blank, one of them is used when no OpenAI, Azure OpenAI or Gemini key is set. A server key for either is shared by all signed-in users: the app labels it experimental, free and limited, encourages users to add their own key, and fixes the model to `GROQ_MODEL_ID` (default `openai/gpt-oss-120b`) or `OPENROUTER_MODEL_ID` (default `openai/gpt-4.1-mini`). The app does not meter usage itself, so set spend or rate limits in the provider's console. Users who add their own key can choose from a short model list in Settings.
+
+Decision models power ranking and contextual guidance. Choose one with `DECISION_PROVIDER` or in Settings: `jev` (`TYPESAFE_API_KEY`), `microsoft-decision-1`, `openrouter` (`OPENROUTER_API_KEY`, default model `perplexity/pplx-decider-v1.3:free`), `openai` (`gpt-6-luna`), `perplexity` (`PERPLEXITY_API_KEY`), `cloudflare` (Clef; `CLOUDFLARE_AI_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`) or `vercel` (`liquid/d1`; `AI_GATEWAY_API_KEY`). OpenRouter's `:free` endpoints have daily request caps and are not meant for heavy production traffic.
+
+All other variables in `.env.example` enable optional features: database-backed workspace persistence (`DATABASE_URL`), Mem0 memory, Tavily research, decision models, context graph integrations, and observability. Without `DATABASE_URL`, workspaces use browser local storage.
 
 ### Terms, privacy and data deletion
 

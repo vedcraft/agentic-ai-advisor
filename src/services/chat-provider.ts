@@ -1,7 +1,10 @@
+// @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
+import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, sharedProviderModel, type PortfolioProvider } from './provider-config.ts';
+
 type ChatEnvironment = Record<string, string | undefined>;
 
 export type ChatProvider = {
-  provider: 'openai' | 'azure-openai' | 'gemini' | 'bedrock';
+  provider: PortfolioProvider;
   url: string;
   headers: Record<string, string>;
   model?: string;
@@ -9,9 +12,20 @@ export type ChatProvider = {
 
 /** Resolve model destination and matching credentials for one chat request. */
 export function resolveChatProvider(env: ChatEnvironment, sessionKey = '', overrides: { provider?: string; modelId?: string; endpoint?: string; region?: string } = {}): ChatProvider {
-  const selected = overrides.provider || env.AI_PROVIDER?.trim();
+  const onlySharedKey = !env.OPENAI_API_KEY?.trim() && !env.AZURE_OPENAI_API_KEY?.trim() && !env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() && !sessionKey.trim();
+  const selected = overrides.provider || env.AI_PROVIDER?.trim()
+    || (onlySharedKey ? (env.GROQ_API_KEY?.trim() ? 'groq' : env.OPENROUTER_API_KEY?.trim() ? 'openrouter' : undefined) : undefined);
   const azure = selected === 'azure-openai'
     || (!selected && Boolean(env.AZURE_OPENAI_API_KEY?.trim()) && !env.OPENAI_API_KEY?.trim());
+
+  if (isSharedKeyProvider(selected)) {
+    const { label, baseUrl, keyEnv } = SHARED_KEY_PROVIDERS[selected];
+    const ownKey = sessionKey.trim();
+    const key = ownKey || env[keyEnv]?.trim();
+    if (!key) throw new Error(`Set ${keyEnv} or enter your ${label} API key in Settings.`);
+    const model = sharedProviderModel(selected, env, ownKey, overrides.modelId);
+    return { provider: selected, url: `${baseUrl}/chat/completions`, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, model };
+  }
 
   if (selected === 'bedrock') {
     const region = overrides.region?.trim() || env.AWS_REGION?.trim() || env.AWS_DEFAULT_REGION?.trim();

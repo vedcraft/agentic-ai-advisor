@@ -43,6 +43,7 @@ When `AI_PROVIDER` is blank, provider resolution selects a configured provider; 
 Graph connections are optional and are not all listed in `.env.example`. Configure one provider in the deployment environment:
 
 - **Graphify MCP:** `ECG_PROVIDER=graphify`, `ECG_MCP_TOKEN`, and `ECG_GRAPHIFY_REPOSITORY`. `ECG_MCP_URL` and `ECG_MCP_TOOL` can override the server MCP connection/tool.
+- **Agentic Knowledge Base:** `GRAPHIFY_API_KEY`, a Graphify Cloud token that can read `ankurkumarz/agentic-ai-knowledge-base`. It powers the home page copilot's "Search Agentic Knowledge Base" option (on by default) for all signed-in users. Article text comes from up to three wiki pages read from the public GitHub repository, matched by MkDocs page title and path; Graphify graph results are added only when they name a wiki page. It is separate from the Enterprise Context Graph settings below.
 - **Neo4j:** `ECG_PROVIDER=neo4j`, `NEO4J_URI`, `NEO4J_USERNAME`, and `NEO4J_PASSWORD`. `NEO4J_DATABASE` is optional and defaults to `neo4j`.
 - **FalkorDB:** `ECG_PROVIDER=falkordb`, `FALKORDB_URL`, and `FALKORDB_GRAPH`.
 

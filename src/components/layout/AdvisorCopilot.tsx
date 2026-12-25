@@ -36,12 +36,22 @@ const tabs: Array<{ id: TabId; label: string }> = [
   { id: 'architecture', label: 'Architecture' }, { id: 'summary', label: 'Exec summary' },
 ];
 
-export function AdvisorCopilot() {
+const homePrompts = ['What is an agent harness?', 'Which agentic design patterns should I know?', 'How should agent memory be designed?'];
+// Render the two things answers commonly contain: https links and **bold**.
+const linkify = (text: string) => text.split(/(https:\/\/[^\s)\]<>"']*[^\s)\]<>"'.,;:*]|\*\*[^*\n]+\*\*)/).map((part, index) => {
+  if (!(index % 2)) return part;
+  if (part.startsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
+  return <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="break-all text-[var(--color-primary)] underline">{part}</a>;
+});
+
+export function AdvisorCopilot({ home = false }: { home?: boolean }) {
   const state = useAdvisorStore();
   const [open, setOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [question, setQuestion] = useState('');
+  const [knowledgeBase, setKnowledgeBase] = useState(true);
+  const needsModel = useModelSettingsStore((settings) => settings.loaded && !settings.configured && !settings.credential);
   const openSettings = useModelSettingsStore((settings) => settings.openSettings);
   const neonDatabaseUrl = useModelSettingsStore((settings) => settings.neonDatabaseUrl);
   const [chats, setChats] = useState<Chats>({ activeId: '', threads: [] });
@@ -111,7 +121,8 @@ export function AdvisorCopilot() {
     } : thread) }));
     try {
       const portfolio = calculatePortfolioMetrics(state.useCases, state.assumptions, state.planIncluded);
-      const context = {
+      // Without a workspace the store holds only defaults, which are not the user's decisions.
+      const context = home && !state.workspaceId ? { currentScreen: 'Home' } : {
         decisionSummary: {
           architectureDecisions: ADRS.map((item, index) => {
             const selected = item.options[state.adrChoices[index]];
@@ -135,7 +146,7 @@ export function AdvisorCopilot() {
         capabilityLevels: LAYERS.map((item, index) => ({ name: item.name, level: state.maturityLevels[index] })),
       };
       const model = useModelSettingsStore.getState();
-      const response = await fetch('/api/advisor/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('chat') }, body: JSON.stringify({ question: next, messages: prior, context, scope: state.workspaceId, threadId, credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined }) });
+      const response = await fetch('/api/advisor/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('chat') }, body: JSON.stringify({ question: next, messages: prior, context, scope: state.workspaceId || (home ? 'home' : undefined), knowledgeBase: home && knowledgeBase, threadId, credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined }) });
       const body = await response.json() as { answer?: string; error?: string; memorySubmitted?: boolean };
       if (!response.ok || !body.answer) throw new Error(body.error || 'The advisor is unavailable.');
       if (body.memorySubmitted) window.dispatchEvent(new Event('advisor-memory-saved'));
@@ -155,15 +166,16 @@ export function AdvisorCopilot() {
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="border-b border-[var(--color-border)] p-4"><div className="flex items-center justify-between gap-2"><div className="min-w-0"><h2 className="font-[family-name:var(--font-heading)] text-sm font-semibold">Agentic Copilot</h2><p className="mt-1 text-[11px] text-[var(--color-text-secondary)]">Ask about this screen and your decisions.</p></div><div className="flex shrink-0 items-center gap-1"><button type="button" onClick={newChat} aria-label="Start a new conversation" className="rounded-md border border-[var(--color-border)] px-2 py-1 text-[11px]">New chat</button><button type="button" onClick={() => { setFullscreen((value) => !value); setHistoryOpen(true); }} aria-label={fullscreen ? 'Exit full screen' : 'Open full screen'} className="rounded-md border border-[var(--color-border)] px-2 py-1 text-[11px]">{fullscreen ? 'Exit full screen' : 'Full screen'}</button><button type="button" onClick={() => { setOpen(false); setFullscreen(false); }} aria-label="Close assistant" className="px-1 text-lg">×</button></div></div>
           {fullscreen && <button type="button" onClick={() => setHistoryOpen((value) => !value)} className="mt-2 text-left text-[11px] text-[var(--color-primary)]">{historyOpen ? 'Hide' : 'Show'} history</button>}
-          <div className="mt-3 flex gap-2 overflow-x-auto">{tabs.map((tab) => <button key={tab.id} type="button" onClick={() => state.setTab(tab.id)} className="shrink-0 rounded-full border border-[var(--color-border)] px-2 py-1 text-[10px] hover:border-[var(--color-primary)]">{tab.label}</button>)}</div></div>
+          <div className={home ? 'hidden' : 'mt-3 flex gap-2 overflow-x-auto'}>{tabs.map((tab) => <button key={tab.id} type="button" onClick={() => state.setTab(tab.id)} className="shrink-0 rounded-full border border-[var(--color-border)] px-2 py-1 text-[10px] hover:border-[var(--color-primary)]">{tab.label}</button>)}</div></div>
         {fullscreen && historyOpen && <div className="flex gap-2 overflow-x-auto border-b border-[var(--color-border)] p-2 sm:hidden" aria-label="Conversation history">{chats.threads.map((thread) => <button type="button" key={thread.id} onClick={() => setChats((current) => ({ ...current, activeId: thread.id }))} className={'max-w-36 shrink-0 truncate rounded-full border px-2 py-1 text-[10px] ' + (thread.id === chats.activeId ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]')}>{thread.title}</button>)}</div>}
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
-          {messages.length === 0 && <div><p className="text-xs text-[var(--color-text-secondary)]">Ask about the modeled portfolio, maturity gaps, architecture choices, or next steps.</p><div className="mt-4 space-y-2">{prompts.map((prompt) => <button type="button" key={prompt} onClick={() => void send(prompt)} className="block w-full rounded-lg border border-[var(--color-border)] p-2.5 text-left text-xs hover:border-[var(--color-primary)]">{prompt}</button>)}</div></div>}
-          {messages.map((message, index) => <div key={index} className={'rounded-xl p-3 text-xs leading-5 whitespace-pre-wrap ' + (message.role === 'user' ? 'ml-8 bg-[var(--color-primary-bg)] text-[var(--color-text-primary)]' : 'mr-6 border border-[var(--color-border)] bg-[var(--color-background)]')}>{message.content}</div>)}
+          {needsModel && <p className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary-bg)] p-3 text-xs leading-5">Use any AI provider you like: OpenAI, Azure OpenAI, Google Gemini or Amazon Bedrock. <button type="button" onClick={openSettings} className="font-semibold text-[var(--color-primary)] underline">Set it up in Settings</button> to start chatting.</p>}
+          {messages.length === 0 && <div><p className="text-xs text-[var(--color-text-secondary)]">{home ? 'Ask about agentic AI concepts, patterns, and platforms.' : 'Ask about the modeled portfolio, maturity gaps, architecture choices, or next steps.'}</p><div className="mt-4 space-y-2">{(home ? homePrompts : prompts).map((prompt) => <button type="button" key={prompt} onClick={() => void send(prompt)} className="block w-full rounded-lg border border-[var(--color-border)] p-2.5 text-left text-xs hover:border-[var(--color-primary)]">{prompt}</button>)}</div></div>}
+          {messages.map((message, index) => <div key={index} className={'rounded-xl p-3 text-xs leading-5 whitespace-pre-wrap ' + (message.role === 'user' ? 'ml-8 bg-[var(--color-primary-bg)] text-[var(--color-text-primary)]' : 'mr-6 border border-[var(--color-border)] bg-[var(--color-background)]')}>{linkify(message.content)}</div>)}
           {pending && <p className="text-xs text-[var(--color-text-muted)]">Thinking…</p>}
           {error && <p role="alert" className="text-xs text-[var(--color-primary)]">{error}</p>}
         </div>
-        <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="border-t border-[var(--color-border)] p-3"><button type="button" onClick={openSettings} className="mb-2 text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button><div className="flex gap-2"><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask about this page…" className="min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-2.5 text-xs" /><button type="submit" disabled={pending || !question.trim() || loadedKey !== storageKey} className="rounded-lg bg-[var(--color-primary)] px-3 text-xs font-semibold text-white disabled:opacity-50">Send</button></div></form>
+        <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="border-t border-[var(--color-border)] p-3"><button type="button" onClick={openSettings} className="mb-2 text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button>{home && <label className="mb-2 flex items-center gap-2 text-[11px]"><input type="checkbox" checked={knowledgeBase} onChange={(event) => setKnowledgeBase(event.target.checked)} />Search Agentic Knowledge Base</label>}<div className="flex gap-2"><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={home ? 'Ask about agentic AI…' : 'Ask about this page…'} className="min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-2.5 text-xs" /><button type="submit" disabled={pending || !question.trim() || loadedKey !== storageKey} className="rounded-lg bg-[var(--color-primary)] px-3 text-xs font-semibold text-white disabled:opacity-50">Send</button></div></form>
       </div>
     </section>}
     {!fullscreen && <button type="button" onClick={() => setOpen((current) => !current)} aria-expanded={open} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-xs font-semibold text-white shadow-lg">{open ? 'Close advisor' : 'Ask VC Copilot'}</button>}

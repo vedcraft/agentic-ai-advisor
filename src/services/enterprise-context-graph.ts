@@ -11,6 +11,7 @@ export type GraphConfig = {
   mcpToken?: string;
   mcpTool?: string;
   graphifyRepository?: string;
+  knowledgeBase?: boolean;
 };
 export type GraphFact = { title: string; detail: string; relation?: string; related?: string; source?: string; labels: string[] };
 
@@ -44,6 +45,19 @@ export function graphConfigured(config: GraphConfig): boolean {
   if (config.provider === 'neo4j') return Boolean(config.neo4jUri && config.neo4jUsername && config.neo4jPassword);
   if (config.provider === 'falkordb') return Boolean(config.falkorUrl && config.falkorGraph);
   return false;
+}
+
+const KNOWLEDGE_BASE_REPOSITORY = 'ankurkumarz/agentic-ai-knowledge-base';
+const KNOWLEDGE_BASE_SITE = 'https://agentic-ai.readthedocs.io/en/latest/';
+
+/** The built-in wiki search. Server environment only, so the key never follows a user-supplied endpoint. */
+export function knowledgeBaseConfig(env: Record<string, string | undefined>): GraphConfig {
+  return { provider: 'graphify', knowledgeBase: true, mcpUrl: 'https://api.graphify.com/mcp', mcpTool: 'query_graph', mcpToken: env.GRAPHIFY_API_KEY?.trim(), graphifyRepository: KNOWLEDGE_BASE_REPOSITORY };
+}
+
+/** Map a MkDocs source path such as docs/Concepts/README.md to its published page. */
+export function readTheDocsUrl(path: string): string {
+  return KNOWLEDGE_BASE_SITE + path.replace(/^docs\//, '').replace(/(^|\/)(README|index)\.md$/i, '$1').replace(/\.md$/, '/');
 }
 
 export type GraphifyRepository = { repositoryId: string; fullName: string; queryable: boolean; webUrl?: string; defaultBranch?: string };
@@ -97,11 +111,46 @@ export async function retrieveWikiDocument(query: string, repository: GraphifyRe
   return { title: entry.title, detail, source: `https://github.com/${repository.fullName}/blob/${branch}/docs/${entry.path}`, labels: ['Wiki'] };
 }
 
+/**
+ * Graphify Cloud indexes this repository's code, not its article text, so the wiki pages come from the MkDocs navigation.
+ * ponytail: matches page titles and paths only; use full-text search if Graphify or Read the Docs content gets indexed.
+ */
+export async function searchWiki(query: string, repository: GraphifyRepository, fetcher: typeof fetch = fetch): Promise<GraphFact[]> {
+  const root = `https://raw.githubusercontent.com/${repository.fullName}/${repository.defaultBranch || 'main'}/`;
+  // raw.githubusercontent.com returns occasional 503s: retry once after a pause, and cache what succeeds.
+  const get = async (path: string) => {
+    const attempt = () => fetcher(root + path, { signal: AbortSignal.timeout(7000), next: { revalidate: 3600 } } as RequestInit).catch(() => null);
+    const first = await attempt();
+    if (first?.ok) return first;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const second = await attempt();
+    return second?.ok ? second : null;
+  };
+  const navigation = await get('mkdocs.yml');
+  if (!navigation) throw new Error('The wiki navigation could not be loaded.');
+  const stop = new Set(['what', 'which', 'how', 'the', 'and', 'for', 'with', 'about', 'are', 'can', 'does', 'have', 'our', 'should', 'would', 'know', 'tell', 'show', 'explain', 'there', 'agent', 'agentic']);
+  const words = [...new Set((query.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((word) => !stop.has(word)).map((word) => word.replace(/(ing|ed|s)$/, '')))];
+  const matches = wikiEntries(await navigation.text())
+    .map((entry) => ({ entry, score: words.filter((word) => `${entry.title} ${entry.path}`.toLowerCase().includes(word)).length }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 15)
+    .map((item) => item.entry);
+  if (!matches.length) return [];
+  const pages = await Promise.all(matches.slice(0, 3).map(async (entry) => {
+    const page = await get('docs/' + entry.path);
+    return page ? { title: entry.title, detail: (await page.text()).slice(0, 4000), source: readTheDocsUrl(entry.path), labels: ['Wiki'] } : null;
+  }));
+  const index = matches.map((entry) => `${entry.title}: ${readTheDocsUrl(entry.path)}`).join('\n');
+  return [{ title: 'Matching wiki pages', detail: index, source: KNOWLEDGE_BASE_SITE, labels: ['Wiki'] }, ...pages.filter((page) => page !== null)];
+}
+
 async function connectGraphMcp(config: GraphConfig) {
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
   const { StreamableHTTPClientTransport } = await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
   const transport = new StreamableHTTPClientTransport(new URL(config.mcpUrl!), {
-    requestInit: { headers: config.mcpToken ? { Authorization: `Bearer ${config.mcpToken}` } : {}, signal: AbortSignal.timeout(10000) },
+    // One signal covers connect, repository lookup and query; the wiki search gets longer.
+    requestInit: { headers: config.mcpToken ? { Authorization: `Bearer ${config.mcpToken}` } : {}, signal: AbortSignal.timeout(config.knowledgeBase ? 25000 : 10000) },
   });
   const client = new Client({ name: 'agentic-ai-advisor', version: '0.1.0' });
   await client.connect(transport);
@@ -151,10 +200,15 @@ export async function queryGraphMcp(query: string, config: GraphConfig): Promise
     if (config.provider === 'graphify') {
       try { const parsed = JSON.parse(raw) as { result?: { context?: string } }; detail = parsed.result?.context || raw; } catch { /* MCP servers may return plain text. */ }
     }
-    if (repository) {
-      const wiki = await retrieveWikiDocument(query, repository).catch(() => null);
-      if (wiki) return [wiki];
+    if (config.knowledgeBase) {
+      const pages = [...new Set(detail.match(/docs\/[\w./-]+\.md/g) || [])].slice(0, 6).map(readTheDocsUrl);
+      return [
+        // Graph results that name no wiki page are build scripts and tests, which would only mislead.
+        ...(pages.length ? [{ title: 'Knowledge graph result', detail: [`Published pages: ${pages.join(' ')}`, detail].join('\n').slice(0, 7000), source: pages[0], labels: ['MCP'] }] : []),
+      ];
     }
+    const wiki = repository ? await retrieveWikiDocument(query, repository).catch(() => null) : null;
+    if (wiki) return [wiki];
     return detail ? [{ title: `${config.provider} graph result`, detail: detail.slice(0, 7000), source: repository?.webUrl, labels: ['MCP'] }] : [];
   } finally { await client.close(); }
 }
@@ -193,6 +247,17 @@ export function normalizeGraphRows(rows: Array<{ node?: GraphNode; relation?: Gr
 
 export async function queryEnterpriseContextGraph(query: string, config: GraphConfig): Promise<GraphFact[]> {
   if (!graphConfigured(config)) return [];
+  if (config.knowledgeBase) {
+    // The wiki lookup decides success; a Graphify outage must not hide pages we can still read.
+    const [wiki, graph] = await Promise.all([
+      searchWiki(query, { repositoryId: config.graphifyRepository!, fullName: config.graphifyRepository!, queryable: true }),
+      queryGraphMcp(query, config).catch((error) => {
+        console.error('Graphify search failed:', error instanceof Error ? error.message : error);
+        return [];
+      }),
+    ]);
+    return [...wiki, ...graph];
+  }
   if (config.provider === 'graphify' || (config.mcpUrl && config.mcpTool)) return queryGraphMcp(query, config);
   const terms = termsFor(query);
   if (!terms.length) return [];

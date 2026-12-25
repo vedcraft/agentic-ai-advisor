@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { cookies } from 'next/headers';
 import './globals.css';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { auth0 } from '@/lib/auth0';
+import { ConsentGate } from '@/components/legal/ConsentGate';
+import { CONSENT_COOKIE, hasAcceptedTerms } from '@/lib/consent';
 
 const siteTitle = 'Vedcraft · Agentic AI Advisory';
 const siteDescription = 'Vedcraft’s publication-grade advisor for agentic AI business cases, capability maturity, and technology choices.';
@@ -62,11 +65,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth0.getSession();
+  const accepted = !session || await hasAcceptedTerms(session.user.sub, (await cookies()).get(CONSENT_COOKIE)?.value);
   return (
     <html lang="en" data-account={session?.user.sub}>
       <body className={`${lexendDeca.variable} ${roboto.variable} ${robotoMono.variable} antialiased`}>
         {session?.user && <AppHeader account={session.user.name || session.user.email} />}
-        {children}
+        <ConsentGate accepted={accepted}>{children}</ConsentGate>
       </body>
     </html>
   );

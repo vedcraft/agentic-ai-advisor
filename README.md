@@ -151,6 +151,12 @@ Alternatively, set `AI_PROVIDER` to `gemini`, `azure-openai`, or `bedrock` and p
 
 All other variables in `.env.example` enable optional features: database-backed workspace persistence (`DATABASE_URL`), Mem0 memory, Tavily research, TypeSafe or Microsoft Decision services, context graph integrations, and observability. Without `DATABASE_URL`, workspaces use browser local storage.
 
+### Terms, privacy and data deletion
+
+Signed-in users must accept the Terms and Conditions before using the app. Acceptance is recorded in Postgres (`terms_acceptances`); without `DATABASE_URL` it is kept only in a signed cookie. Run `yarn db:migrate` before deploying to an existing database, or users cannot get past the acceptance dialog.
+
+Users can download or delete their data from `/account`. Set `NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL` to the address that receives privacy requests. The text in `src/app/terms` and `src/app/privacy` is written for the Vedcraft LLC hosted demo: if you run your own deployment, replace it, and have it reviewed by a lawyer. Bump `TERMS_VERSION` in `src/lib/legal.ts` to ask everyone to accept again.
+
 ### Run locally
 
 ```bash

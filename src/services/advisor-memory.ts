@@ -1,6 +1,7 @@
 import 'server-only';
 import { accountScope } from '@/lib/account-scope';
 import { MemoryClient } from 'mem0ai';
+import { recordMemoryScope } from './account-data';
 import type { RetrievedMemoryInsight } from '@/types';
 
 const APP_ID = 'agentic-ai-advisor';
@@ -86,7 +87,9 @@ export async function rememberMemory(scope: string, content: string, agentId = '
   const mem0 = client(overrideKey);
   if (!mem0 || !scope || !content) return false;
   try {
-    await mem0.add([{ role: 'user', content }], { userId: (await accountScope('memory', scope)).id, agentId, appId: APP_ID, infer });
+    const { id, owner } = await accountScope('memory', scope);
+    await recordMemoryScope(owner, id);
+    await mem0.add([{ role: 'user', content }], { userId: id, agentId, appId: APP_ID, infer });
     return true;
   } catch { return false; }
 }

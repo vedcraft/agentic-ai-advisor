@@ -40,6 +40,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <a href={`/auth/login?returnTo=${returnParam}`} className="inline-flex justify-center rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white">Sign in</a>
           <a href={`/auth/login?screen_hint=signup&returnTo=${returnParam}`} className="inline-flex justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text-primary)]">Create account</a>
         </div>
+        <p className="mt-6 text-xs leading-5 text-[var(--color-text-muted)]">
+          Free, open-source demo for experimentation only. We collect your name, email and whatever you enter, to run the app; third-party providers process and may store it. Don’t enter sensitive or confidential data.
+          See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </p>
       </section>
     </main>
   );

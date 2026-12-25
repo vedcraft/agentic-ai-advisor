@@ -6,7 +6,7 @@
 
 ## About
 
-The **Agentic AI Advisor** is a single-page advisory tool that turns a handful of
+The **Agentic AI Advisor** is an engineering advisory toolkit that turns a handful of
 business inputs into a CFO-grade business case for adopting Agentic and Generative
 AI. In one workspace it produces:
 

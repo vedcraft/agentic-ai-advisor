@@ -61,3 +61,18 @@ The provider can also be configured through session-only model settings. Observa
 ## Configuration safety
 
 Provider credentials and their destination are resolved together. Do not reuse a server secret with a browser-selected endpoint. Keep `.env` local, avoid logging credential-bearing URLs or headers, and use deployment secret storage for hosted environments.
+
+## Vercel deployment
+
+`vercel.json` runs `scripts/migrate.mjs` before `yarn build` on **production** deploys when `DATABASE_URL` is set. A failed migration fails the build. Preview deploys never migrate. To turn automatic migration off, set `buildCommand` to `yarn build`.
+
+Environment variables, set in the Vercel project:
+
+| Variables | Source |
+| --- | --- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon Marketplace integration. Do not use a custom prefix. |
+| `MEM0_API_KEY` and related `MEM0_*` | Mem0 Marketplace integration. Do not overwrite `MEM0_PROJECT_ID` with the `.env.example` placeholder. |
+| `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` | Add by hand. Every page requires sign-in. |
+| `AI_PROVIDER` and that provider's credentials | Add by hand. |
+
+In the Auth0 application, register `<APP_BASE_URL>/auth/callback` as an allowed callback URL and `<APP_BASE_URL>` as an allowed logout URL.

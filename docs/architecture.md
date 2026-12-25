@@ -128,7 +128,7 @@ The stores are independent client-side domains:
 
 `WorkspacePersistence` saves advisor and architecture drafts locally immediately, then debounces optional remote writes. `DarkFactoryPersistence` handles factory state. `AdvisorCopilot` and `DarkFactoryCopilot` persist conversation history. Browser writes must continue to work when remote storage is unavailable.
 
-The numbered SQL migrations define the PostgreSQL schema. `scripts/migrate.mjs` applies unapplied files in numeric order using `psql`. Runtime request handlers must not create or alter schema. A schema change gets a new migration file. Do not edit migrations that may already have been applied.
+The numbered SQL migrations define the PostgreSQL schema. `scripts/migrate.mjs` applies unapplied files in numeric order using the Neon serverless driver. Runtime request handlers must not create or alter schema. A schema change gets a new migration file. Do not edit migrations that may already have been applied.
 
 The normalized workspace projection is in `src/services/normalized-workspace.ts`. It writes durable fields into relational tables and keeps draft-only UI values in the JSON snapshot. Conversation history has its own table and normalized thread and turn projection.
 
@@ -157,7 +157,7 @@ sequenceDiagram
 
 Local storage is the immediate draft layer and supports use without a database. Remote persistence is optional. A failed remote save leaves a pending marker beside the account-scoped local snapshot so the client can retry on a later visit. The server reads Auth0 identity for every workspace request. API request parameters select the kind of experience, not the account owner.
 
-Migration files are applied in lexicographic order by four-digit version. `scripts/migrate.mjs` creates a migration ledger, skips applied versions, and executes each pending SQL file in a transaction. The migration runner requires `DATABASE_URL` and the `psql` executable. It redacts the database URL and password from reported command errors.
+Migration files are applied in lexicographic order by four-digit version. `scripts/migrate.mjs` creates a migration ledger, skips applied versions, and executes each pending SQL file in a transaction. The migration runner requires a Neon `DATABASE_URL` and uses `DATABASE_URL_UNPOOLED` instead when it is set. It redacts the database URL and password from reported errors.
 
 ## External integrations
 

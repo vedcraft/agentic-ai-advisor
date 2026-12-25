@@ -5,7 +5,7 @@
 - Node.js 24.x.
 - Yarn Classic (the CI workflow uses Yarn 1.22.22).
 - An Auth0 Regular Web Application for local sign-in.
-- `psql` and a PostgreSQL-compatible database only if you plan to run database migrations.
+- A Neon database only if you plan to run database migrations.
 
 ## Install and configure
 
@@ -58,7 +58,7 @@ Credentials may also be supplied through the in-app model settings for the curre
 
 ## Add database-backed persistence (optional)
 
-Without `DATABASE_URL`, advisor and factory drafts use account-scoped browser storage. To enable remote workspace and conversation persistence, configure a PostgreSQL-compatible Neon URL, install `psql`, then run:
+Without `DATABASE_URL`, advisor and factory drafts use account-scoped browser storage. To enable remote workspace and conversation persistence, configure a Neon database URL, then run:
 
 ```bash
 yarn db:migrate

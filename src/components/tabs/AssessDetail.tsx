@@ -24,7 +24,7 @@ export function AssessDetail() {
         />
       </div>
 
-      <div className="max-w-[900px] mx-auto">
+      <div id="layer-detail" className="max-w-[900px] mx-auto scroll-mt-5">
         {/* Top label */}
         <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--color-primary)]">
           Capability maturity · Layer {layer.num}

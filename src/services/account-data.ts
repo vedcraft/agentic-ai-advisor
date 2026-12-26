@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { MemoryClient } from 'mem0ai';
 import { scopedId } from '@/lib/scoped-id';
@@ -15,7 +15,10 @@ export type StoreResult = { store: string; status: 'deleted' | 'not configured' 
 /** Identify which Mem0 key holds a memory without storing the key. */
 function memoryKeyId(overrideKey?: string): string {
   const key = overrideKey?.trim();
-  return !key || key === process.env.MEM0_API_KEY?.trim() ? 'server' : createHash('sha256').update(key).digest('hex');
+  const serverKey = process.env.MEM0_API_KEY?.trim();
+  if (!key || key === serverKey) return 'server';
+  const secret = process.env.MEM0_KEY_ID_SECRET?.trim() || serverKey || 'mem0-key-id-fallback';
+  return createHmac('sha256', secret).update(key).digest('hex');
 }
 
 /** Remember which Mem0 identities belong to an account, so that deletion can reach all of them. */

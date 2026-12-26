@@ -267,7 +267,7 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
               <textarea value={organizationContext} onChange={(event) => setOrganizationContext(event.target.value)} rows={4} className="mt-3 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-3 text-sm" placeholder="Business model, customers, priorities, and relevant systems" />
               {researchError && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--color-warning)] bg-[var(--color-warning-bg)] px-3 py-2.5 text-[13px] font-semibold text-[var(--color-text-primary)]">
                 <span><span aria-hidden="true">⚠ </span>{researchError}{/not configured/i.test(researchError) && '. Add a Tavily API key, or type the context yourself.'}</span>
-                {/not configured|key/i.test(researchError) && <button type="button" onClick={openSettings} className="text-[var(--color-primary)] underline">Open Settings</button>}
+                {/not configured|api key/i.test(researchError) && <button type="button" onClick={openSettings} className="text-[var(--color-primary)] underline">Open Settings</button>}
               </div>}
               {researchSources.length > 0 && <p className="mt-2 text-xs text-[var(--color-text-secondary)]">Sources: {researchSources.map((source) => source.title).join(' · ')}</p>}
             </div>

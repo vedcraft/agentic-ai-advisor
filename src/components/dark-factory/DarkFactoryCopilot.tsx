@@ -8,7 +8,7 @@ import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import dynamic from 'next/dynamic';
 import { useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
-import { readFactoryConversation, type ConversationMessage } from '@/services/conversation-history';
+import { readFactoryConversation, saveTurn, type ConversationMessage } from '@/services/conversation-history';
 
 type Message = ConversationMessage;
 const CopilotThread = dynamic(() => import('@/components/copilot/CopilotThread'), { ssr: false, loading: () => <p className="flex-1 text-xs text-[var(--color-text-muted)]">Loading…</p> });
@@ -82,7 +82,7 @@ export function DarkFactoryCopilot() {
           {!messages.length && <SharedKeyNotice className="mt-3" />}
           <button type="button" onClick={openSettings} className="mt-2 block text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button>
         </div>
-        {loadedKey === storageKey && <CopilotThread key={storageKey} threadId={storageKey + ':' + chatId} messages={messages} onMessages={(_, next) => setMessages(next)} onBusyChange={setPending}
+        {loadedKey === storageKey && <CopilotThread key={storageKey} threadId={storageKey + ':' + chatId} messages={messages} onMessages={(_, next) => setMessages((current) => saveTurn(current, next))} onBusyChange={setPending}
           request={{ keyScope: 'factory-chat', experience: 'factory', scope: workspaceId }}
           context={{ organizationName, currentStep, outcome, sponsor, successMeasure, constraints, autonomy, selectedPilots: pilotCandidates.filter((item) => item.selected), buildPlan, proofTests }}
           placeholder="What evidence gate is missing?"

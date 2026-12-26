@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { ADRS } from '@/data';
+import { isPageEscape } from '@/lib/escape';
 import { buildADRDecisionRows, type ADRDecisionRow } from '@/services/adrs';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { ADRDetail } from './ADRDetail';
@@ -105,7 +106,7 @@ export function ADRWorkspace() {
   const highImpact = rows.filter((row) => row.impact === 'High').length;
 
   useEffect(() => {
-    const back = (event: KeyboardEvent) => { if (event.key === 'Escape') setDetailIndex(null); };
+    const back = (event: KeyboardEvent) => { if (isPageEscape(event)) setDetailIndex(null); };
     window.addEventListener('keydown', back);
     return () => window.removeEventListener('keydown', back);
   }, []);

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { LAYERS, LEVEL_LABELS } from '@/data';
+import { isPageEscape } from '@/lib/escape';
 import { MaturitySunburst } from './MaturitySunburst';
 
 export function AssessDetail() {
@@ -12,7 +13,7 @@ export function AssessDetail() {
   useEffect(() => {
     // Escape returns from the layer details to the overview at the top.
     const back = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (!isPageEscape(event)) return;
       for (let element = root.current?.parentElement; element; element = element.parentElement) {
         if (element.scrollTop) element.scrollTo({ top: 0, behavior: 'smooth' });
       }

@@ -27,12 +27,17 @@ export function sharedProviderModel(provider: SharedKeyProvider, env: Record<str
   return ownKey?.trim() && wanted && (models as readonly string[]).includes(wanted) ? wanted : serverModel;
 }
 
-/** A message that points to a personal key when the shared one has hit its limit; otherwise undefined. */
+/** What to show instead of a shared-key provider error that hit a limit or names the server's account; otherwise undefined. */
 export function sharedKeyLimitMessage(provider: unknown, credential: string | undefined, error: unknown): string | undefined {
   if (!isSharedKeyProvider(provider) || credential?.trim()) return undefined;
   const reason = error instanceof Error ? error.message : String(error);
-  if (!/rate.?limit|too many requests|quota|credits|\b(402|429)\b/i.test(reason)) return undefined;
+  const limited = /rate.?limit|too many requests|quota|credits|request too large|tokens per minute|\bTPM\b|\b(402|429)\b/i.test(reason);
   const { label } = SHARED_KEY_PROVIDERS[provider];
+  if (!limited) {
+    if (!/\borg[_-][a-z0-9]|organization|billing|api.?key|bearer|console\.groq|openrouter\.ai/i.test(reason)) return undefined;
+    console.error(`Shared ${label} key request failed:`, reason);
+    return `The shared free ${label} key could not complete this request. Try again, or add your own ${label} API key in Settings.`;
+  }
   return `The shared free ${label} key has reached its usage limit. Add your own ${label} API key in Settings to continue, or try again later.`;
 }
 

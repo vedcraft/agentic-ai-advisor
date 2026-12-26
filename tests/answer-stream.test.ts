@@ -18,3 +18,11 @@ test('lists each source once', () => {
   assert.equal(finishAnswer(written, pages), written);
   assert.equal(finishAnswer('', new Map()), '');
 });
+
+test('keeps what follows a Sources section that is not a citation list', () => {
+  const answer = '**Sources**\n- CRM records\n- ERP\n\n## Next steps\nDo X.';
+  let sent = 0;
+  for (let end = 1; end <= answer.length; end++) sent = Math.max(sent, safeLength(answer.slice(0, end)));
+  const shown = answer.slice(0, sent) + finishAnswer(answer.slice(sent), pages, answer.slice(0, sent));
+  assert.ok(shown.startsWith(answer));
+});

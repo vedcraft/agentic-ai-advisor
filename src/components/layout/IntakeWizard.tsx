@@ -265,7 +265,10 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
             <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-sm font-semibold">Organization context</div><p className="mt-1 text-xs text-[var(--color-text-secondary)]">Add context yourself or research public sources with Tavily.</p></div><button type="button" onClick={() => void researchOrganization()} disabled={researching || orgName.trim().length < 2} className="rounded-full border border-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-[var(--color-primary)] disabled:opacity-50">{researching ? 'Researching…' : 'Research organization'}</button></div>
               <textarea value={organizationContext} onChange={(event) => setOrganizationContext(event.target.value)} rows={4} className="mt-3 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-3 text-sm" placeholder="Business model, customers, priorities, and relevant systems" />
-              {researchError && <p role="alert" className="mt-2 text-xs text-[var(--color-primary)]">{researchError}</p>}
+              {researchError && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--color-warning)] bg-[var(--color-warning-bg)] px-3 py-2.5 text-[13px] font-semibold text-[var(--color-text-primary)]">
+                <span><span aria-hidden="true">⚠ </span>{researchError}{/not configured/i.test(researchError) && '. Add a Tavily API key, or type the context yourself.'}</span>
+                {/not configured|key/i.test(researchError) && <button type="button" onClick={openSettings} className="text-[var(--color-primary)] underline">Open Settings</button>}
+              </div>}
               {researchSources.length > 0 && <p className="mt-2 text-xs text-[var(--color-text-secondary)]">Sources: {researchSources.map((source) => source.title).join(' · ')}</p>}
             </div>
 

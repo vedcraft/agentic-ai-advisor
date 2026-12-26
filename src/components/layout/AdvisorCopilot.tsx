@@ -11,7 +11,7 @@ import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import dynamic from 'next/dynamic';
 import { hasOwnModelKey, useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
-import { mergeAdvisorConversations, readAdvisorConversations, type AdvisorConversations, type ConversationMessage, type ConversationThread } from '@/services/conversation-history';
+import { mergeAdvisorConversations, readAdvisorConversations, type AdvisorConversations, type ConversationMessage, type ConversationThread, saveTurn } from '@/services/conversation-history';
 
 type Message = ConversationMessage;
 type Thread = ConversationThread;
@@ -113,7 +113,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
   };
 
   const saveMessages = (threadId: string, next: Message[]) => setChats((current) => ({ ...current, threads: current.threads.map((thread) => thread.id === threadId ? {
-    ...thread, title: thread.messages.length ? thread.title : next[0]?.content.slice(0, 70) || thread.title, messages: next,
+    ...thread, title: thread.messages.length ? thread.title : next[0]?.content.slice(0, 70) || thread.title, messages: saveTurn(thread.messages, next),
   } : thread) }));
   // Sent with every message, so the assistant sees the screen as it is now.
   const context = () => {

@@ -42,9 +42,25 @@ function readable(error: unknown): string {
 // The runtime client only asks the server to stop; ending the request is what actually stops this route.
 function abortRequest(agent: AbstractAgent) { (agent as { abortController?: AbortController }).abortController?.abort(); }
 
+/** The question and answer of the turn in progress. */
+function latestTurn(messages: Message[]) {
+  const turns = toTurns(messages);
+  return turns.slice(turns.findLastIndex((item) => item.role === 'user'));
+}
+
+function awaitingApproval(messages: Message[]) {
+  const answered = new Set(messages.flatMap((item) => item.role === 'tool' ? [item.toolCallId] : []));
+  return messages.some((item) => item.role === 'assistant' && item.toolCalls?.some((call) => call.function.name === 'proposeAdrChoice' && !answered.has(call.id)));
+}
+
+const DECIDE_FIRST = 'Approve or reject the proposal first.';
+
 class Turn {
   active = false;
   stopped = false;
+  gone = false;
+  mount() { this.gone = false; }
+  unmount() { this.gone = true; }
   begin() { this.active = true; this.stopped = false; }
   end() { this.active = false; }
   stop() { this.stopped = true; }
@@ -53,7 +69,8 @@ class Turn {
 export type CopilotThreadProps = {
   threadId: string;
   messages: ConversationMessage[];
-  onMessages: (threadId: string, messages: ConversationMessage[]) => void;
+  /** Receives only the current turn; add it to the stored transcript with saveTurn. */
+  onMessages: (threadId: string, turn: ConversationMessage[]) => void;
   onBusyChange?: (busy: boolean) => void;
   request: Request;
   context: Record<string, unknown>;
@@ -88,23 +105,41 @@ function Chat({ threadId, messages, onMessages, onBusyChange, context, welcome, 
     return () => subscription.unsubscribe();
   }, [agent, turn]);
 
+  useEffect(() => {
+    turn.mount();
+    return () => {
+      turn.unmount();
+      if (!turn.active) return;
+      turn.stop(); copilotkit.stopAgent({ agent }); abortRequest(agent); onBusyChange?.(false);
+    };
+  }, [agent, turn, copilotkit, onBusyChange]);
+
   const ask = async (question: string) => {
     const next = question.trim();
-    if (!next || turn.active) return;
+    if (!next) return;
+    if (turn.active) {
+      // The chat view empties the box after submitting, so put the text back afterwards.
+      if (awaitingApproval(agent.messages)) { setTimeout(() => setInput(question)); setError(DECIDE_FIRST); }
+      return;
+    }
     if (!isReady) { setInput(question); setError('The assistant is still connecting. Try again, or reload the page.'); return; }
     turn.begin();
     setBusy(true); onBusyChange?.(true); setInput(''); setError('');
     agent.addMessage({ id: crypto.randomUUID(), role: 'user', content: next });
-    onMessages(threadId, toTurns(agent.messages));
+    onMessages(threadId, latestTurn(agent.messages));
     try {
       // Resolves after the answer, including any approval the user still has to give.
       await copilotkit.runAgent({ agent });
     } catch (cause) {
       if (!turn.stopped) setError(readable(cause));
     } finally {
-      onMessages(threadId, toTurns(agent.messages));
       turn.end();
-      setBusy(false); onBusyChange?.(false);
+      // A closed conversation must not be written to whatever replaced it.
+      if (!turn.gone) {
+        onMessages(threadId, latestTurn(agent.messages));
+        setError((current) => current === DECIDE_FIRST ? '' : current);
+        setBusy(false); onBusyChange?.(false);
+      }
     }
   };
 
@@ -132,7 +167,8 @@ function Chat({ threadId, messages, onMessages, onBusyChange, context, welcome, 
 export default function CopilotThread(props: CopilotThreadProps) {
   const model = useModelSettingsStore();
   const { keyScope, ...request } = props.request;
-  return <CopilotKitProvider runtimeUrl="/api/advisor/chat" useSingleEndpoint enableInspector={false} showDevConsole={false}
+  // A thread has its own provider, so errors, input and runs do not follow into the next one.
+  return <CopilotKitProvider key={props.threadId} runtimeUrl="/api/advisor/chat" useSingleEndpoint enableInspector={false} showDevConsole={false}
     headers={() => sessionAiKeyHeaders(keyScope)}
     properties={{ ...request, credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined }}>
     <CopilotChatConfigurationProvider agentId={AGENT_ID} threadId={props.threadId} labels={{ chatInputPlaceholder: props.placeholder }}>

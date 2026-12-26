@@ -29,6 +29,15 @@ export function mergeAdvisorConversations(local: AdvisorConversations, remote: u
   return { activeId: threads.some((item) => item.id === local.activeId) ? local.activeId : saved.activeId, threads };
 }
 
+/** Add one turn (the question, then the question with its answer) without replacing what is already stored. */
+export function saveTurn(current: ConversationMessage[], turn: ConversationMessage[]): ConversationMessage[] {
+  const at = current.findLastIndex((item) => item.role === 'user');
+  const asked = at >= 0 && current[at].content === turn[0]?.content;
+  // A question on its own is a new one unless it is already the last, unanswered message.
+  if (asked && (turn.length > 1 || at === current.length - 1)) return [...current.slice(0, at), ...turn];
+  return [...current, ...turn];
+}
+
 export function readFactoryConversation(value: unknown): ConversationMessage[] {
   if (value && typeof value === 'object' && 'messages' in value) return readMessages((value as { messages: unknown }).messages);
   return readMessages(value);

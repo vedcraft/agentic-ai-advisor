@@ -20,9 +20,9 @@ export function AppHeader({ account }: { account?: string }) {
         </Link>
         <div className="flex shrink-0 items-center sm:gap-3">
           <Link href="/dashboard#workspaces" onClick={closeSettings} className={action}>Workspaces</Link>
-          {account && <span className="hidden max-w-48 truncate text-sm text-[var(--color-text-secondary)] lg:block">{account}</span>}
           <button type="button" aria-haspopup="dialog" onClick={openSettings} className={`${action} ${settingsOpen ? 'border-b-2 border-[var(--color-primary)] font-semibold' : ''}`}>Settings</button>
           <Link href="/account" onClick={closeSettings} className={action}>Privacy</Link>
+          {account && <span title={`Signed in as ${account}`} className="hidden max-w-48 truncate border-l border-[var(--color-border)] pl-3 text-xs text-[var(--color-text-muted)] lg:block">{account}</span>}
           <a href="/auth/logout" className={action}>Log out</a>
           <span className="hidden sm:block"><ThemeToggle /></span>
         </div>

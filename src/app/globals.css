@@ -205,3 +205,31 @@ input[type="range"]::-moz-range-thumb {
   [data-print-area], [data-print-area] * { visibility: visible; }
   [data-print-area] { position: absolute; left: 0; top: 0; width: 100%; }
 }
+
+/* Many components hardcode light surfaces, or use the ink colour as a dark panel behind white text.
+   Both turn unreadable in dark mode, so they are corrected here in one place. */
+[data-theme='dark'] :is(.bg-\[var\(--color-ink\)\], .bg-\[var\(--color-text-primary\)\].text-white) {
+  background-color: #1b2130;
+  color: var(--color-text-primary);
+}
+[data-theme='dark'] :is(.bg-white, .bg-\[\#F0F0F2\], .bg-\[\#F8F8FA\], .bg-\[\#FAFAFA\]) {
+  background-color: var(--color-card);
+}
+[data-theme='dark'] :is(.bg-\[\#EBEBF8\], .bg-\[\#EEEAFB\], .bg-\[\#EEF2FF\], .bg-\[\#EFF6FF\], .bg-\[\#F1F0FF\], .bg-\[\#F8F7FF\], .bg-\[\#FAFAFF\]) {
+  background-color: #191f33;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+[data-theme='dark'] :is(.text-\[\#2A2A2A\], .text-\[\#3A3A3E\], .text-\[\#494949\], .text-\[\#4B5563\]) {
+  color: var(--color-text-secondary);
+}
+[data-theme='dark'] :is(.text-\[\#4338CA\], .text-\[\#4A48A0\], .text-\[\#2563EB\], .text-\[\#2B5EA7\]) {
+  color: var(--color-primary-light);
+}
+[data-theme='dark'] img[src*='advisor-architecture'] {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+[data-theme='dark'] :is(.bg-white\/50, .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90) {
+  background-color: var(--color-surface-alt);
+}

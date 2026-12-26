@@ -41,30 +41,27 @@ const journeys = [
 export default function DashboardPage() {
   return <main className="min-h-screen bg-[var(--color-surface)] text-[var(--color-text-primary)]">
 
-    <div className="mx-auto max-w-[1180px] px-6 pb-16 pt-10 sm:px-10 sm:pt-14">
-      <div className="max-w-[780px]">
-        <p className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Your path</p>
-        <h1 className="mt-3 font-[family-name:var(--font-heading)] text-[36px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[50px]">From enterprise opportunity to AI delivery.</h1>
-        <p className="mt-5 text-base leading-7 text-[var(--color-text-secondary)] sm:text-lg">Follow these four journeys in order, or open the one you need today. Each journey leads to a concrete decision or plan.</p>
+    <div className="mx-auto max-w-[1180px] px-6 pb-16 pt-5 sm:px-10 sm:pt-6">
+      <div>
+        <h1 className="font-[family-name:var(--font-heading)] text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-[30px]">From enterprise opportunity to AI delivery.</h1>
+        <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">Follow these four journeys in order, or open the one you need today. Each journey leads to a concrete decision or plan.</p>
       </div>
 
-      <ModelSetupBanner />
-
-      <section className="mt-10" aria-labelledby="journeys-heading">
+      <section className="mt-5" aria-labelledby="journeys-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <h2 id="journeys-heading" className="font-[family-name:var(--font-heading)] text-xl font-semibold">Four journeys</h2>
           <p className="text-xs text-[var(--color-text-muted)]">Opportunity → Readiness → Platform → Delivery</p>
         </div>
         <ol className="grid gap-4 md:grid-cols-2">
           {journeys.map((journey, index) => <li key={journey.number}>
-            <Link href={journey.href} className={`group flex h-full flex-col rounded-2xl border bg-[var(--color-card)] p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-md sm:p-7 ${index === 0 ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]'}`}>
+            <Link href={journey.href} className={`group flex h-full flex-col rounded-2xl border bg-[var(--color-card)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-md ${index === 0 ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]'}`}>
               <div className="flex items-center justify-between gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-primary-bg)] font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--color-primary)]">{journey.number}</span>
                 {index === 0 && <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Start here</span>}
               </div>
-              <h3 className="mt-5 max-w-[440px] font-[family-name:var(--font-heading)] text-xl font-semibold leading-tight tracking-[-0.025em] sm:text-[23px]">{journey.title}</h3>
-              <p className="mt-3 flex-1 text-sm leading-6 text-[var(--color-text-secondary)]">{journey.purpose}</p>
-              <div className="mt-6 border-t border-[var(--color-border)] pt-4">
+              <h3 className="mt-3 max-w-[440px] font-[family-name:var(--font-heading)] text-xl font-semibold leading-tight tracking-[-0.025em] sm:text-[23px]">{journey.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--color-text-secondary)]">{journey.purpose}</p>
+              <div className="mt-4 border-t border-[var(--color-border)] pt-4">
                 <p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">You will leave with · {journey.outcome}</p>
                 <span className="mt-4 inline-flex items-center text-sm font-semibold text-[var(--color-primary)] group-hover:underline">{journey.action} <span aria-hidden="true" className="ml-2">→</span></span>
               </div>
@@ -72,6 +69,8 @@ export default function DashboardPage() {
           </li>)}
         </ol>
       </section>
+
+      <ModelSetupBanner />
 
       
 

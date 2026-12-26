@@ -15,10 +15,12 @@
     "test:adrs": "node --test --experimental-strip-types tests/adrs.test.ts"
   },
   "dependencies": {
+    "@ag-ui/client": "1.0.2",
     "@ai-sdk/amazon-bedrock": "3",
     "@ai-sdk/azure": "^3.0.147",
     "@ai-sdk/openai": "^3.0.36",
     "@auth0/nextjs-auth0": "^4",
+    "@copilotkit/react-core": "1.84.0",
     "@copilotkit/runtime": "1.84.0",
     "@langfuse/otel": "^6.1.1",
     "@langfuse/tracing": "^6.1.1",
@@ -37,7 +39,9 @@
     "next": "16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "react-markdown": "^10.1.0",
     "recharts": "^3.9.1",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3",
     "zustand": "^5.0.14"

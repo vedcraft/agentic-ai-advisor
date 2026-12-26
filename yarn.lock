@@ -171,23 +171,23 @@
     "@ai-sdk/provider" "3.0.19"
     "@ai-sdk/provider-utils" "4.0.69"
 
-"@ai-sdk/azure@^3.0.147":
-  version "3.0.163"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/azure/-/azure-3.0.163.tgz#1874073ae3182b64e89d149c926e5ca58d6133a2"
-  integrity sha512-etfQsE7x4+osLXhmjJrgBni5M1G7/SVd8UFAHkhTr6pYbHYEBj2LOEP+7CspE0zCFvLhUiJ7XMhIIBJfYnHM9w==
+"@ai-sdk/azure@^4.0.151":
+  version "4.0.151"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/azure/-/azure-4.0.151.tgz#a01a8037226f5c4bf6079c8d00b15df9fafc7d16"
+  integrity sha512-OE9m1GK/7Vk1u72bQh7YOkCPbTghbJJMqEUTW7QA3piK0WmtLXqK7DBZXmNDE2zkQzpL/4WWwkAgZaNxMwOQPw==
   dependencies:
-    "@ai-sdk/deepseek" "2.0.84"
-    "@ai-sdk/openai" "3.0.151"
-    "@ai-sdk/provider" "3.0.19"
-    "@ai-sdk/provider-utils" "4.0.69"
+    "@ai-sdk/deepseek" "3.0.104"
+    "@ai-sdk/openai" "4.0.143"
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.98"
 
-"@ai-sdk/deepseek@2.0.84":
-  version "2.0.84"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/deepseek/-/deepseek-2.0.84.tgz#5d51a8af311466e50d1c02908d2fc0c1c036e831"
-  integrity sha512-qxBe81wV/S9eVZi1At8ihI1TKoEsvZT3HsaGCQh15Oh0VjggoZvExnYl95NxJXM9h1L1uk0xd6U9RJCIoQEhhw==
+"@ai-sdk/deepseek@3.0.104":
+  version "3.0.104"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/deepseek/-/deepseek-3.0.104.tgz#69983571f376e7b8b6802b15144c0544357d306f"
+  integrity sha512-SI2mS0H1pC9YnBBINzk/H+SFfHffjYxWOV3cg37gKpJOQ9FloIic9qgvVm7ogppLiErdserxIk6KUQOswzmuew==
   dependencies:
-    "@ai-sdk/provider" "3.0.19"
-    "@ai-sdk/provider-utils" "4.0.69"
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.98"
 
 "@ai-sdk/gateway@2.0.194":
   version "2.0.194"
@@ -253,7 +253,15 @@
     "@ai-sdk/provider" "2.0.5"
     "@ai-sdk/provider-utils" "3.0.48"
 
-"@ai-sdk/openai@3.0.151", "@ai-sdk/openai@^3.0.36":
+"@ai-sdk/openai@4.0.143":
+  version "4.0.143"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/openai/-/openai-4.0.143.tgz#a94f8040288ededb47b08afd3ac8c813df733795"
+  integrity sha512-oOTeHQ2GNw4BoIvi8KbvrLWt6AsnB+n5cZnilH+XemARfMCUSQ/nutO6H2RVrDGc+DMAH0OAQT//9hBpRR9Buw==
+  dependencies:
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.98"
+
+"@ai-sdk/openai@^3.0.36":
   version "3.0.151"
   resolved "https://registry.yarnpkg.com/@ai-sdk/openai/-/openai-3.0.151.tgz#1c66f10088c311be10060e630ca7cc5137080594"
   integrity sha512-2pwqKEUkPGFBiz3jrHX/9fL3bEPEC1iO8Eh3V1NKlyHfFqO/wlqjX76Pcao/63McfEc1PeNx/VwHqdD65cndnA==
@@ -281,6 +289,16 @@
     eventsource-parser "^3.1.1"
     undici "^6.28.0"
 
+"@ai-sdk/provider-utils@5.0.98":
+  version "5.0.98"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-5.0.98.tgz#03cf8a4a3e76617ad1b2c3b6512ef5e92bf17914"
+  integrity sha512-p2vDkPKt9n/8OuP7LNnZWuNHKADkmEvkCZC0mZStFFduf4wdiAzKjBEogJfzYRzHQeLnmJVM5sV8Gn7ln/O1dw==
+  dependencies:
+    "@ai-sdk/provider" "4.0.43"
+    "@standard-schema/spec" "^1.1.0"
+    "@workflow/serde" "4.1.0"
+    eventsource-parser "^3.1.1"
+
 "@ai-sdk/provider@2.0.5":
   version "2.0.5"
   resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-2.0.5.tgz#df2d6d55efc53666695a53d4bba0f52cd9f5cc21"
@@ -292,6 +310,13 @@
   version "3.0.19"
   resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-3.0.19.tgz#9adebbcb183f41d6f726f00efd528485b58d56d3"
   integrity sha512-5lWq7zSfRaU5ylDESn3sDQjgGl2AI1vjZKO/6JY3aFW70ct4zcP1kN+ZUYOuTXr28fVsYbyu2YFhddLdIgQFZQ==
+  dependencies:
+    json-schema "^0.4.0"
+
+"@ai-sdk/provider@4.0.43":
+  version "4.0.43"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-4.0.43.tgz#5dbe1f5f898a40846800cebef9c139692e9ebf27"
+  integrity sha512-DjOYOdZ3dzi5aexmgNpea2TXVOCFqgnfpMmOovSzo8QOXwVLHI4PiG6Xm6YPL283bcPzJ/lfv1QTtdD0HnzTmg==
   dependencies:
     json-schema "^0.4.0"
 
@@ -2351,6 +2376,11 @@
     "@whatwg-node/fetch" "^0.10.13"
     "@whatwg-node/promise-helpers" "^1.3.2"
     tslib "^2.6.3"
+
+"@workflow/serde@4.1.0":
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/@workflow/serde/-/serde-4.1.0.tgz#82dbbaf2370f7b8ae46d9a9a4ab0917258f8db62"
+  integrity sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==
 
 abort-controller@^3.0.0:
   version "3.0.0"

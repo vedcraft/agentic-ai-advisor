@@ -7,16 +7,6 @@
   resolved "https://registry.yarnpkg.com/@0no-co/graphql.web/-/graphql.web-1.3.4.tgz#ab0f1094f5f56f6344fb231f7c1dc9d79c554b76"
   integrity sha512-imSwulOeDQodRy/olQmVEo2PiY6ntjkZ9eiGdw6lMYylh/tay9b7MusyJBmEnkL8GiKRKr6ltr+D42mY5bd8Bg==
 
-"@a2ui/web_core@0.10.4":
-  version "0.10.4"
-  resolved "https://registry.yarnpkg.com/@a2ui/web_core/-/web_core-0.10.4.tgz#ca8e1bbbd2e3b875211f02e44ef24838189d3255"
-  integrity sha512-sahOUSKZIGv9ZtnHjfzWR8o/F1XfSTp4sQAX5/auSenQYBYDRaY0+vrZIkddc/IEzpXJob6cFJT2r5/mLzAvqg==
-  dependencies:
-    "@preact/signals-core" "^1.14.2"
-    date-fns "^4.4.0"
-    zod "^3.25.76"
-    zod-to-json-schema "^3.25.2"
-
 "@a2ui/web_core@0.15.0":
   version "0.15.0"
   resolved "https://registry.yarnpkg.com/@a2ui/web_core/-/web_core-0.15.0.tgz#5022947ca23d5d685366c3b66022f2cd12a07599"
@@ -30,14 +20,6 @@
     zod "^3.25.76"
     zod-to-json-schema "^3.25.2"
 
-"@ag-ui/a2ui-middleware@0.0.10":
-  version "0.0.10"
-  resolved "https://registry.yarnpkg.com/@ag-ui/a2ui-middleware/-/a2ui-middleware-0.0.10.tgz#b190d876bbe1612d6c079378804af045674549d9"
-  integrity sha512-2BQFUQ9vJzUAQSR0dNW/ijhyH8KpiRWISSLTP6mIe6ENyQ2cM1/XLG38/Dcb69olcs36gtZADZzAQWcno5H6fA==
-  dependencies:
-    "@ag-ui/a2ui-toolkit" "0.0.4"
-    clarinet "^0.12.6"
-
 "@ag-ui/a2ui-middleware@0.0.16":
   version "0.0.16"
   resolved "https://registry.yarnpkg.com/@ag-ui/a2ui-middleware/-/a2ui-middleware-0.0.16.tgz#564acb4f263f043eb45702b187dd7c1838e12612"
@@ -46,31 +28,10 @@
     "@ag-ui/a2ui-toolkit" "0.0.5"
     clarinet "^0.12.6"
 
-"@ag-ui/a2ui-toolkit@0.0.4":
-  version "0.0.4"
-  resolved "https://registry.yarnpkg.com/@ag-ui/a2ui-toolkit/-/a2ui-toolkit-0.0.4.tgz#5c4bf148e9a59fe2f6afb5401e5f960ae3403198"
-  integrity sha512-9VPmgpCAsFVICk7z23kh+Kp/BwYMxw0D0KGjOiKXhm1MAH+Wid2iC3yKsXso+q7UZZiyhWgeDUSgaAkltyLmGg==
-
 "@ag-ui/a2ui-toolkit@0.0.5":
   version "0.0.5"
   resolved "https://registry.yarnpkg.com/@ag-ui/a2ui-toolkit/-/a2ui-toolkit-0.0.5.tgz#ca8ed5a05024a8c878cde0eaa43c8e8115880e81"
   integrity sha512-klYOXh+L+X8yM0EdrHJGrKmh7G1bKBvO/Zo4ryl6w5JlkXCrqkCeiSLtwB3UeN2Z1w61y1eMmzWn92q9c4/D8w==
-
-"@ag-ui/client@1.0.2":
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/@ag-ui/client/-/client-1.0.2.tgz#88f03a40ddc610784aaaca57398a48c1e22fb94b"
-  integrity sha512-BPxcQBPxJZi7XiQI8eBpiE6KBcySjD6hV7XWQhezYbLeK9WJkcUZ6RhX5dngWw+VgfapxPdJdEDTV/JxF21Duw==
-  dependencies:
-    "@ag-ui/core" "1.0.2"
-    "@ag-ui/encoder" "1.0.2"
-    "@ag-ui/proto" "1.0.2"
-    "@types/uuid" "^10.0.0"
-    compare-versions "^6.1.1"
-    fast-json-patch "^3.1.1"
-    rxjs "7.8.1"
-    untruncate-json "^0.0.1"
-    uuid "^11.1.0"
-    zod "^3.25.76"
 
 "@ag-ui/client@1.0.5":
   version "1.0.5"
@@ -87,23 +48,10 @@
     untruncate-json "^0.0.1"
     uuid "^11.1.0"
 
-"@ag-ui/core@1.0.2":
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/@ag-ui/core/-/core-1.0.2.tgz#f540a3345e70b0ca18a631ad605edcb347dd6eac"
-  integrity sha512-lb0YfvHY4eTHcXthTWzXjsElLqycGWDhaXGTejwMkUV5TtJVZircRS12/tMpqzd32sL+WZ2PWQ4m0+ThKrGF8A==
-
 "@ag-ui/core@1.0.5":
   version "1.0.5"
   resolved "https://registry.yarnpkg.com/@ag-ui/core/-/core-1.0.5.tgz#7afb3d6585c0baea009fdc1e369a13fa7136c8e1"
   integrity sha512-W7xg7E/bVco3svYxZCp3CMqJ6/fB15U7yAaMS3mhLCwwlJXFzZJ/bGwMqnNrx6Afmj1WmnjFKzliYds+KFXMMQ==
-
-"@ag-ui/encoder@1.0.2":
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/@ag-ui/encoder/-/encoder-1.0.2.tgz#7092c13276ec30a01aa6ccb573ce45275a61bf76"
-  integrity sha512-SE8pQ7dpXwtqpD1WzW2Of9h4uZRDPVGZqT7kdrQ17w9+eOxAolqqRybVLBqJTqCZiUNgX0hFUNlAJSOV0z0UDg==
-  dependencies:
-    "@ag-ui/core" "1.0.2"
-    "@ag-ui/proto" "1.0.2"
 
 "@ag-ui/encoder@1.0.5":
   version "1.0.5"
@@ -113,22 +61,22 @@
     "@ag-ui/core" "1.0.5"
     "@ag-ui/proto" "1.0.5"
 
-"@ag-ui/langgraph@0.0.44":
-  version "0.0.44"
-  resolved "https://registry.yarnpkg.com/@ag-ui/langgraph/-/langgraph-0.0.44.tgz#013793cd35a0dd46ec1c2c56b8f67f2b0fe6ca8a"
-  integrity sha512-6FthYxO7ZJa1CuvU0/ajP4FmPW1TojJi4y19wUER3iSBibwPbDRHD9ZzGwTu82ZeM+OTeAmzGwlLfYf3zJMPgQ==
+"@ag-ui/langgraph@0.0.46":
+  version "0.0.46"
+  resolved "https://registry.yarnpkg.com/@ag-ui/langgraph/-/langgraph-0.0.46.tgz#f7f1e754a8dd3ca96b66f033d4eaeba74f0f08df"
+  integrity sha512-L1zicx99alqPkVYjL9X6hRBqfxOuqkBy7CTjSDIznXW0+4Z6tRSDkl86oxEtVyPpURffKRqiBAVP9aBTJkTQbA==
   dependencies:
-    "@ag-ui/a2ui-toolkit" "0.0.4"
+    "@ag-ui/a2ui-toolkit" "0.0.5"
     "@langchain/core" "^1.1.40"
     "@langchain/langgraph-sdk" "^1.8.8"
     langchain ">=1.2.0"
     partial-json "^0.1.7"
     rxjs "7.8.1"
 
-"@ag-ui/mcp-apps-middleware@^0.1.1":
-  version "0.1.3"
-  resolved "https://registry.yarnpkg.com/@ag-ui/mcp-apps-middleware/-/mcp-apps-middleware-0.1.3.tgz#7b7f1ba4be20ecec9dff2bf098dd1fef659de805"
-  integrity sha512-Fob9q4iJ2wE3ipwnep0KMW/5wN34P/3vlf16B0dhOLGBOdBCLvSHaNI3ANq28LaP3LJieB2W8sUxeDFSUT5H9g==
+"@ag-ui/mcp-apps-middleware@0.1.1":
+  version "0.1.1"
+  resolved "https://registry.yarnpkg.com/@ag-ui/mcp-apps-middleware/-/mcp-apps-middleware-0.1.1.tgz#40b7f5e22a9f22cc04c8d635a49752e128cf9988"
+  integrity sha512-bX02Hly+9oKTsBT+4RG7ntY9HSF1O+ysRHgXbkKY+ZNVYTCrtpiwgzUfQ1MqMPhBLbZUaVBh9uNfLVxU0maaNQ==
   dependencies:
     "@modelcontextprotocol/sdk" "^1.15.0"
 
@@ -138,16 +86,6 @@
   integrity sha512-+CwY9SUjXTvk1h77/nqpXEPj79i/Gt0G7ZEcZLlYsJHJkYYC8IG9yN/tiR++HS1Qb1R46btomrgoBfpBvpGwDw==
   dependencies:
     "@modelcontextprotocol/sdk" "^1.0.0"
-
-"@ag-ui/proto@1.0.2":
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/@ag-ui/proto/-/proto-1.0.2.tgz#76dd211648b094250a184f39aefe92b652c58f36"
-  integrity sha512-uIp6TkQdos03Bkjl01Z46cK/D7QAKNO26RYIIX1WfxNy4penVatU0b/TFTjVrOtwSnp5mtl8Rpzkiiu9cZHwlg==
-  dependencies:
-    "@ag-ui/core" "1.0.2"
-    "@bufbuild/protobuf" "^2.2.5"
-    "@protobuf-ts/protoc" "^2.11.1"
-    zod "^3.25.76"
 
 "@ag-ui/proto@1.0.5":
   version "1.0.5"
@@ -494,91 +432,79 @@
   resolved "https://registry.yarnpkg.com/@chevrotain/types/-/types-11.1.2.tgz#e83a1a2704f0c5e49e7592b214031a0f4a34d7e5"
   integrity sha512-U+HFai5+zmJCkK86QsaJtoITlboZHBqrVketcO2ROv865xfCMSFpELQoz1GkX5GzME8pTa+3kbKrZHQtI0gdbw==
 
-"@copilotkit/a2ui-renderer@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/a2ui-renderer/-/a2ui-renderer-1.84.0.tgz#9400e444446621781e043864bffac01caec997ae"
-  integrity sha512-pgWEyZ4VrE0i4CzUBuxBD/DnjpIMukbKKMap6J+bjvDldFjpu95vkua0jCpX+1OYfD2y81bb6I7XtUyUcdIo4g==
+"@copilotkit/a2ui-renderer@1.93.1":
+  version "1.93.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/a2ui-renderer/-/a2ui-renderer-1.93.1.tgz#716b64acaf5e542b22fb0015faaae3280141c9d2"
+  integrity sha512-XSDrMaKAHKzX54sHUNc4qMyM3DP38w8WyvzDCa4JilqI1gcZ9aOQFXOXDw25qHRKT1AdhYcNbjdDXdWlF+/xfg==
   dependencies:
-    "@a2ui/web_core" "0.10.4"
+    "@a2ui/web_core" "0.15.0"
+    "@copilotkit/shared" "1.93.1"
     clsx "^2.1.1"
+    marked "12.0.2"
     zod "^3.25.75"
     zod-to-json-schema "^3.24.1"
 
-"@copilotkit/channels-core@^0.12.0":
-  version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/channels-core/-/channels-core-0.12.0.tgz#bf2af0ba4ce2eb8b1df9fe7553f4f6df2d8c8160"
-  integrity sha512-v0lzyO48oIu7hRMhgJBD6hZMb0cfzd5ZJ4e2i9gCixlhPAYoT6pVzTtUZ6Trhd5qc/qYEYbEnJe82E+QTVOvUA==
+"@copilotkit/channels-core@^0.13.1":
+  version "0.13.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/channels-core/-/channels-core-0.13.1.tgz#312c4bcbbc0d311996d1131e9fd6e937cde5070e"
+  integrity sha512-4G09przts93Y7tlSqeVykL0/S+oMd0BIsMNhEUh6QYWbFuE9HzbbXaRtlbKO/GuNtb9hWMRRmlp+rHoEYixK4Q==
   dependencies:
-    "@ag-ui/client" "1.0.2"
-    "@ag-ui/core" "1.0.2"
-    "@copilotkit/channels-ui" "~0.12.0"
-    "@copilotkit/core" "^1.83.0"
-    "@copilotkit/shared" "^1.83.0"
+    "@ag-ui/client" "1.0.5"
+    "@ag-ui/core" "1.0.5"
+    "@copilotkit/channels-ui" "~0.13.1"
+    "@copilotkit/core" "^1.93.0"
+    "@copilotkit/shared" "^1.93.0"
     zod-to-json-schema "^3.24.1"
 
-"@copilotkit/channels-intelligence@^0.12.0":
-  version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/channels-intelligence/-/channels-intelligence-0.12.0.tgz#afbaa0d581f55286b7317021ec1a251ac012ce8c"
-  integrity sha512-m7zQgNlJ3qrmf4Dzc1FwkB1r7p+1nzTEhZvoMc42vI5Y3ejNTyjgGG6jgxym9lZFsT7Rp4ScDHCDkpYJ6IN+og==
+"@copilotkit/channels-intelligence@^0.13.1":
+  version "0.13.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/channels-intelligence/-/channels-intelligence-0.13.1.tgz#a1cac32c053233d5dc54b8c00a140b60e829ab99"
+  integrity sha512-plSKt9VUyFLw4QWBRcmidJ5voZ1TvMBsfVkxME+LCNwhPbMp/AAhrayJ6dR/9aw900H/SfTmPwe4aMoAqQujQA==
   dependencies:
-    "@ag-ui/client" "1.0.2"
-    "@copilotkit/channels-core" "^0.12.0"
-    "@copilotkit/channels-slack" "^0.12.0"
-    "@copilotkit/channels-teams" "^0.12.0"
-    "@copilotkit/channels-ui" "^0.12.0"
+    "@ag-ui/client" "1.0.5"
+    "@copilotkit/channels-core" "^0.13.1"
+    "@copilotkit/channels-slack" "^0.13.1"
+    "@copilotkit/channels-teams" "^0.13.1"
+    "@copilotkit/channels-ui" "^0.13.1"
     phoenix "^1.8.4"
 
-"@copilotkit/channels-slack@^0.12.0":
-  version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/channels-slack/-/channels-slack-0.12.0.tgz#d6158739852fa0acb72b9c10d8ed426e29af2d91"
-  integrity sha512-dsh9sXp11ZOlazgGKcJJqleX7/MwX3HmxuV77qoxM1RhlHsYRHmWt7EkIQWmmZ5V3m1Sdm5hAbxhpisxIRqeJQ==
+"@copilotkit/channels-slack@^0.13.1":
+  version "0.13.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/channels-slack/-/channels-slack-0.13.1.tgz#13c9a236d4eb4ad019ea9f7b3f089979022aaba3"
+  integrity sha512-fKTWzEKqVDnybGh+8VB/PxDKpvFLNNT7awFOIk4nfUtBQC/0nnW4RupCwV7sgGVy4BplnfKsWSRq5QMf2/rphQ==
   dependencies:
-    "@ag-ui/client" "1.0.2"
-    "@ag-ui/core" "1.0.2"
-    "@copilotkit/channels-core" "^0.12.0"
-    "@copilotkit/channels-ui" "^0.12.0"
-    "@copilotkit/core" "^1.83.0"
-    "@copilotkit/shared" "^1.83.0"
+    "@ag-ui/client" "1.0.5"
+    "@ag-ui/core" "1.0.5"
+    "@copilotkit/channels-core" "^0.13.1"
+    "@copilotkit/channels-ui" "^0.13.1"
+    "@copilotkit/core" "^1.93.0"
+    "@copilotkit/shared" "^1.93.0"
     "@slack/bolt" "^4.2.0"
     "@slack/types" "^2.21.1"
     "@slack/web-api" "^7.16.0"
     rxjs "^7.8.1"
 
-"@copilotkit/channels-teams@^0.12.0":
-  version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/channels-teams/-/channels-teams-0.12.0.tgz#ca9f5b3f9819c6c914ea3961187cebebcd283ce5"
-  integrity sha512-Xy2nnX/Xz5ABRV7xukeQ6/wsI6SMslDPV4yXZ/+IGcG+eWMnXskx/RYq6ajUsN/u/1D9aO3F5vTttLSvqSHD0w==
+"@copilotkit/channels-teams@^0.13.1":
+  version "0.13.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/channels-teams/-/channels-teams-0.13.1.tgz#93fca4cbba58221d2f4393d419a02176b8bb1b1d"
+  integrity sha512-TyU6pSfkXl/6g377c7ofy3KOeH8o40UoUkbmhnNR1kT7CLfHvT/t+zBriYTBvAYUbtonVsfyDQQ86O/xyhsjpw==
   dependencies:
-    "@ag-ui/client" "1.0.2"
-    "@ag-ui/core" "1.0.2"
-    "@copilotkit/channels-core" "^0.12.0"
-    "@copilotkit/channels-ui" "^0.12.0"
-    "@copilotkit/core" "^1.83.0"
-    "@copilotkit/shared" "^1.83.0"
+    "@ag-ui/client" "1.0.5"
+    "@ag-ui/core" "1.0.5"
+    "@copilotkit/channels-core" "^0.13.1"
+    "@copilotkit/channels-ui" "^0.13.1"
+    "@copilotkit/core" "^1.93.0"
+    "@copilotkit/shared" "^1.93.0"
     rxjs "^7.8.1"
 
-"@copilotkit/channels-ui@^0.12.0", "@copilotkit/channels-ui@~0.12.0":
-  version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/channels-ui/-/channels-ui-0.12.0.tgz#6b000f5dadf9094c7a6c4b77ca2ae855bef5fd01"
-  integrity sha512-B021RyY4qChyb6Oc6zE4V5idvtm1jL7b8ixvt7FsF6GlydyNqeu5l2lAfyW1A0+SXx467dzAJANIOyANCrmysw==
+"@copilotkit/channels-ui@^0.13.1", "@copilotkit/channels-ui@~0.13.1":
+  version "0.13.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/channels-ui/-/channels-ui-0.13.1.tgz#1e82718f2062660ae14374148fd67bfebd48983c"
+  integrity sha512-Iav1ECjMsm2Z0D1uUo7V7aUOb8o0uG6u1S7DNhIGsM/d7xxjAcwaf+isvdFGG7hyXpGeVW0iD+TDFlK8Tx7TmA==
   dependencies:
-    "@copilotkit/shared" "^1.83.0"
+    "@copilotkit/shared" "^1.93.0"
 
-"@copilotkit/core@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/core/-/core-1.84.0.tgz#d168295b493c574c5ffac7c668f4e0f805c3e2ec"
-  integrity sha512-ZcBWhwjW6czIcrAebvlYSOQSC/HsHvdAD9W/Yg/J4uMSNUjwp6jwoGgKvjTVDRlD17TIwi2dNjGjj5xRwYu3mA==
-  dependencies:
-    "@ag-ui/client" "1.0.2"
-    "@copilotkit/learning" "1.84.0"
-    "@copilotkit/shared" "1.84.0"
-    "@tanstack/pacer" "^0.20.1"
-    jsonrepair "^3.15.0"
-    phoenix "^1.8.4"
-    rxjs "7.8.1"
-    zod-to-json-schema "^3.24.6"
-
-"@copilotkit/core@^1.83.0":
+"@copilotkit/core@1.93.1", "@copilotkit/core@^1.93.0":
   version "1.93.1"
   resolved "https://registry.yarnpkg.com/@copilotkit/core/-/core-1.93.1.tgz#f2d0f51ba4cd7c5de43c4b8f7eb4fcdd4943e2a8"
   integrity sha512-TCNhHlPsr7uhV9Zo8dlzu84oFHkJPw948mZhduAtH/K1S8g3Hj0mygXus/lzb5TwhmIFLVZoj9aV9B04fFbIXg==
@@ -594,11 +520,6 @@
     zod "^3.25.75"
     zod-to-json-schema "^3.24.6"
 
-"@copilotkit/learning@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/learning/-/learning-1.84.0.tgz#3bda70cec4bc491982f005546531d7b511303b64"
-  integrity sha512-iUCGyP/2HX33bjk1myrkvtZBJjHiOMMUTmLTatLVp4xVAr1NChg5pBHN/Yjbu9lZq561Sq6xESxVziueefBEMQ==
-
 "@copilotkit/learning@1.93.1":
   version "1.93.1"
   resolved "https://registry.yarnpkg.com/@copilotkit/learning/-/learning-1.93.1.tgz#a809ad0906df51126ac040b6f6c6ab8fb8702d37"
@@ -609,30 +530,30 @@
   resolved "https://registry.yarnpkg.com/@copilotkit/license-verifier/-/license-verifier-0.5.0.tgz#2a4aa0f6b5de927374209e7609e9eaffbace1e6e"
   integrity sha512-vrwKtIpYwF0FT9ZoYASH8owa2cGV0dhDvJGaCRaRMStwDxpc6DRdydKkhx8cWZXyBRxEYcq/Vygv4JvevhQQdQ==
 
-"@copilotkit/mcp-apps-renderer@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/mcp-apps-renderer/-/mcp-apps-renderer-1.84.0.tgz#51556d09ef1aba85e83882da6f3082cd5820f504"
-  integrity sha512-UkV8zkxAsSMUS4GMkrPVXlrZ30woFgXY/bFgPhXs1Jp88SJrYILUOjJ2SOx6m9eEkfAhIP8UUMyxj3EYRKFolQ==
+"@copilotkit/mcp-apps-renderer@1.93.1":
+  version "1.93.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/mcp-apps-renderer/-/mcp-apps-renderer-1.93.1.tgz#56d8dc8fcdce3f703e82b7f129a617e94deda5d6"
+  integrity sha512-cz+4YtWWkP0a8FtM0CVGOMXcpHJiXTCbycaLrP9/tPrWTQDMrUTI/yGscB9wYsBsjueRTQrafjOqVkTAbETq7A==
   dependencies:
-    "@copilotkit/shared" "1.84.0"
+    "@copilotkit/shared" "1.93.1"
     "@modelcontextprotocol/ext-apps" "^1.7.5"
     "@modelcontextprotocol/sdk" "^1.29.0"
 
-"@copilotkit/react-core@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/react-core/-/react-core-1.84.0.tgz#c0d489d64ef6e83af04070205dbb0b26fb77f106"
-  integrity sha512-RkC7Bb13DuzPcICjk7qlnG/t2AlbcdwrbOB8BaenC+sY+/NgM31kektNQ3jWJq2277OITSY2AxnkxPqKHH2GCg==
+"@copilotkit/react-core@1.93.1":
+  version "1.93.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/react-core/-/react-core-1.93.1.tgz#80dca72660d2f0c8733e3a5025b2ef935c8d7c6d"
+  integrity sha512-B58G3DVJ65bnqnojHgGM7yxMcYYNt11LADzQ+U0tJHMfMOTvUySixNthlZByr8mq/mAxGT7TrqxJaasr5HtqcA==
   dependencies:
-    "@a2ui/web_core" "0.10.4"
-    "@ag-ui/client" "1.0.2"
-    "@ag-ui/core" "1.0.2"
-    "@copilotkit/a2ui-renderer" "1.84.0"
-    "@copilotkit/core" "1.84.0"
-    "@copilotkit/mcp-apps-renderer" "1.84.0"
-    "@copilotkit/runtime-client-gql" "1.84.0"
-    "@copilotkit/shared" "1.84.0"
-    "@copilotkit/web-components" "1.84.0"
-    "@copilotkit/web-inspector" "1.84.0"
+    "@a2ui/web_core" "0.15.0"
+    "@ag-ui/client" "1.0.5"
+    "@ag-ui/core" "1.0.5"
+    "@copilotkit/a2ui-renderer" "1.93.1"
+    "@copilotkit/core" "1.93.1"
+    "@copilotkit/mcp-apps-renderer" "1.93.1"
+    "@copilotkit/runtime-client-gql" "1.93.1"
+    "@copilotkit/shared" "1.93.1"
+    "@copilotkit/web-components" "1.93.1"
+    "@copilotkit/web-inspector" "1.93.1"
     "@jetbrains/websandbox" "^1.1.3"
     "@radix-ui/react-dropdown-menu" "^2.1.15"
     "@radix-ui/react-popover" "^1.1.15"
@@ -655,29 +576,29 @@
     use-stick-to-bottom "^1.1.1"
     zod-to-json-schema "^3.24.5"
 
-"@copilotkit/runtime-client-gql@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/runtime-client-gql/-/runtime-client-gql-1.84.0.tgz#e82cee508fb621a84ae01ef8cead03377f4a49dc"
-  integrity sha512-/N4bYpvg4vqGt3awZMACfvGpfkPnivWXxXuKu0KzJsoTfyhaPJOC9pezVkFrZMopf4ShqqsNH3f+Jv13VWeVhg==
+"@copilotkit/runtime-client-gql@1.93.1":
+  version "1.93.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/runtime-client-gql/-/runtime-client-gql-1.93.1.tgz#d8a1f1e1d9e859e27aa8db082b5d4eed3a970650"
+  integrity sha512-hRmdze3+rrN6Tcs3oULveS++/B20w9z3t4OfdCIpfmYKvq2ocLWq2GBbEd+mViY6IUJmJNSaBidNDdpz/NAweQ==
   dependencies:
-    "@copilotkit/shared" "1.84.0"
+    "@copilotkit/shared" "1.93.1"
     "@graphql-typed-document-node/core" "^3.2.0"
     "@urql/core" "^5.0.3"
     graphql "^16.8.1"
     untruncate-json "^0.0.1"
     urql "^4.1.0"
 
-"@copilotkit/runtime@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/runtime/-/runtime-1.84.0.tgz#c1c845a010fe1b655f925dc58385de91855e333b"
-  integrity sha512-hMRGtxGE0USg6Xd/+CJ7Uo9OcCi6+ra2g5UMd46AYwp2P8xE9xtcfgV5GTdpEcjZvoKR+gJ0SfYKk0dLosRH4Q==
+"@copilotkit/runtime@1.93.1":
+  version "1.93.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/runtime/-/runtime-1.93.1.tgz#ac0d2b10bc7b28664e564494cfd793e9d6a2efa4"
+  integrity sha512-yV6TSKAKrMwUukgZKFfHTRzXc6L5WFjUfLYCYJ3le3SCuG7i98txt204oUnpW0kgEMbZLIKsux0WJpf7MT+Znw==
   dependencies:
-    "@ag-ui/a2ui-middleware" "0.0.10"
-    "@ag-ui/client" "1.0.2"
-    "@ag-ui/core" "1.0.2"
-    "@ag-ui/encoder" "1.0.2"
-    "@ag-ui/langgraph" "0.0.44"
-    "@ag-ui/mcp-apps-middleware" "^0.1.1"
+    "@ag-ui/a2ui-middleware" "0.0.16"
+    "@ag-ui/client" "1.0.5"
+    "@ag-ui/core" "1.0.5"
+    "@ag-ui/encoder" "1.0.5"
+    "@ag-ui/langgraph" "0.0.46"
+    "@ag-ui/mcp-apps-middleware" "0.1.1"
     "@ag-ui/mcp-middleware" "0.0.2"
     "@ai-sdk/anthropic" "^3.0.49"
     "@ai-sdk/google" "^3.0.33"
@@ -685,10 +606,10 @@
     "@ai-sdk/mcp" "^1.0.21"
     "@ai-sdk/openai" "^3.0.36"
     "@cfworker/json-schema" "^4.1.1"
-    "@copilotkit/channels-core" "^0.12.0"
-    "@copilotkit/channels-intelligence" "^0.12.0"
+    "@copilotkit/channels-core" "^0.13.1"
+    "@copilotkit/channels-intelligence" "^0.13.1"
     "@copilotkit/license-verifier" "~0.5.0"
-    "@copilotkit/shared" "1.84.0"
+    "@copilotkit/shared" "1.93.1"
     "@graphql-yoga/plugin-defer-stream" "^3.3.1"
     "@hono/node-server" "^1.13.5"
     "@modelcontextprotocol/sdk" "^1.18.2"
@@ -711,31 +632,14 @@
     pino-pretty "^11.2.1"
     reflect-metadata "^0.2.2"
     rxjs "7.8.1"
+    semver "^7.8.5"
     type-graphql "2.0.0-rc.1"
     uuid "^11.1.0"
     ws "^8.18.0"
     yauzl "2.10.0"
     zod "^3.25.18"
 
-"@copilotkit/shared@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/shared/-/shared-1.84.0.tgz#d9d65e9bcd918f650d2770ae7b97819fd1ffff44"
-  integrity sha512-inqMpvy1E1pPwue9W2dycuorDHTl//M+e0NApVAHT+e1rrk/FkBq1t0NZ+XHYKUJM9sAauuXAuCdrNFgguea6Q==
-  dependencies:
-    "@ag-ui/a2ui-middleware" "0.0.10"
-    "@ag-ui/client" "1.0.2"
-    "@copilotkit/license-verifier" "~0.5.0"
-    "@segment/analytics-node" "^2.1.2"
-    "@standard-schema/spec" "^1.0.0"
-    clarinet "^0.12.4"
-    graphql "^16.8.1"
-    partial-json "^0.1.7"
-    rxjs "7.8.1"
-    uuid "^11.1.0"
-    zod "^3.23.3"
-    zod-to-json-schema "^3.23.5"
-
-"@copilotkit/shared@1.93.1", "@copilotkit/shared@^1.83.0":
+"@copilotkit/shared@1.93.1", "@copilotkit/shared@^1.93.0":
   version "1.93.1"
   resolved "https://registry.yarnpkg.com/@copilotkit/shared/-/shared-1.93.1.tgz#02432e2de87ee29abed5fe5bb59ef3929afcb50a"
   integrity sha512-vWQCF24t1iqd/leVMliZZMn1Ae8Xo+BuDgoYiVa6QonA1ZfVUwNmcV/+TqBxwXsZXM2B3ACqf1FUtLhBhyD1XQ==
@@ -753,19 +657,19 @@
     zod "^3.23.3"
     zod-to-json-schema "^3.23.5"
 
-"@copilotkit/web-components@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/web-components/-/web-components-1.84.0.tgz#c4ace6be1d9ecd2247244dee7e716ca9ea58a020"
-  integrity sha512-l1Wj3b7JQNcE6QrfBQKIVy9+7d7O0IaSbPmbvS5MjhFZkyLahxR9xMWRDiya0jVpLBB+NteT1tK+LeiiCAexdQ==
+"@copilotkit/web-components@1.93.1":
+  version "1.93.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/web-components/-/web-components-1.93.1.tgz#09757b23d268145d00200d9042392f7ddf5558f4"
+  integrity sha512-ce8PX7ufOVz+Lmd1jaKU9z0l3kHx3IMsa7uul69ddnvnyWABuqyWXm/gitD2j34/bnc3eX4bcZ1WPCf/F5GlQw==
 
-"@copilotkit/web-inspector@1.84.0":
-  version "1.84.0"
-  resolved "https://registry.yarnpkg.com/@copilotkit/web-inspector/-/web-inspector-1.84.0.tgz#6d83b2bd3aa3f28d7f070a0bdd7ce18b24aae676"
-  integrity sha512-XaNI5AL5WzEsl5OCldY63WYCjObc94EOcX1BvHyszHL+7AEDuus6cfyieMM4Plp30MaKYemAz53qX83VLUFcsA==
+"@copilotkit/web-inspector@1.93.1":
+  version "1.93.1"
+  resolved "https://registry.yarnpkg.com/@copilotkit/web-inspector/-/web-inspector-1.93.1.tgz#11c683741b9938b6b638f9bf8cb4ad32c449bbcf"
+  integrity sha512-6ljeHRcgX3mW6mjRaPLGCbmQcJ3c79w21Ef4048YhbMws77tmpeZKg4AFwifkFvewDZ/exevgiWYR4Q4iyujMA==
   dependencies:
-    "@ag-ui/client" "1.0.2"
-    "@copilotkit/core" "1.84.0"
-    "@copilotkit/shared" "1.84.0"
+    "@ag-ui/client" "1.0.5"
+    "@copilotkit/core" "1.93.1"
+    "@copilotkit/shared" "1.93.1"
     lit "^3.2.0"
     lucide "^0.525.0"
     marked "^12.0.2"
@@ -1572,29 +1476,15 @@
   resolved "https://registry.yarnpkg.com/@nolyfill/is-core-module/-/is-core-module-1.0.39.tgz#3dc35ba0f1e66b403c00b39344f870298ebb1c8e"
   integrity sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==
 
-"@opentelemetry/api-logs@0.205.0":
-  version "0.205.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/api-logs/-/api-logs-0.205.0.tgz#7d334958c0eaa0725a1fe51aadc9b39ed7d4b6f2"
-  integrity sha512-wBlPk1nFB37Hsm+3Qy73yQSobVn28F4isnWIBvKpd5IUH/eat8bwcL02H9yzmHyyPmukeccSl2mbN5sDQZYnPg==
-  dependencies:
-    "@opentelemetry/api" "^1.3.0"
-
 "@opentelemetry/api@1.9.0":
   version "1.9.0"
   resolved "https://registry.yarnpkg.com/@opentelemetry/api/-/api-1.9.0.tgz#d03eba68273dc0f7509e2a3d5cba21eae10379fe"
   integrity sha512-3giAOQvZiH5F9bMlMiv8+GSPMeqg0dbaeo58/0SlA9sxSqZhnUtxzX9/2FzyhS9sWQf5S0GJE0AKBrFqjpeYcg==
 
-"@opentelemetry/api@^1.3.0", "@opentelemetry/api@^1.9.0":
+"@opentelemetry/api@^1.9.0":
   version "1.10.0"
   resolved "https://registry.yarnpkg.com/@opentelemetry/api/-/api-1.10.0.tgz#31d2e3d36ffc6cdd5ce165251e7fa13bbad0fd8a"
   integrity sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==
-
-"@opentelemetry/core@2.1.0":
-  version "2.1.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/core/-/core-2.1.0.tgz#5539f04eb9e5245e000b0c3f77bdfaa07557e3a7"
-  integrity sha512-RMEtHsxJs/GiHHxYT58IY57UXAQTuUnZVco6ymDEqTNlJKTimM4qPUPVe8InNFyBjhHBEAx4k3Q8LtNayBsbUQ==
-  dependencies:
-    "@opentelemetry/semantic-conventions" "^1.29.0"
 
 "@opentelemetry/core@2.12.0":
   version "2.12.0"
@@ -1603,45 +1493,40 @@
   dependencies:
     "@opentelemetry/semantic-conventions" "^1.29.0"
 
-"@opentelemetry/exporter-trace-otlp-http@^0.205.0":
-  version "0.205.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/exporter-trace-otlp-http/-/exporter-trace-otlp-http-0.205.0.tgz#b49407fe807b2cebcfdf4e8b121ab93fae46bb47"
-  integrity sha512-vr2bwwPCSc9u7rbKc74jR+DXFvyMFQo9o5zs+H/fgbK672Whw/1izUKVf+xfWOdJOvuwTnfWxy+VAY+4TSo74Q==
+"@opentelemetry/core@3.2.0":
+  version "3.2.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/core/-/core-3.2.0.tgz#3db713eb34c0ffac5fe8d51f57e6498e309aeb4c"
+  integrity sha512-Hh6syhhRVNkgHAnFbW8Hcw/To9OfPkPhJpM6YHLloVZA9qNpnhTozadMFZf0yk6rEea05vymb4zWHnZfYEi+Qg==
   dependencies:
-    "@opentelemetry/core" "2.1.0"
-    "@opentelemetry/otlp-exporter-base" "0.205.0"
-    "@opentelemetry/otlp-transformer" "0.205.0"
-    "@opentelemetry/resources" "2.1.0"
-    "@opentelemetry/sdk-trace-base" "2.1.0"
-
-"@opentelemetry/otlp-exporter-base@0.205.0":
-  version "0.205.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/otlp-exporter-base/-/otlp-exporter-base-0.205.0.tgz#3a4a09382e517af88d152c2f31e47ac16a84b43c"
-  integrity sha512-2MN0C1IiKyo34M6NZzD6P9Nv9Dfuz3OJ3rkZwzFmF6xzjDfqqCTatc9v1EpNfaP55iDOCLHFyYNCgs61FFgtUQ==
-  dependencies:
-    "@opentelemetry/core" "2.1.0"
-    "@opentelemetry/otlp-transformer" "0.205.0"
-
-"@opentelemetry/otlp-transformer@0.205.0":
-  version "0.205.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/otlp-transformer/-/otlp-transformer-0.205.0.tgz#bf53729676a3f80a701141762ed6e3c92ec82963"
-  integrity sha512-KmObgqPtk9k/XTlWPJHdMbGCylRAmMJNXIRh6VYJmvlRDMfe+DonH41G7eenG8t4FXn3fxOGh14o/WiMRR6vPg==
-  dependencies:
-    "@opentelemetry/api-logs" "0.205.0"
-    "@opentelemetry/core" "2.1.0"
-    "@opentelemetry/resources" "2.1.0"
-    "@opentelemetry/sdk-logs" "0.205.0"
-    "@opentelemetry/sdk-metrics" "2.1.0"
-    "@opentelemetry/sdk-trace-base" "2.1.0"
-    protobufjs "^7.3.0"
-
-"@opentelemetry/resources@2.1.0":
-  version "2.1.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/resources/-/resources-2.1.0.tgz#11772e732af4f27953cf55567a6630d8b4d8282d"
-  integrity sha512-1CJjf3LCvoefUOgegxi8h6r4B/wLSzInyhGP2UmIBYNlo4Qk5CZ73e1eEyWmfXvFtm1ybkmfb2DqWvspsYLrWw==
-  dependencies:
-    "@opentelemetry/core" "2.1.0"
     "@opentelemetry/semantic-conventions" "^1.29.0"
+
+"@opentelemetry/exporter-trace-otlp-http@^0.303.0":
+  version "0.303.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/exporter-trace-otlp-http/-/exporter-trace-otlp-http-0.303.0.tgz#ebc01ae8ad70e52dc45941e5fa982500e9de42fd"
+  integrity sha512-w05aFlzZa08fTfqmRPXK9/5t7ncPsqfpws9r7Hv3JqHHP18hIETszt5lG9nI9ue4C5PLRNEKRKJuJZu67ZX7ow==
+  dependencies:
+    "@opentelemetry/otlp-exporter-base" "0.303.0"
+    "@opentelemetry/otlp-transformer" "0.303.0"
+    "@opentelemetry/sdk-trace" "3.2.0"
+
+"@opentelemetry/otlp-exporter-base@0.303.0":
+  version "0.303.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/otlp-exporter-base/-/otlp-exporter-base-0.303.0.tgz#0599285eae9bd310c3d2d239a24974edcaacc0bf"
+  integrity sha512-K/gTSRau7NC3H7FTg0aY1mRNTMdwwhZtvoUCkDS2jv7EltRkDIrQHEfx3LRwZIOgvUQxXZEHGvbkWJKp7oLaoQ==
+  dependencies:
+    "@opentelemetry/core" "3.2.0"
+    "@opentelemetry/otlp-transformer" "0.303.0"
+
+"@opentelemetry/otlp-transformer@0.303.0":
+  version "0.303.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/otlp-transformer/-/otlp-transformer-0.303.0.tgz#f9ca211474b9246c75248dd2abe4f1c1144f85f7"
+  integrity sha512-K+U69Hqx0dzgWo7Y1UhE3Y2W3JFAhO2kw++0eHcMMQNBBtooVf5RrvbwWfIrQV5iPitEQEBkp87eTMFz8bBwlA==
+  dependencies:
+    "@opentelemetry/core" "3.2.0"
+    "@opentelemetry/resources" "3.2.0"
+    "@opentelemetry/sdk-logs" "3.2.0"
+    "@opentelemetry/sdk-metrics" "3.2.0"
+    "@opentelemetry/sdk-trace" "3.2.0"
 
 "@opentelemetry/resources@2.12.0":
   version "2.12.0"
@@ -1651,31 +1536,30 @@
     "@opentelemetry/core" "2.12.0"
     "@opentelemetry/semantic-conventions" "^1.29.0"
 
-"@opentelemetry/sdk-logs@0.205.0":
-  version "0.205.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/sdk-logs/-/sdk-logs-0.205.0.tgz#4a302b1507e753d2c4d9bddb5243aecf5eb7156b"
-  integrity sha512-nyqhNQ6eEzPWQU60Nc7+A5LIq8fz3UeIzdEVBQYefB4+msJZ2vuVtRuk9KxPMw1uHoHDtYEwkr2Ct0iG29jU8w==
+"@opentelemetry/resources@3.2.0":
+  version "3.2.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/resources/-/resources-3.2.0.tgz#b663e2d7498d4ae752fac5207b5276b4b00d513f"
+  integrity sha512-eMWIdtAd3Yu41Tk+a4dUJT8lq9jkfNZcvDPyml2cuwKDUUNUdlHeuGwX/TnEH7dxpfagHgideFrLK2D0ly+rEg==
   dependencies:
-    "@opentelemetry/api-logs" "0.205.0"
-    "@opentelemetry/core" "2.1.0"
-    "@opentelemetry/resources" "2.1.0"
-
-"@opentelemetry/sdk-metrics@2.1.0":
-  version "2.1.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/sdk-metrics/-/sdk-metrics-2.1.0.tgz#fbb9b270ee56c29feba885062e5c0418213fccf2"
-  integrity sha512-J9QX459mzqHLL9Y6FZ4wQPRZG4TOpMCyPOh6mkr/humxE1W2S3Bvf4i75yiMW9uyed2Kf5rxmLhTm/UK8vNkAw==
-  dependencies:
-    "@opentelemetry/core" "2.1.0"
-    "@opentelemetry/resources" "2.1.0"
-
-"@opentelemetry/sdk-trace-base@2.1.0":
-  version "2.1.0"
-  resolved "https://registry.yarnpkg.com/@opentelemetry/sdk-trace-base/-/sdk-trace-base-2.1.0.tgz#9d31474824e9ed215f94bf71260d5321f64d402a"
-  integrity sha512-uTX9FBlVQm4S2gVQO1sb5qyBLq/FPjbp+tmGoxu4tIgtYGmBYB44+KX/725RFDe30yBSaA9Ml9fqphe1hbUyLQ==
-  dependencies:
-    "@opentelemetry/core" "2.1.0"
-    "@opentelemetry/resources" "2.1.0"
+    "@opentelemetry/core" "3.2.0"
     "@opentelemetry/semantic-conventions" "^1.29.0"
+
+"@opentelemetry/sdk-logs@3.2.0":
+  version "3.2.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/sdk-logs/-/sdk-logs-3.2.0.tgz#2ac026151cd9aee9a6788c8e86948676848a134b"
+  integrity sha512-bo2Z99Bpefm8m5h78kitE0LwM1wSvasZYBwteeVgLOyjIbmvrraKxOmDzd8eLa9lgEwH3n374MK/gBFeKUowdQ==
+  dependencies:
+    "@opentelemetry/core" "3.2.0"
+    "@opentelemetry/resources" "3.2.0"
+    "@opentelemetry/semantic-conventions" "^1.29.0"
+
+"@opentelemetry/sdk-metrics@3.2.0":
+  version "3.2.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/sdk-metrics/-/sdk-metrics-3.2.0.tgz#8bc098e22ed9c057fea288bbacc8c3cf3c58da22"
+  integrity sha512-dHwuqtMX6F+4FyaZ0PFuaD6NLWQICMb5bCxc4lq5y3Ho++NkK0+Do1NjPMh/ZzsBSJf5x9Y1rOmU2JiM2Gj3dQ==
+  dependencies:
+    "@opentelemetry/core" "3.2.0"
+    "@opentelemetry/resources" "3.2.0"
 
 "@opentelemetry/sdk-trace-base@^2.2.0":
   version "2.12.0"
@@ -1694,6 +1578,15 @@
   dependencies:
     "@opentelemetry/core" "2.12.0"
     "@opentelemetry/resources" "2.12.0"
+    "@opentelemetry/semantic-conventions" "^1.29.0"
+
+"@opentelemetry/sdk-trace@3.2.0":
+  version "3.2.0"
+  resolved "https://registry.yarnpkg.com/@opentelemetry/sdk-trace/-/sdk-trace-3.2.0.tgz#8eedda6f2b21ac7238df9bda6dfb9a42f887cef3"
+  integrity sha512-l8haEKX6004e121EPakzaiifhpvhU0skl4/HMh+8BNfN1AWuswSZXMgFLXdjEvAbDnqrwMAKbDD1oRPlEp86NA==
+  dependencies:
+    "@opentelemetry/core" "3.2.0"
+    "@opentelemetry/resources" "3.2.0"
     "@opentelemetry/semantic-conventions" "^1.29.0"
 
 "@opentelemetry/semantic-conventions@^1.29.0":
@@ -1720,53 +1613,6 @@
   version "2.11.1"
   resolved "https://registry.yarnpkg.com/@protobuf-ts/protoc/-/protoc-2.11.1.tgz#5ae86a777cacdc58ddc7e38ee107a74342a86e30"
   integrity sha512-mUZJaV0daGO6HUX90o/atzQ6A7bbN2RSuHtdwo8SSF2Qoe3zHwa4IHyCN1evftTeHfLmdz+45qo47sL+5P8nyg==
-
-"@protobufjs/aspromise@^1.1.1", "@protobufjs/aspromise@^1.1.2":
-  version "1.1.2"
-  resolved "https://registry.yarnpkg.com/@protobufjs/aspromise/-/aspromise-1.1.2.tgz#9b8b0cc663d669a7d8f6f5d0893a14d348f30fbf"
-  integrity sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==
-
-"@protobufjs/base64@^1.1.2":
-  version "1.1.2"
-  resolved "https://registry.yarnpkg.com/@protobufjs/base64/-/base64-1.1.2.tgz#4c85730e59b9a1f1f349047dbf24296034bb2735"
-  integrity sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg==
-
-"@protobufjs/codegen@^2.0.5":
-  version "2.0.5"
-  resolved "https://registry.yarnpkg.com/@protobufjs/codegen/-/codegen-2.0.5.tgz#d9315ad7cf3f30aac70bda3c068443dc6f143659"
-  integrity sha512-zgXFLzW3Ap33e6d0Wlj4MGIm6Ce8O89n/apUaGNB/jx+hw+ruWEp7EwGUshdLKVRCxZW12fp9r40E1mQrf/34g==
-
-"@protobufjs/eventemitter@^1.1.1":
-  version "1.1.1"
-  resolved "https://registry.yarnpkg.com/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz#d512cb26c0ae026091ee2c1167f1be6faf5c842a"
-  integrity sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg==
-
-"@protobufjs/fetch@^1.1.1":
-  version "1.1.1"
-  resolved "https://registry.yarnpkg.com/@protobufjs/fetch/-/fetch-1.1.1.tgz#4d6fc00c8fb64016a5c81b469d549046350f1065"
-  integrity sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==
-  dependencies:
-    "@protobufjs/aspromise" "^1.1.1"
-
-"@protobufjs/float@^1.0.2":
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/@protobufjs/float/-/float-1.0.2.tgz#5e9e1abdcb73fc0a7cb8b291df78c8cbd97b87d1"
-  integrity sha512-Ddb+kVXlXst9d+R9PfTIxh1EdNkgoRe5tOX6t01f1lYWOvJnSPDBlG241QLzcyPdoNTsblLUdujGSE4RzrTZGQ==
-
-"@protobufjs/path@^1.1.2":
-  version "1.1.2"
-  resolved "https://registry.yarnpkg.com/@protobufjs/path/-/path-1.1.2.tgz#6cc2b20c5c9ad6ad0dccfd21ca7673d8d7fbf68d"
-  integrity sha512-6JOcJ5Tm08dOHAbdR3GrvP+yUUfkjG5ePsHYczMFLq3ZmMkAD98cDgcT2iA1lJ9NVwFd4tH/iSSoe44YWkltEA==
-
-"@protobufjs/pool@^1.1.0":
-  version "1.1.0"
-  resolved "https://registry.yarnpkg.com/@protobufjs/pool/-/pool-1.1.0.tgz#09fd15f2d6d3abfa9b65bc366506d6ad7846ff54"
-  integrity sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw==
-
-"@protobufjs/utf8@^1.1.1":
-  version "1.1.2"
-  resolved "https://registry.yarnpkg.com/@protobufjs/utf8/-/utf8-1.1.2.tgz#78d476333d85d5b1c792e257bca74ba080da49a4"
-  integrity sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==
 
 "@radix-ui/react-arrow@1.1.22":
   version "1.1.22"
@@ -2746,7 +2592,7 @@
     "@types/node" "*"
     form-data "^4.0.4"
 
-"@types/node@*", "@types/node@>=13.7.0", "@types/node@>=18":
+"@types/node@*", "@types/node@>=18":
   version "26.6.12"
   resolved "https://registry.yarnpkg.com/@types/node/-/node-26.6.12.tgz#955dca42dec0bea2a6898e0fdc52f40171ccabac"
   integrity sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==
@@ -4047,11 +3893,6 @@ data-view-byte-offset@^1.0.1:
     call-bound "^1.0.2"
     es-errors "^1.3.0"
     is-data-view "^1.0.1"
-
-date-fns@^4.4.0:
-  version "4.4.0"
-  resolved "https://registry.yarnpkg.com/date-fns/-/date-fns-4.4.0.tgz#806539edf45c616b2b76b5f78b88c56ed3c7e036"
-  integrity sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==
 
 dateformat@^4.6.3:
   version "4.6.3"
@@ -6136,11 +5977,6 @@ lodash@^4.17.21:
   resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.18.1.tgz#ff2b66c1f6326d59513de2407bf881439812771c"
   integrity sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==
 
-long@^5.3.2:
-  version "5.3.2"
-  resolved "https://registry.yarnpkg.com/long/-/long-5.3.2.tgz#1d84463095999262d7d7b7f8bfd4a8cc55167f83"
-  integrity sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==
-
 longest-streak@^3.0.0:
   version "3.1.0"
   resolved "https://registry.yarnpkg.com/longest-streak/-/longest-streak-3.1.0.tgz#62fa67cd958742a1574af9f39866364102d90cd4"
@@ -6192,7 +6028,7 @@ markdown-table@^3.0.0:
   resolved "https://registry.yarnpkg.com/markdown-table/-/markdown-table-3.1.0.tgz#f6f47a19200ac7db28a3bea6a2f3c83e7285cfba"
   integrity sha512-xpeSCdM+B+6P3ncfgaB7FoDbtJ30xAe6Z18TGT7AgXJsHqCElCICZovQqdRMm7kHgpTyYv36EupqewoFFSB8vw==
 
-marked@^12.0.2:
+marked@12.0.2, marked@^12.0.2:
   version "12.0.2"
   resolved "https://registry.yarnpkg.com/marked/-/marked-12.0.2.tgz#b31578fe608b599944c69807b00f18edab84647e"
   integrity sha512-qXUm7e/YKFoqFPYPa3Ukg9xlI5cyAtGmyEIzMfW//m6kXwCy2Ps9DYf5ioijFKQ8qyuscrHoY04iJGctu2Kg0Q==
@@ -7635,23 +7471,6 @@ property-information@^7.0.0:
   resolved "https://registry.yarnpkg.com/property-information/-/property-information-7.2.0.tgz#0809b34264e995c0bfcd3227028a1e35210af80a"
   integrity sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==
 
-protobufjs@^7.3.0:
-  version "7.6.6"
-  resolved "https://registry.yarnpkg.com/protobufjs/-/protobufjs-7.6.6.tgz#7a3923e8e32b0ee2ff689f8eed6e455c090ac67e"
-  integrity sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==
-  dependencies:
-    "@protobufjs/aspromise" "^1.1.2"
-    "@protobufjs/base64" "^1.1.2"
-    "@protobufjs/codegen" "^2.0.5"
-    "@protobufjs/eventemitter" "^1.1.1"
-    "@protobufjs/fetch" "^1.1.1"
-    "@protobufjs/float" "^1.0.2"
-    "@protobufjs/path" "^1.1.2"
-    "@protobufjs/pool" "^1.1.0"
-    "@protobufjs/utf8" "^1.1.1"
-    "@types/node" ">=13.7.0"
-    long "^5.3.2"
-
 proxy-addr@^2.0.8:
   version "2.0.8"
   resolved "https://registry.yarnpkg.com/proxy-addr/-/proxy-addr-2.0.8.tgz#624e760fd8ab06b1b8320c2f8506d4422cf8e932"
@@ -7706,12 +7525,12 @@ raw-body@^3, raw-body@^3.0.0, raw-body@^3.0.2:
     iconv-lite "~0.7.0"
     unpipe "~1.0.0"
 
-react-dom@19.2.4:
-  version "19.2.4"
-  resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-19.2.4.tgz#6fac6bd96f7db477d966c7ec17c1a2b1ad8e6591"
-  integrity sha512-AXJdLo8kgMbimY95O2aKQqsz2iWi9jMgKJhRBAxECE4IFxfcazB2LmzloIoibJI3C12IlY20+KFaLv+71bUJeQ==
+react-dom@19.3.1:
+  version "19.3.1"
+  resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-19.3.1.tgz#b384c53cfcbe9c2a5d09d863b98455de9d68afe2"
+  integrity sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==
   dependencies:
-    scheduler "^0.27.0"
+    scheduler "^0.28.0"
 
 react-is@^16.13.1:
   version "16.13.1"
@@ -7793,10 +7612,10 @@ react-style-singleton@^2.2.2, react-style-singleton@^2.2.3:
     get-nonce "^1.0.0"
     tslib "^2.0.0"
 
-react@19.2.4:
-  version "19.2.4"
-  resolved "https://registry.yarnpkg.com/react/-/react-19.2.4.tgz#438e57baa19b77cb23aab516cf635cd0579ee09a"
-  integrity sha512-9nfp2hYpCwOjAN+8TZFGhtWEwgvWHXqESH8qT89AT/lWklpLON22Lc8pEtnpsZz7VmawabSU0gCjnj8aC0euHQ==
+react@19.3.1:
+  version "19.3.1"
+  resolved "https://registry.yarnpkg.com/react/-/react-19.3.1.tgz#26e9523fc36ea06be5050ebb780249a133260ad7"
+  integrity sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==
 
 readable-stream@^4.0.0:
   version "4.8.0"
@@ -8191,10 +8010,10 @@ safe-stable-stringify@^2.3.1:
   resolved "https://registry.yarnpkg.com/safer-buffer/-/safer-buffer-2.1.2.tgz#44fa161b0187b9549dd84bb91802f9bd8385cd6a"
   integrity sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==
 
-scheduler@^0.27.0:
-  version "0.27.0"
-  resolved "https://registry.yarnpkg.com/scheduler/-/scheduler-0.27.0.tgz#0c4ef82d67d1e5c1e359e8fc76d3a87f045fe5bd"
-  integrity sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==
+scheduler@^0.28.0:
+  version "0.28.0"
+  resolved "https://registry.yarnpkg.com/scheduler/-/scheduler-0.28.0.tgz#03d3ca348aeaf8b7502f64468f217b27523f9695"
+  integrity sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==
 
 secure-json-parse@^2.4.0:
   version "2.7.0"

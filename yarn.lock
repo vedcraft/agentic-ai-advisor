@@ -128,23 +128,23 @@
     "@ai-sdk/provider" "3.0.19"
     "@ai-sdk/provider-utils" "4.0.69"
 
-"@ai-sdk/azure@^3.0.147":
-  version "3.0.163"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/azure/-/azure-3.0.163.tgz#1874073ae3182b64e89d149c926e5ca58d6133a2"
-  integrity sha512-etfQsE7x4+osLXhmjJrgBni5M1G7/SVd8UFAHkhTr6pYbHYEBj2LOEP+7CspE0zCFvLhUiJ7XMhIIBJfYnHM9w==
+"@ai-sdk/azure@^4.0.151":
+  version "4.0.151"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/azure/-/azure-4.0.151.tgz#a01a8037226f5c4bf6079c8d00b15df9fafc7d16"
+  integrity sha512-OE9m1GK/7Vk1u72bQh7YOkCPbTghbJJMqEUTW7QA3piK0WmtLXqK7DBZXmNDE2zkQzpL/4WWwkAgZaNxMwOQPw==
   dependencies:
-    "@ai-sdk/deepseek" "2.0.84"
-    "@ai-sdk/openai" "3.0.151"
-    "@ai-sdk/provider" "3.0.19"
-    "@ai-sdk/provider-utils" "4.0.69"
+    "@ai-sdk/deepseek" "3.0.104"
+    "@ai-sdk/openai" "4.0.143"
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.98"
 
-"@ai-sdk/deepseek@2.0.84":
-  version "2.0.84"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/deepseek/-/deepseek-2.0.84.tgz#5d51a8af311466e50d1c02908d2fc0c1c036e831"
-  integrity sha512-qxBe81wV/S9eVZi1At8ihI1TKoEsvZT3HsaGCQh15Oh0VjggoZvExnYl95NxJXM9h1L1uk0xd6U9RJCIoQEhhw==
+"@ai-sdk/deepseek@3.0.104":
+  version "3.0.104"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/deepseek/-/deepseek-3.0.104.tgz#69983571f376e7b8b6802b15144c0544357d306f"
+  integrity sha512-SI2mS0H1pC9YnBBINzk/H+SFfHffjYxWOV3cg37gKpJOQ9FloIic9qgvVm7ogppLiErdserxIk6KUQOswzmuew==
   dependencies:
-    "@ai-sdk/provider" "3.0.19"
-    "@ai-sdk/provider-utils" "4.0.69"
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.98"
 
 "@ai-sdk/gateway@3.0.258":
   version "3.0.258"
@@ -210,7 +210,15 @@
     "@ai-sdk/provider" "2.0.5"
     "@ai-sdk/provider-utils" "3.0.48"
 
-"@ai-sdk/openai@3.0.151", "@ai-sdk/openai@^3.0.36":
+"@ai-sdk/openai@4.0.143":
+  version "4.0.143"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/openai/-/openai-4.0.143.tgz#a94f8040288ededb47b08afd3ac8c813df733795"
+  integrity sha512-oOTeHQ2GNw4BoIvi8KbvrLWt6AsnB+n5cZnilH+XemARfMCUSQ/nutO6H2RVrDGc+DMAH0OAQT//9hBpRR9Buw==
+  dependencies:
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.98"
+
+"@ai-sdk/openai@^3.0.36":
   version "3.0.151"
   resolved "https://registry.yarnpkg.com/@ai-sdk/openai/-/openai-3.0.151.tgz#1c66f10088c311be10060e630ca7cc5137080594"
   integrity sha512-2pwqKEUkPGFBiz3jrHX/9fL3bEPEC1iO8Eh3V1NKlyHfFqO/wlqjX76Pcao/63McfEc1PeNx/VwHqdD65cndnA==

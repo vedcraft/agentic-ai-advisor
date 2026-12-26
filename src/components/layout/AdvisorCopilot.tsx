@@ -64,6 +64,12 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
   const messages = currentThread?.messages || [];
 
   useEffect(() => {
+    if (!open || !fullscreen) return;
+    const exit = (event: KeyboardEvent) => { if (event.key === 'Escape') setFullscreen(false); };
+    window.addEventListener('keydown', exit, true);
+    return () => window.removeEventListener('keydown', exit, true);
+  }, [open, fullscreen]);
+  useEffect(() => {
     queueMicrotask(() => {
       setChats(loadChats(state.workspaceId));
       setLoadedKey(storageKey);

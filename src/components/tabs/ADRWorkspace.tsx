@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ADRS } from '@/data';
 import { buildADRDecisionRows, type ADRDecisionRow } from '@/services/adrs';
 import { useAdvisorStore } from '@/store/advisor-store';
@@ -103,6 +103,12 @@ export function ADRWorkspace() {
   const decided = rows.filter((row) => row.status === 'Decided').length;
   const open = rows.length - decided;
   const highImpact = rows.filter((row) => row.impact === 'High').length;
+
+  useEffect(() => {
+    const back = (event: KeyboardEvent) => { if (event.key === 'Escape') setDetailIndex(null); };
+    window.addEventListener('keydown', back);
+    return () => window.removeEventListener('keydown', back);
+  }, []);
 
   if (detailIndex !== null) {
     return (

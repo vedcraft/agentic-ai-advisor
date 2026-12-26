@@ -65,7 +65,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
 
   useEffect(() => {
     if (!open || !fullscreen) return;
-    const exit = (event: KeyboardEvent) => { if (event.key === 'Escape') setFullscreen(false); };
+    const exit = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); setFullscreen(false); } };
     window.addEventListener('keydown', exit, true);
     return () => window.removeEventListener('keydown', exit, true);
   }, [open, fullscreen]);

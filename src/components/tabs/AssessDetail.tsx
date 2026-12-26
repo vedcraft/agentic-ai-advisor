@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { LAYERS, LEVEL_LABELS } from '@/data';
 import { MaturitySunburst } from './MaturitySunburst';
@@ -7,6 +8,18 @@ import { MaturitySunburst } from './MaturitySunburst';
 export function AssessDetail() {
   const { selectedItemIndex, maturityLevels, setMaturityLevel, setSelectedItem } = useAdvisorStore();
   const layer = LAYERS[selectedItemIndex];
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Escape returns from the layer details to the overview at the top.
+    const back = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      for (let element = root.current?.parentElement; element; element = element.parentElement) {
+        if (element.scrollTop) element.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('keydown', back);
+    return () => window.removeEventListener('keydown', back);
+  }, []);
   if (!layer) return null;
 
   const currentLevel = maturityLevels[selectedItemIndex];
@@ -14,7 +27,7 @@ export function AssessDetail() {
   const signals = layer.maturitySignals;
 
   return (
-    <div className="p-5 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
+    <div ref={root} className="p-5 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
       {/* Radial maturity sunburst */}
       <div className="mb-8">
         <MaturitySunburst

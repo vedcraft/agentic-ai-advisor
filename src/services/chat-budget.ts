@@ -29,7 +29,7 @@ export function boundedHistory(messages: Message[] | undefined, tight = false): 
   const turn = after.flatMap((item): Message[] => {
     if (item.role === 'tool') return offered.has(item.toolCallId) ? [{ ...item, content: cut(textOf(item), 2000) }] : [];
     if (item.role !== 'assistant') return [];
-    const calls = (item.toolCalls ?? []).filter((call) => answered.has(call.id) && call.function.arguments.length <= 4000);
+    const calls = (item.toolCalls ?? []).filter((call) => answered.has(call.id) && call.function.arguments.length <= 8000);
     calls.forEach((call) => offered.add(call.id));
     const content = cut(textOf(item), 7000);
     return content || calls.length ? [{ ...item, content, toolCalls: calls.length ? calls : undefined }] : [];

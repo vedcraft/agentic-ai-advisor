@@ -23,7 +23,7 @@ export function DarkFactoryCopilot() {
   const [loadedKey, setLoadedKey] = useState('');
   const [remoteReadyKey, setRemoteReadyKey] = useState('');
   const [pending, setPending] = useState(false);
-  const { workspaceId, currentStep, organizationName, outcome, sponsor, successMeasure, constraints, autonomy, pilotCandidates, buildPlan, proofTests } = useDarkFactoryStore();
+  const { workspaceId, currentStep, organizationName, outcome, sponsor, scope, successMeasure, constraints, autonomy, pilotCandidates, buildPlan, proofTests } = useDarkFactoryStore();
   const storageKey = 'agentic-ai-advisor:factory-chat:' + (workspaceId || 'local');
   const remoteKey = storageKey + ':' + neonDatabaseUrl;
   useEffect(() => {
@@ -84,7 +84,7 @@ export function DarkFactoryCopilot() {
         </div>
         {loadedKey === storageKey && <CopilotThread key={storageKey} threadId={storageKey + ':' + chatId} messages={messages} onMessages={(_, next) => setMessages((current) => saveTurn(current, next))} onBusyChange={setPending}
           request={{ keyScope: 'factory-chat', experience: 'factory', scope: workspaceId }}
-          context={{ organizationName, currentStep, outcome, sponsor, successMeasure, constraints, autonomy, selectedPilots: pilotCandidates.filter((item) => item.selected), buildPlan, proofTests }}
+          context={{ organizationName, currentStep, outcome, sponsor, boundary: scope, successMeasure, constraints, autonomy, selectedPilots: pilotCandidates.filter((item) => item.selected), buildPlan, proofTests }}
           placeholder="What evidence gate is missing?"
           welcome={() => <div className="min-h-0 overflow-y-auto px-5 pt-3"><p className="text-xs text-[var(--color-text-secondary)]">Review these decision points before moving to the next stage.</p><ul className="mt-3 space-y-2 text-xs leading-5">{(suggestions.length ? suggestions : ['Your charter covers the core decision points. Check the evidence and approval gates for this stage.']).map((item) => <li key={item}>• {item}</li>)}</ul></div>} />}
       </aside>}

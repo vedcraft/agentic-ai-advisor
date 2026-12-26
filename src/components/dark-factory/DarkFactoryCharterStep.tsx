@@ -7,6 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { DarkFactoryPersistence, saveDarkFactoryWorkspace } from './DarkFactoryPersistence';
 import { darkFactorySnapshot, useDarkFactoryStore } from '@/store/dark-factory-store';
 import { useAdvisorStore } from '@/store/advisor-store';
+import { useScreenFields } from '@/store/screen-fields-store';
+import { toggleTo } from '@/services/screen-fields';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import type { FactoryCharterAssessment } from '@/types/dark-factory';
 import { DarkFactoryCopilot } from './DarkFactoryCopilot';
@@ -21,6 +23,7 @@ const autonomyOptions: Array<{ id: AutonomyLevel; title: string; detail: string;
   { id: 'L5', title: 'Factory', detail: 'Selected work can promote through policy after repository-specific proof.' },
 ];
 
+const scopeOptions = ['Engineering software delivery', 'Platform and infrastructure engineering', 'Software delivery and operations', 'Single product or domain pilot', 'Integration platform · checkout, order, and inventory event flows'];
 const constraintOptions = ['Data residency', 'Regulatory controls', 'Private network / VPC', 'Human release approval', 'Provider restrictions', 'Cost ceiling'];
 
 export function DarkFactoryCharterStep() {
@@ -33,6 +36,16 @@ export function DarkFactoryCharterStep() {
   const { useCases, recommendationStatus } = useAdvisorStore();
   const [saved, setSaved] = useState(false);
   const contextualUseCases = (useCases.some((useCase) => useCase.discovery) ? useCases.filter((useCase) => useCase.discovery) : useCases).slice(0, 4);
+
+  useScreenFields([
+    { id: 'organizationName', label: 'Organization', value: organizationName, set: setOrganizationName },
+    { id: 'outcome', label: 'Target business outcome', value: outcome, set: setOutcome },
+    { id: 'sponsor', label: 'Executive sponsor', value: sponsor, set: setSponsor },
+    { id: 'scope', label: 'Initial boundary', value: scope, options: scopeOptions, set: setScope },
+    { id: 'autonomy', label: 'Target autonomy', value: autonomy, options: autonomyOptions.map((option) => option.id), set: setAutonomy },
+    { id: 'constraints', label: 'Known constraints', value: selectedConstraints, options: constraintOptions, multiple: true, set: (next: string[]) => toggleTo(selectedConstraints, next, toggleConstraint) },
+    { id: 'successMeasure', label: '90-day success measure', value: successMeasure, set: setSuccessMeasure },
+  ]);
 
   const selectUseCase = (useCase: typeof useCases[number]) => {
     setSelectedUseCase({ title: useCase.title, department: useCase.dept, problem: useCase.problem, opportunity: useCase.opportunity, steps: useCase.steps });
@@ -150,11 +163,7 @@ export function DarkFactoryCharterStep() {
               <label className="grid grid-cols-1 gap-2 text-xs font-semibold text-[var(--color-text-primary)]">
                 Initial boundary
                 <select value={scope} onChange={(event) => { setScope(event.target.value); setSaved(false); }} className="h-11 rounded-lg border border-[var(--color-input)] bg-white px-3.5 text-sm font-normal focus:border-[var(--color-primary)] focus:outline-none focus:ring-3 focus:ring-[rgba(var(--color-signal-rgb),0.12)]">
-                  <option>Engineering software delivery</option>
-                  <option>Platform and infrastructure engineering</option>
-                  <option>Software delivery and operations</option>
-                  <option>Single product or domain pilot</option>
-                  <option>Integration platform · checkout, order, and inventory event flows</option>
+                  {scopeOptions.map((option) => <option key={option}>{option}</option>)}
                 </select>
               </label>
             </CardContent>

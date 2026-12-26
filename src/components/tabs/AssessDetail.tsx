@@ -2,12 +2,14 @@
 
 import { useEffect, useRef } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
+import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, LEVEL_LABELS } from '@/data';
 import { isPageEscape } from '@/lib/escape';
 import { MaturitySunburst } from './MaturitySunburst';
 
 export function AssessDetail() {
   const { selectedItemIndex, maturityLevels, setMaturityLevel, setSelectedItem } = useAdvisorStore();
+  useScreenFields(LAYERS.map((layer, index) => ({ id: `maturity${layer.num}`, label: `${layer.name} maturity`, value: LEVEL_LABELS[maturityLevels[index]], options: LEVEL_LABELS, set: (label: string) => setMaturityLevel(index, LEVEL_LABELS.indexOf(label)) })));
   const layer = LAYERS[selectedItemIndex];
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {

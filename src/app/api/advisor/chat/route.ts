@@ -267,7 +267,9 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
       messages: boundedHistory(body?.messages, tight), tools: clientTools, context: extraContext,
     };
     // After an approval or rejection the model may have nothing to add.
-    const followUp = input.messages.at(-1)?.role === 'tool';
+    const last = input.messages.at(-1);
+    const followUp = last?.role === 'tool';
+    const approved = followUp && String(last?.content).includes('"approved":true');
     const encoder = new TextEncoder();
     let stop = () => {};
     const providerName = isSharedKeyProvider(model.provider) ? SHARED_KEY_PROVIDERS[model.provider].label : model.provider;
@@ -303,7 +305,7 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
                 // Cite at the end even when the model leaves the list out.
                 if (!awaitingUser) {
                   messageId ||= crypto.randomUUID();
-                  if (followUp && !answer && !text) say('Your choice is recorded.');
+                  if (followUp && !answer && !text) say(approved ? 'The approved choice is applied.' : 'No change was made.');
                   else say(finishAnswer(text.slice(sent), knowledgePages, answer));
                   if (knowledgeBase && !knowledgeSearched) say('\n\n(Knowledge base search was unavailable, so this answer may not be grounded in the wiki.)');
                   text = ''; sent = 0;

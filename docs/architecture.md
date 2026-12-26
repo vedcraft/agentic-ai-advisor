@@ -63,7 +63,7 @@ Typical recommendation flow:
 2. `src/services/portfolio-input.ts` and `src/services/recommendation-state.ts` normalize inputs and state transitions.
 3. `/api/advisor/recommend` validates and generates tailored recommendations when an AI provider is configured.
 4. `src/services/calculations.ts` derives portfolio metrics from the selected use cases and assumptions.
-5. Workspace persistence stores drafts locally and can sync snapshots and normalized rows through `/api/workspaces/[workspaceId]`.
+5. Workspace persistence stores drafts locally and can sync snapshots through `/api/workspaces/[workspaceId]`.
 
 The reference catalog and deterministic calculations work without provider credentials. AI-backed operations report unavailable configuration through API responses and UI state.
 
@@ -115,7 +115,7 @@ flowchart LR
   Scope --> Memory
 ```
 
-The browser workspace UUID is an untrusted resource label. The server combines it with the Auth0 subject and resource kind to derive the database identity. This makes the same client UUID resolve to different database rows for different accounts. Normalized records use the account owner ID, while the snapshot uses the account-derived workspace ID. Legacy records created without an Auth0 subject are not assigned to a user based on a client-supplied ID.
+The browser workspace UUID is an untrusted resource label. The server combines it with the Auth0 subject and resource kind to derive the database identity. This makes the same client UUID resolve to different database rows for different accounts. Each row is keyed by the account-derived workspace ID and also stores the account owner ID. Legacy records created without an Auth0 subject are not assigned to a user based on a client-supplied ID.
 
 ## State and persistence
 
@@ -130,7 +130,34 @@ The stores are independent client-side domains:
 
 The numbered SQL migrations define the PostgreSQL schema. `scripts/migrate.mjs` applies unapplied files in numeric order using the Neon serverless driver. Runtime request handlers must not create or alter schema. A schema change gets a new migration file. Do not edit migrations that may already have been applied.
 
-The normalized workspace projection is in `src/services/normalized-workspace.ts`. It writes durable fields into relational tables and keeps draft-only UI values in the JSON snapshot. Conversation history has its own table and normalized thread and turn projection.
+### Database schema
+
+| Group | Tables | Purpose |
+| --- | --- | --- |
+| Identity | `users` | One row per account, keyed by an ID derived from the Auth0 subject |
+| Workspaces | `workspaces`, `workspace_conversations`, `workspace_events` | Current workspace document, its chat, and an append-only history of AI runs and journey steps |
+| Account records | `terms_acceptances`, `data_deletion_requests`, `user_memory_scopes`, `user_api_keys` | Consent, deletion log, memory identities, and encrypted keys |
+| Tooling | `schema_migrations` | Applied migration versions |
+
+```mermaid
+erDiagram
+  users ||--o{ workspaces : owns
+  users ||--o{ workspace_conversations : owns
+  workspaces ||--o{ workspace_events : records
+```
+
+Account records have no foreign key to `users`: some must outlive the account's data, and others can be written before its `users` row exists.
+
+Rules for changing the schema:
+
+1. **Store workspace content once.** The snapshot in `workspaces.snapshot` is the only copy. A new field in the store needs no migration. Do not copy parts of it into other tables.
+2. **Add a column when SQL needs it.** To filter, sort, or join on a snapshot field, add a generated column or an expression index. Add a table only for data with its own lifecycle, such as a workspace shared by several users.
+3. **Separate products by `kind`, not by table.** To add one, extend the `kind` check constraints.
+4. **Put history in `workspace_events`.** Use a new `event_type` rather than a new table.
+5. **Give user content an owner.** Reference `users` with `ON DELETE CASCADE`, so account deletion reaches it, and index the foreign key.
+6. **Use plain types.** Use `text` with a `CHECK` rather than an enum, `timestamptz` for times, and `jsonb` for documents.
+
+`src/services/workspace-snapshots.ts` contains all workspace and conversation queries.
 
 ```mermaid
 sequenceDiagram
@@ -138,8 +165,8 @@ sequenceDiagram
   participant Local as Account-scoped localStorage
   participant Persistence as WorkspacePersistence
   participant Route as /api/workspaces/[workspaceId]
-  participant Snapshot as Snapshot tables
-  participant Normalized as Relational workspace tables
+  participant Snapshot as workspaces table
+  participant Events as workspace_events table
 
   Store->>Persistence: State subscription fires
   Persistence->>Local: Save draft immediately and mark pending
@@ -150,8 +177,8 @@ sequenceDiagram
   Route-->>Persistence: Remote snapshot
   Persistence->>Store: Hydrate remote state when available
   Persistence->>Route: PUT pending local snapshot
-  Route->>Normalized: Write owner-scoped relational projection
-  Route->>Snapshot: Upsert snapshot in transaction
+  Route->>Snapshot: Upsert owner-scoped snapshot
+  Route->>Events: Append step or AI run, in the same transaction
   Route-->>Persistence: Save result
 ```
 

@@ -28,16 +28,6 @@ export async function recordMemoryScope(owner: string, memoryUserId: string, ove
   await neon(url).query('INSERT INTO user_memory_scopes(user_id,memory_user_id,key_id) VALUES ($1::uuid,$2,$3) ON CONFLICT DO NOTHING', [owner, memoryUserId, memoryKeyId(overrideKey)]);
 }
 
-/** Workspace row IDs owned by the account, including ones known only to this browser. */
-async function resourceIds(sql: Sql, subject: string, clientIds: string[]): Promise<string[]> {
-  const owner = scopedId('user', subject);
-  const rows = await sql.query(`SELECT id::text AS id FROM advisor_workspaces WHERE owner_user_id=$1::uuid
-    UNION SELECT id::text FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid
-    UNION SELECT split_part(id,':',1) FROM advisor_chat_threads WHERE owner_user_id=$1::uuid`, [owner]);
-  const derived = clientIds.flatMap((id) => ['advisor', 'factory'].map((kind) => scopedId('resource', subject, kind, id.toLowerCase())));
-  return [...new Set([...rows.map((row) => String(row.id)), ...derived])];
-}
-
 /** The server database, plus the user's own Neon database when this request supplies a usable one. */
 async function databases(overrideUrl?: string) {
   const found: { label: string; sql: Sql; primary: boolean }[] = [];
@@ -91,21 +81,10 @@ async function deleteMemory(subject: string, options: DataRequestOptions): Promi
   }
 }
 
-async function deleteRows(sql: Sql, subject: string, clientIds: string[], primary: boolean): Promise<void> {
+async function deleteRows(sql: Sql, subject: string, primary: boolean): Promise<void> {
   const owner = scopedId('user', subject);
-  const ids = await resourceIds(sql, subject, clientIds);
-  // Order matters: workspaces and organizations restrict the deletion of their owner.
-  const queries = [
-    sql.query('DELETE FROM journey_events WHERE user_id=$1::uuid OR workspace_id=ANY($2::uuid[])', [owner, ids]),
-    sql.query('DELETE FROM advisor_conversation_histories WHERE workspace_id=ANY($1::uuid[])', [ids]),
-    sql.query('DELETE FROM advisor_workspace_snapshots WHERE id=ANY($1::uuid[])', [ids]),
-    sql.query('DELETE FROM advisor_chat_threads WHERE owner_user_id=$1::uuid', [owner]),
-    sql.query('DELETE FROM dark_factory_events WHERE user_id=$1::uuid', [owner]),
-    sql.query('DELETE FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid', [owner]),
-    sql.query('DELETE FROM advisor_workspaces WHERE owner_user_id=$1::uuid', [owner]),
-    sql.query('DELETE FROM organizations WHERE created_by_user_id=$1::uuid', [owner]),
-    sql.query('DELETE FROM users WHERE id=$1::uuid', [owner]),
-  ];
+  // Workspaces, conversations and events are removed with the user by their foreign keys.
+  const queries = [sql.query('DELETE FROM users WHERE id=$1::uuid', [owner])];
   // The consent history is kept as proof of agreement, stripped of the email address.
   if (primary) queries.push(sql.query('DELETE FROM user_api_keys WHERE user_id=$1::uuid', [owner]), sql.query('UPDATE terms_acceptances SET email=NULL, revoked_at=coalesce(revoked_at,now()) WHERE user_id=$1::uuid', [owner]));
   await sql.transaction(queries);
@@ -121,7 +100,7 @@ export async function deleteAccountData(account: Account, options: DataRequestOp
     let primaryFailed = false;
     for (const target of found) {
       try {
-        await deleteRows(target.sql, account.subject, options.clientIds, target.primary);
+        await deleteRows(target.sql, account.subject, target.primary);
         results.push({ store: target.label, status: 'deleted' });
       } catch {
         primaryFailed ||= target.primary;
@@ -174,19 +153,14 @@ export async function exportAccountData(account: Account, options: DataRequestOp
   for (const target of found) {
     const { sql } = target;
     try {
-      const ids = await resourceIds(sql, account.subject, options.clientIds);
       stores[target.label] = {
       users: await sql.query('SELECT * FROM users WHERE id=$1::uuid', [owner]),
       termsAcceptances: target.primary ? await sql.query('SELECT * FROM terms_acceptances WHERE user_id=$1::uuid', [owner]) : [],
       // Which keys are saved, but never the keys: the download is an unprotected file.
       savedApiKeys: target.primary ? await sql.query('SELECT connection, created_at, updated_at FROM user_api_keys WHERE user_id=$1::uuid', [owner]) : [],
-      organizations: await sql.query('SELECT * FROM organizations WHERE created_by_user_id=$1::uuid', [owner]),
-      // The snapshot holds the full workspace, of which the other workspace tables are projections.
-      workspaceSnapshots: await sql.query('SELECT * FROM advisor_workspace_snapshots WHERE id=ANY($1::uuid[])', [ids]),
-      conversations: await sql.query('SELECT * FROM advisor_conversation_histories WHERE workspace_id=ANY($1::uuid[])', [ids]),
-      softwareFactory: await sql.query('SELECT * FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid', [owner]),
-      decisionRuns: await sql.query('SELECT run.* FROM dark_factory_jev_runs run JOIN dark_factory_workspaces w ON w.id=run.workspace_id WHERE w.owner_user_id=$1::uuid', [owner]),
-      journeyEvents: await sql.query('SELECT * FROM journey_events WHERE user_id=$1::uuid OR workspace_id=ANY($2::uuid[])', [owner, ids]),
+      workspaces: await sql.query('SELECT * FROM workspaces WHERE owner_user_id=$1::uuid', [owner]),
+      conversations: await sql.query('SELECT * FROM workspace_conversations WHERE owner_user_id=$1::uuid', [owner]),
+      workspaceEvents: await sql.query('SELECT event.* FROM workspace_events event JOIN workspaces w ON w.id=event.workspace_id WHERE w.owner_user_id=$1::uuid ORDER BY event.created_at', [owner]),
       };
     } catch (error) {
       if (target.primary) throw error;

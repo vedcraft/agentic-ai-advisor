@@ -28,7 +28,7 @@ Start from the route or component for a behavior, then follow it into the owning
 | VC Advisor chat | `src/components/layout/AdvisorCopilot.tsx`, `src/app/api/advisor/chat/route.ts`, `src/services/chat-provider.ts` |
 | Software factory | `src/store/dark-factory-store.ts`, `src/types/dark-factory.ts`, `src/components/dark-factory/`, `src/app/api/dark-factory/` |
 | Authentication and account scope | `src/lib/auth0.ts`, `src/proxy.ts`, `src/lib/account-scope.ts` |
-| Workspace persistence | `src/app/api/workspaces/[workspaceId]/route.ts`, `src/services/workspace-snapshots.ts`, `src/services/normalized-workspace.ts` |
+| Workspace persistence | `src/app/api/workspaces/[workspaceId]/route.ts`, `src/services/workspace-snapshots.ts` |
 | Schema changes | `migrations/`, `scripts/migrate.mjs` |
 
 ## State and persistence changes
@@ -37,7 +37,7 @@ When adding state, update the correct store type and initial state. If it must s
 
 Workspace routes must validate the client workspace label, derive account ownership from the Auth0 session on the server, and scope all reads/writes to that account. Browser snapshots remain the immediate draft layer; optional remote persistence should not be required for local editing.
 
-For relational schema changes, add a new numbered migration and update the matching normalized projection and read path. Never edit an applied migration to change deployed schema history.
+For relational schema changes, add a new numbered migration and follow the rules under "Database schema" in `docs/architecture.md`. New snapshot fields need no migration. Never edit an applied migration to change deployed schema history.
 
 ## API and provider conventions
 

@@ -1,3 +1,4 @@
+import { WEB_SEARCH_PROVIDERS } from '@/services/web-search';
 import { NextResponse } from 'next/server';
 import { DECISION_PROVIDERS, defaultDecisionProvider } from '@/services/decision-providers';
 import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, publicProviderConfig } from '@/services/provider-config';
@@ -18,7 +19,8 @@ export async function GET() {
     ...(process.env[DECISION_PROVIDERS[decision].keyEnv]?.trim() ? [{ id: decision, label: DECISION_PROVIDERS[decision].label, detail: 'Decision guidance' }] : []),
     ...(process.env.MEM0_API_KEY?.trim() ? [{ id: 'mem0', label: 'Mem0', detail: 'Semantic recall' }] : []),
     ...(process.env.DATABASE_URL?.trim() ? [{ id: 'postgres', label: 'Postgres', detail: 'Workspace snapshots' }] : []),
-    ...(process.env.TAVILY_API_KEY?.trim() ? [{ id: 'tavily', label: 'Tavily', detail: 'Organization research' }] : []),
+    ...(process.env.TAVILY_API_KEY?.trim() ? [{ id: 'tavily', label: 'Tavily', detail: 'Organization research and web search' }] : []),
+    ...(['exa', 'parallel', 'firecrawl'] as const).flatMap((id) => process.env[WEB_SEARCH_PROVIDERS[id].keyEnv]?.trim() ? [{ id, label: WEB_SEARCH_PROVIDERS[id].label, detail: 'Web search' }] : []),
     ...(graphConfigured(graph) ? [{ id: 'ecg', label: graph.provider === 'graphify' ? 'Graphify Cloud' : graph.provider === 'neo4j' ? 'Neo4j AuraDB' : 'FalkorDB', detail: graph.mcpUrl ? 'Enterprise Context Graph · MCP' : 'Enterprise Context Graph' }] : []),
     ...(provider.observability?.provider === 'langfuse' && provider.observability.langfuse ? [{ id: 'observability', label: 'Langfuse Cloud', detail: 'AI traces · US' }] : []),
     ...(provider.observability?.provider === 'braintrust' && provider.observability.braintrust ? [{ id: 'observability', label: 'Braintrust Cloud', detail: 'AI traces' }] : []),

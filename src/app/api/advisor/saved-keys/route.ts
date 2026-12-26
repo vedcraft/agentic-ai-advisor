@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth0 } from '@/lib/auth0';
-import { CONNECTION_IDS, secretFields, settingFields, type ConnectionId, type ConnectionValues } from '@/services/connections';
+import { CONNECTION_IDS, isConnectionId, rowConnection, secretFields, settingFields, type ConnectionId, type ConnectionValues } from '@/services/connections';
 import { SavedKeyError, listSavedKeys, savedKeysAvailable, updateSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ const connection = (id: ConnectionId) => z.strictObject(Object.fromEntries([
 ])).optional();
 const requestSchema = z.strictObject({
   save: z.strictObject(Object.fromEntries(CONNECTION_IDS.map((id) => [id, connection(id)]))),
-  remove: z.array(z.enum(CONNECTION_IDS as [ConnectionId, ...ConnectionId[]])).max(CONNECTION_IDS.length),
+  remove: z.array(z.string().max(64).refine((row) => isConnectionId(rowConnection(row)))).max(60),
 });
 
 /** Save or remove the caller's keys. The response lists what is saved, never a key. */

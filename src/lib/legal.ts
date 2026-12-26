@@ -1,5 +1,5 @@
 // Bump TERMS_VERSION whenever the Terms or Privacy Policy change materially: every user is asked to accept again.
-export const TERMS_VERSION = '2026-12-25.2';
+export const TERMS_VERSION = '2026-12-26';
 /** Set on API responses refused for lack of acceptance, so that an open tab can ask again. */
 export const TERMS_REQUIRED_HEADER = 'x-terms-required';
 export const LEGAL_ENTITY = 'Vedcraft LLC';
@@ -12,8 +12,9 @@ export const THIRD_PARTY_PROVIDERS = [
   ['Neon', 'Database storage of workspaces and conversations'],
   ['Mem0', 'Workspace memory'],
   ['OpenAI, Google Gemini, Microsoft Azure OpenAI, Amazon Bedrock, Groq, OpenRouter (and the model providers it routes to)', 'AI model responses'],
-  ['Tavily', 'Organization research'],
+  ['Tavily', 'Organization research and assistant web search'],
+  ['Exa, Parallel, Firecrawl', 'Assistant web search, when chosen'],
   ['TypeSafe, Microsoft, OpenAI, Perplexity, Cloudflare, Vercel and OpenRouter decision services', 'Decision assessments'],
-  ['Neo4j, FalkorDB, Graphify', 'Enterprise context graph queries'],
+  ['Neo4j, FalkorDB, Graphify', 'Enterprise context graph queries and assistant knowledge base search'],
   ['Langfuse, Braintrust', 'Tracing, which may include prompts and responses'],
 ] as const;

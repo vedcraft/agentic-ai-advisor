@@ -8,6 +8,7 @@ import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import dynamic from 'next/dynamic';
 import { useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
+import { SearchToggles } from '@/components/copilot/SearchToggles';
 import { readFactoryConversation, saveTurn, type ConversationMessage } from '@/services/conversation-history';
 
 type Message = ConversationMessage;
@@ -18,6 +19,8 @@ export function DarkFactoryCopilot() {
   const [opened, setOpened] = useState(false);
   const [chatId, setChatId] = useState(0);
   const openSettings = useModelSettingsStore((settings) => settings.openSettings);
+  const searchWiki = useModelSettingsStore((settings) => settings.searchWiki);
+  const searchWeb = useModelSettingsStore((settings) => settings.searchWeb);
   const neonDatabaseUrl = useModelSettingsStore((settings) => settings.neonDatabaseUrl);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loadedKey, setLoadedKey] = useState('');
@@ -81,9 +84,10 @@ export function DarkFactoryCopilot() {
           <div className="flex items-center justify-between"><h2 className="font-[family-name:var(--font-heading)] text-sm font-semibold">Factory guidance</h2><button type="button" disabled={pending} onClick={() => { setMessages([]); setChatId((value) => value + 1); }} className="ml-auto text-[11px] text-[var(--color-primary)]">New chat</button><button type="button" onClick={() => setOpen(false)} aria-label="Close guidance" className="pl-3 text-lg sm:hidden">×</button></div>
           {!messages.length && <SharedKeyNotice className="mt-3" />}
           <button type="button" onClick={openSettings} className="mt-2 block text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button>
+          <SearchToggles />
         </div>
         {loadedKey === storageKey && <CopilotThread key={storageKey} threadId={storageKey + ':' + chatId} messages={messages} onMessages={(_, next) => setMessages((current) => saveTurn(current, next))} onBusyChange={setPending}
-          request={{ keyScope: 'factory-chat', experience: 'factory', scope: workspaceId }}
+          request={{ keyScope: 'factory-chat', experience: 'factory', scope: workspaceId, knowledgeBase: searchWiki, webSearch: searchWeb }}
           context={{ organizationName, currentStep, outcome, sponsor, boundary: scope, successMeasure, constraints, autonomy, selectedPilots: pilotCandidates.filter((item) => item.selected), buildPlan, proofTests }}
           placeholder="What evidence gate is missing?"
           welcome={() => <div className="min-h-0 overflow-y-auto px-5 pt-3"><p className="text-xs text-[var(--color-text-secondary)]">Review these decision points before moving to the next stage.</p><ul className="mt-3 space-y-2 text-xs leading-5">{(suggestions.length ? suggestions : ['Your charter covers the core decision points. Check the evidence and approval gates for this stage.']).map((item) => <li key={item}>• {item}</li>)}</ul></div>} />}

@@ -2,7 +2,7 @@
 
 import { accountStorageKey } from '@/lib/account-storage';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { LAYERS, ADRS, MEMORY_TYPES } from '@/data';
 import { calculatePortfolioMetrics, calculateReadiness } from '@/services/calculations';
@@ -11,7 +11,8 @@ import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import dynamic from 'next/dynamic';
 import { hasOwnModelKey, useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
-import { mergeAdvisorConversations, readAdvisorConversations, type AdvisorConversations, type ConversationMessage, type ConversationThread, saveTurn } from '@/services/conversation-history';
+import { SearchToggles } from '@/components/copilot/SearchToggles';
+import { mergeAdvisorConversations, openArea, readAdvisorConversations, type AdvisorConversations, type ConversationMessage, type ConversationThread, saveTurn } from '@/services/conversation-history';
 
 type Message = ConversationMessage;
 type Thread = ConversationThread;
@@ -49,7 +50,8 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [opened, setOpened] = useState(false);
-  const [knowledgeBase, setKnowledgeBase] = useState(true);
+  const searchWiki = useModelSettingsStore((settings) => settings.searchWiki);
+  const searchWeb = useModelSettingsStore((settings) => settings.searchWeb);
   const needsModel = useModelSettingsStore((settings) => settings.loaded && !settings.configured && !hasOwnModelKey(settings));
   const openSettings = useModelSettingsStore((settings) => settings.openSettings);
   const settingsOpen = useModelSettingsStore((settings) => settings.open);
@@ -62,6 +64,10 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
   const remoteKey = storageKey + ':' + neonDatabaseUrl;
   const currentThread = chats.threads.find((item) => item.id === chats.activeId);
   const messages = currentThread?.messages || [];
+  // Each part of the product keeps its own conversation.
+  const area = home ? 'home' : state.journeyMode === 'guided' || state.phase === 'intake' ? 'use-cases'
+    : state.activeTab === 'stack' || state.activeTab === 'adr' ? 'architecture' : state.activeTab;
+  const shownArea = useRef('');
 
   useEffect(() => {
     if (!open || !fullscreen) return;
@@ -106,8 +112,17 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
     return () => controller.abort();
   }, [loadedKey, storageKey, state.workspaceId, remoteKey]);
 
+  useEffect(() => {
+    // An answer in progress finishes in its own conversation first.
+    if (loadedKey !== storageKey || pending) return;
+    const shown = [storageKey, area, remoteReadyKey].join(' ');
+    if (shownArea.current === shown) return;
+    shownArea.current = shown;
+    queueMicrotask(() => setChats((current) => openArea(current, area, newThread)));
+  }, [area, loadedKey, storageKey, remoteReadyKey, pending]);
+
   const newChat = () => {
-    const thread = newThread();
+    const thread = { ...newThread(), area };
     if (pending) return;
     setChats((current) => ({ activeId: thread.id, threads: [thread, ...current.threads] }));
   };
@@ -161,12 +176,12 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
           {!messages.length && <SharedKeyNotice />}
         </div>
         {loadedKey === storageKey && currentThread ? <CopilotThread key={storageKey} threadId={currentThread.id} messages={messages} onMessages={saveMessages} onBusyChange={setPending}
-          request={{ keyScope: 'chat', scope: state.workspaceId || (home ? 'home' : undefined), knowledgeBase: home && knowledgeBase }}
+          request={{ keyScope: 'chat', scope: state.workspaceId || (home ? 'home' : undefined), knowledgeBase: searchWiki, webSearch: searchWeb, home }}
           context={context()} placeholder={home ? 'Ask about agentic AI…' : 'Ask about this page…'}
           welcome={(ask) => <div className="px-4 pt-4"><p className="text-xs text-[var(--color-text-secondary)]">{home ? 'Ask about agentic AI concepts, patterns, and platforms.' : 'Ask about the modeled portfolio, maturity gaps, architecture choices, or next steps.'}</p><div className="mt-4 space-y-2">{(home ? homePrompts : prompts).map((prompt) => <button type="button" key={prompt} onClick={() => ask(prompt)} className="block w-full rounded-lg border border-[var(--color-border)] p-2.5 text-left text-xs hover:border-[var(--color-primary)]">{prompt}</button>)}</div></div>}>
           {(!home || state.workspaceId) && <AdrApproval />}
         </CopilotThread> : <div className="flex-1" />}
-        <div className="border-t border-[var(--color-border)] p-3"><button type="button" onClick={openSettings} className="mb-2 text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button>{home && <div className="mt-2 flex items-center gap-2 text-[11px]"><input type="checkbox" aria-label="Search Agentic Knowledge Base" checked={knowledgeBase} onChange={(event) => setKnowledgeBase(event.target.checked)} /><a href="https://agentic-ai.readthedocs.io" title="https://agentic-ai.readthedocs.io" target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary)] underline">Search Agentic Knowledge Base</a></div>}</div>
+        <div className="border-t border-[var(--color-border)] p-3"><button type="button" onClick={openSettings} className="mb-2 text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button><SearchToggles /></div>
       </div>
     </section>}
     {!fullscreen && <button type="button" onClick={() => { setOpened(true); setOpen((current) => !current); }} aria-expanded={open} className={(open ? 'hidden sm:inline-block ' : '') + "rounded-full bg-[var(--color-primary)] px-5 py-3 text-xs font-semibold text-white shadow-lg"}>{open ? 'Close advisor' : 'Ask VC Advisor'}</button>}

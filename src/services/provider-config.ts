@@ -54,7 +54,7 @@ export type PublicProviderConfig = {
   endpoint?: string;
   region?: string;
   mem0ProjectId?: string;
-  integrations?: Record<'tavily' | 'typesafe' | 'mem0' | 'neon' | 'decision' | 'neo4j' | 'falkordb' | 'graphify', boolean>;
+  integrations?: Record<'tavily' | 'exa' | 'parallel' | 'firecrawl' | 'typesafe' | 'mem0' | 'neon' | 'decision' | 'neo4j' | 'falkordb' | 'graphify', boolean>;
   graphProvider?: 'graphify' | 'neo4j' | 'falkordb';
   graphifyRepository?: string;
   /** Keys saved to the account, without their values. `keys` is missing when they could not be read. */
@@ -63,7 +63,7 @@ export type PublicProviderConfig = {
 };
 
 export function publicProviderConfig(env: Record<string, string | undefined>): PublicProviderConfig {
-  const integrations = { tavily: Boolean(env.TAVILY_API_KEY?.trim()), typesafe: Boolean(env.TYPESAFE_API_KEY?.trim()), mem0: Boolean(env.MEM0_API_KEY?.trim()), neon: Boolean(env.DATABASE_URL?.trim()), decision: Boolean(env[DECISION_PROVIDERS[defaultDecisionProvider(env)].keyEnv]?.trim()), neo4j: Boolean(env.NEO4J_URI?.trim() && env.NEO4J_USERNAME?.trim() && env.NEO4J_PASSWORD?.trim()), falkordb: Boolean(env.FALKORDB_URL?.trim() && env.FALKORDB_GRAPH?.trim()), graphify: Boolean(env.ECG_PROVIDER === 'graphify' && env.ECG_MCP_TOKEN?.trim()) };
+  const integrations = { tavily: Boolean(env.TAVILY_API_KEY?.trim()), exa: Boolean(env.EXA_API_KEY?.trim()), parallel: Boolean(env.PARALLEL_API_KEY?.trim()), firecrawl: Boolean(env.FIRECRAWL_API_KEY?.trim()), typesafe: Boolean(env.TYPESAFE_API_KEY?.trim()), mem0: Boolean(env.MEM0_API_KEY?.trim()), neon: Boolean(env.DATABASE_URL?.trim()), decision: Boolean(env[DECISION_PROVIDERS[defaultDecisionProvider(env)].keyEnv]?.trim()), neo4j: Boolean(env.NEO4J_URI?.trim() && env.NEO4J_USERNAME?.trim() && env.NEO4J_PASSWORD?.trim()), falkordb: Boolean(env.FALKORDB_URL?.trim() && env.FALKORDB_GRAPH?.trim()), graphify: Boolean(env.ECG_PROVIDER === 'graphify' && env.ECG_MCP_TOKEN?.trim()) };
   const decisionServerKeys = (Object.keys(DECISION_PROVIDERS) as DecisionModelId[]).filter((id) => env[DECISION_PROVIDERS[id].keyEnv]?.trim());
   const decisionDefault = defaultDecisionProvider(env);
   const graphProvider: PublicProviderConfig['graphProvider'] = env.ECG_PROVIDER === 'graphify' || env.ECG_PROVIDER === 'neo4j' || env.ECG_PROVIDER === 'falkordb' ? env.ECG_PROVIDER : undefined;

@@ -97,7 +97,7 @@ export function DarkFactoryCharterStep() {
         </ol>
       </nav>
 
-      <div className="mx-auto grid max-w-[1240px] gap-7 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mx-auto grid grid-cols-1 max-w-[1240px] gap-7 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <form onSubmit={saveCharter} className="space-y-6">
           <div className="max-w-[760px]">
             <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Stage 1 of 6 · Plan</p>
@@ -119,7 +119,7 @@ export function DarkFactoryCharterStep() {
               </div>
               <Link href="/" className="rounded-full border border-[var(--color-border)] px-3 py-1.5 text-[10px] font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">{recommendationStatus === 'ready' ? 'Refresh in Advisor' : 'Generate use cases in Advisor'} →</Link>
             </CardHeader>
-            <CardContent className="grid gap-3 px-6 py-6 md:grid-cols-2">
+            <CardContent className="grid grid-cols-1 gap-3 px-6 py-6 md:grid-cols-2">
               {contextualUseCases.map((useCase) => {
                 const selected = selectedUseCase?.title === useCase.title;
                 return <button key={useCase.title} type="button" onClick={() => selectUseCase(useCase)} aria-pressed={selected} className={`rounded-xl border p-4 text-left transition ${selected ? 'border-[var(--color-primary)] bg-[var(--color-primary-bg)] shadow-[0_0_0_2px_rgba(var(--color-signal-rgb),0.08)]' : 'border-[var(--color-border)] bg-white hover:border-[rgba(var(--color-signal-rgb),0.35)]'}`}><span className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">{useCase.dept}</span><strong className="mt-2 block font-[family-name:var(--font-heading)] text-sm">{useCase.title}</strong><span className="mt-2 block text-xs leading-5 text-[var(--color-text-secondary)]">{useCase.opportunity}</span>{selected && <span className="mt-3 inline-block rounded-full bg-white px-2 py-1 font-[family-name:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Used in intent.md</span>}</button>;
@@ -134,20 +134,20 @@ export function DarkFactoryCharterStep() {
                 <CardDescription className="mt-1">Describe the problem and the outcome this work should achieve.</CardDescription>
               </div>
             </CardHeader>
-            <CardContent className="grid gap-5 px-6 py-6 sm:grid-cols-2">
-              <label className="grid gap-2 text-xs font-semibold text-[var(--color-text-primary)] sm:col-span-2">
+            <CardContent className="grid grid-cols-1 gap-5 px-6 py-6 sm:grid-cols-2">
+              <label className="grid grid-cols-1 gap-2 text-xs font-semibold text-[var(--color-text-primary)] sm:col-span-2">
                 Organization
                 <input required type="text" value={organizationName} onChange={(event) => { setOrganizationName(event.target.value); setSaved(false); }} placeholder="Organization name" className="h-11 rounded-lg border border-[var(--color-input)] bg-white px-3.5 text-sm font-normal placeholder:text-[var(--color-text-muted)]" />
               </label>
-              <label className="grid gap-2 text-xs font-semibold text-[var(--color-text-primary)] sm:col-span-2">
+              <label className="grid grid-cols-1 gap-2 text-xs font-semibold text-[var(--color-text-primary)] sm:col-span-2">
                 Target business outcome
                 <textarea required value={outcome} onChange={(event) => { setOutcome(event.target.value); setSaved(false); }} rows={3} placeholder="Example: Reduce lead time for safe, production-ready changes while maintaining quality and control." className="resize-y rounded-lg border border-[var(--color-input)] bg-white px-3.5 py-3 text-sm font-normal leading-6 placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-3 focus:ring-[rgba(var(--color-signal-rgb),0.12)]" />
               </label>
-              <label className="grid gap-2 text-xs font-semibold text-[var(--color-text-primary)]">
+              <label className="grid grid-cols-1 gap-2 text-xs font-semibold text-[var(--color-text-primary)]">
                 Executive sponsor
                 <input type="text" value={sponsor} onChange={(event) => { setSponsor(event.target.value); setSaved(false); }} placeholder="Name or accountable role" className="h-11 rounded-lg border border-[var(--color-input)] bg-white px-3.5 text-sm font-normal placeholder:text-[var(--color-text-muted)]" />
               </label>
-              <label className="grid gap-2 text-xs font-semibold text-[var(--color-text-primary)]">
+              <label className="grid grid-cols-1 gap-2 text-xs font-semibold text-[var(--color-text-primary)]">
                 Initial boundary
                 <select value={scope} onChange={(event) => { setScope(event.target.value); setSaved(false); }} className="h-11 rounded-lg border border-[var(--color-input)] bg-white px-3.5 text-sm font-normal focus:border-[var(--color-primary)] focus:outline-none focus:ring-3 focus:ring-[rgba(var(--color-signal-rgb),0.12)]">
                   <option>Engineering software delivery</option>
@@ -169,7 +169,7 @@ export function DarkFactoryCharterStep() {
                 <CardDescription className="mt-1">Choose the target posture for the first 90 days. Autonomy is still limited by risk tier.</CardDescription>
               </div>
             </CardHeader>
-            <CardContent className="grid gap-3 px-6 py-6 md:grid-cols-3">
+            <CardContent className="grid grid-cols-1 gap-3 px-6 py-6 md:grid-cols-3">
               {autonomyOptions.map((option) => {
                 const selected = autonomy === option.id;
                 return (
@@ -203,7 +203,7 @@ export function DarkFactoryCharterStep() {
                   })}
                 </div>
               </fieldset>
-              <label className="mt-6 grid gap-2 text-xs font-semibold">
+              <label className="mt-6 grid grid-cols-1 gap-2 text-xs font-semibold">
                 90-day success measure
                 <textarea value={successMeasure} onChange={(event) => { setSuccessMeasure(event.target.value); setSaved(false); }} rows={3} placeholder="Example: Quality is non-inferior, lead time improves by 25%, and human minutes per accepted outcome decline." className="resize-y rounded-lg border border-[var(--color-input)] bg-white px-3.5 py-3 text-sm font-normal leading-6 placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-3 focus:ring-[rgba(var(--color-signal-rgb),0.12)]" />
               </label>

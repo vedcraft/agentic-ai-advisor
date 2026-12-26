@@ -15,10 +15,12 @@
     "test:adrs": "node --test --experimental-strip-types tests/adrs.test.ts"
   },
   "dependencies": {
-    "@ai-sdk/amazon-bedrock": "5",
+    "@ag-ui/client": "1.0.5",
+    "@ai-sdk/amazon-bedrock": "3",
     "@ai-sdk/azure": "^3.0.147",
-    "@ai-sdk/openai": "^4.0.143",
+    "@ai-sdk/openai": "^3.0.36",
     "@auth0/nextjs-auth0": "^4",
+    "@copilotkit/react-core": "1.93.1",
     "@copilotkit/runtime": "1.93.1",
     "@langfuse/otel": "^6.1.1",
     "@langfuse/tracing": "^6.1.1",
@@ -28,7 +30,7 @@
     "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
     "@opentelemetry/sdk-trace-base": "^2.2.0",
     "@typesafe-ai/sdk": "^0.6.0",
-    "ai": "7",
+    "ai": "5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "falkordb": "^7",
@@ -37,7 +39,9 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
     "recharts": "^3.9.1",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3",
     "zustand": "^5.0.14"

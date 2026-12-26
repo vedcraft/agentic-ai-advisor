@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import Image from 'next/image';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
@@ -203,14 +202,6 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
     <div className="flex-1 overflow-y-auto bg-[var(--color-card)]">
       <div className="mx-auto max-w-[920px] px-6 py-10 pb-16 sm:px-10 sm:pt-11">
         <div className="flex flex-col gap-2.5">
-          <Image
-            src="/advisor-architecture.svg"
-            alt="Agentic AI Advisor architecture"
-            width={1200}
-            height={360}
-            priority
-            className="h-auto w-full max-w-[620px]"
-          />
           <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.08em] text-[#B6B6BC]">
             Agentic AI Advisor
           </span>

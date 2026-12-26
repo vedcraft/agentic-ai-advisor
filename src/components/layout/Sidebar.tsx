@@ -101,7 +101,7 @@ export function Sidebar() {
         return (
           <div key={i} className="flex items-stretch shadow-[inset_0_-1px_0_var(--color-border-light)]">
             <button
-              onClick={() => activeTab === 'architecture' ? setSelectedLayer(item.num) : setSelectedItem(i)}
+              onClick={() => { if (activeTab === 'architecture') setSelectedLayer(item.num); else setSelectedItem(i); document.getElementById('layer-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
               className="flex-1 min-w-0 text-left flex items-center gap-[11px] py-3 px-2 pl-3 border-0 bg-transparent cursor-pointer hover:bg-[var(--color-surface-alt)] transition-colors"
             >
               <div className={`flex items-center gap-[11px] w-full ${isActive ? 'border-l-[3px] border-[var(--color-primary)] -ml-[15px] pl-3' : ''}`}>

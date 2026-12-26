@@ -60,9 +60,9 @@ export function AdvisorShell({ initialTab, startUseCaseJourney = false }: { init
           <ADRWorkspace />
         </main>
       ) : (
-        <div className="flex flex-col md:flex-row flex-1 min-h-0">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto md:overflow-visible">
           <Sidebar />
-          <main className="flex-1 overflow-y-auto min-w-0 bg-[var(--color-background)]">
+          <main className="flex-none md:flex-1 md:overflow-y-auto min-w-0 bg-[var(--color-background)]">
             {activeTab === 'assess' && <AssessDetail />}
             {activeTab === 'stack' && <StackDetail />}
             {activeTab === 'architecture' && <ArchitectureDetail />}

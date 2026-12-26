@@ -20,12 +20,16 @@ type ModelSettings = { provider?: string; modelId?: string; endpoint?: string; r
 type ChatBody = { question?: unknown; context?: RunAgentInput['context']; messages?: AgentMessage[]; tools?: Tool[]; runId?: unknown; scope?: unknown; threadId?: unknown; credential?: unknown; knowledgeBase?: unknown; experience?: string; execution?: ModelSettings } | null;
 const read = (value: unknown, max = 4000): string => typeof value === 'string' ? value.trim().slice(0, max) : '';
 // The browser may only send conversation turns, never system or developer instructions.
-const recentMessages = (body: ChatBody): AgentMessage[] => {
+const recentMessages = (body: ChatBody, tight = false): AgentMessage[] => {
   const turns = (Array.isArray(body?.messages) ? body.messages : [])
     .filter((item) => item && ['user', 'assistant', 'tool'].includes(item.role))
     .map((item) => typeof item.content === 'string' ? { ...item, content: item.content.slice(0, 7000) } : item) as AgentMessage[];
   const userAt = turns.flatMap((item, index) => item.role === 'user' ? [index] : []);
-  return turns.slice(userAt.at(-5) ?? 0);
+  const recent = turns.slice(userAt.at(-5) ?? 0);
+  if (!tight) return recent;
+  // Earlier answers are clipped, not summarized: a summary would be another request against the same limit.
+  const current = recent.findLastIndex((item) => item.role === 'user');
+  return recent.map((item, index) => index < current && item.role === 'assistant' && typeof item.content === 'string' ? { ...item, content: item.content.slice(0, 500) } : item);
 };
 const textMessages = (messages: AgentMessage[]): Message[] => messages.flatMap((item) =>
   (item.role === 'user' || item.role === 'assistant') && typeof item.content === 'string' && item.content ? [{ role: item.role, content: item.content }] : []);
@@ -95,8 +99,10 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
   if (!question) { respond(NextResponse.json({ error: 'Enter a question.' }, { status: 400 })); return ''; }
   const scope = read(body?.scope, 100);
   if (!scope) { respond(NextResponse.json({ error: 'Open a workspace before chatting.' }, { status: 400 })); return ''; }
+  // Groq's on-demand tier allows few tokens a minute (8,000 for gpt-oss-120b), so it gets a smaller request.
+  let tight = false;
   try {
-    resolveChatProvider(process.env, read(body?.credential, 1000), body?.execution ?? {});
+    tight = resolveChatProvider(process.env, read(body?.credential, 1000), body?.execution ?? {}).provider === 'groq';
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'The AI model is not configured.';
     console.warn('AI model not configured:', reason);
@@ -110,11 +116,20 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
   const entries = Array.isArray(body?.context) ? body.context.filter((item) => item && typeof item.value === 'string') : [];
   const parsed = parse(entries.find((item) => item.description === 'Workspace')?.value ?? '');
   const workspaceContext = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {};
-  const extraContext = entries.filter((item) => item.description !== 'Workspace').slice(0, 3)
+  // The ADR catalog is large, so a tight budget sends it only when decisions come up.
+  const decisionTalk = !tight || /\b(adrs?|decisions?|decide|options?|choose|choice|switch|change|approve)\b/i
+    .test((body?.messages || []).filter((item) => item?.role === 'user').slice(-2).map((item) => String(item.content)).join(' '));
+  const extraContext = (decisionTalk ? entries.filter((item) => item.description !== 'Workspace').slice(0, 3) : [])
     .map((item) => ({ description: read(item.description, 200), value: item.value.slice(0, 20_000) }));
-  const clientTools = (Array.isArray(body?.tools) ? body.tools : []).filter((item) => CLIENT_TOOLS.includes(item?.name));
+  const clientTools = (decisionTalk && Array.isArray(body?.tools) ? body.tools : []).filter((item) => CLIENT_TOOLS.includes(item?.name));
+  // Make room for the catalog: stack and memory selections are not needed to decide an ADR.
+  const summary = workspaceContext.decisionSummary;
+  if (tight && decisionTalk && summary && typeof summary === 'object') {
+    workspaceContext.decisionSummary = { architectureDecisions: (summary as Record<string, unknown>).architectureDecisions };
+  }
+  const contextLimit = tight ? 5_000 : 12_000;
   let context = JSON.stringify(workspaceContext);
-  if (context.length > 12_000) {
+  if (context.length > contextLimit) {
     const { decisionSummary, currentScreen, organization, industry, scope: workspaceScope, priorities, constraints, desiredAutomations, assumptions, portfolio, readiness, capabilityLevels, useCases } = workspaceContext;
     context = JSON.stringify({ decisionSummary, currentScreen, organization, industry, scope: workspaceScope,
       priorities: read(priorities, 1200), constraints: read(constraints, 1200), desiredAutomations: read(desiredAutomations, 1200),
@@ -122,7 +137,7 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
       useCases: Array.isArray(useCases) ? useCases.filter((item) => item && typeof item === 'object' && item.inPlan) : undefined,
     });
   }
-  if (context.length > 12_000) {
+  if (context.length > contextLimit) {
     context = JSON.stringify({ decisionSummary: workspaceContext.decisionSummary, organization: workspaceContext.organization,
       currentScreen: workspaceContext.currentScreen, portfolio: workspaceContext.portfolio,
       readiness: workspaceContext.readiness, capabilityLevels: workspaceContext.capabilityLevels });
@@ -150,7 +165,7 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
       const facts = await observe('gen_ai.tool.searchKnowledgeBase', { 'gen_ai.operation.name': 'execute_tool', 'gen_ai.tool.name': 'searchKnowledgeBase' }, () => queryEnterpriseContextGraph(query, knowledgeBase));
       knowledgeSearched = true;
       for (const fact of facts) if (fact.labels.includes('Wiki') && fact.source && fact.title !== 'Matching wiki pages') knowledgePages.set(fact.source, fact.title);
-      return facts;
+      return tight ? facts.slice(0, 3).map((fact) => ({ ...fact, detail: fact.detail.slice(0, 1000) })) : facts;
     } catch (error) {
       console.error('Knowledge base search failed:', error instanceof Error ? error.message : error);
       return null;
@@ -261,15 +276,15 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
       + (knowledgeBase ? '. Knowledge base search is on: for agentic AI topics, ground the answer in retrievedContext.knowledgeBase or call searchKnowledgeBase, do not put URLs inside the answer text but end the answer with a "Sources:" line followed by one "- page title: URL" line for each agentic-ai.readthedocs.io page you used, as plain URLs, and say so if the knowledge base does not cover the question. Never invent a URL.' : '');
     const agent = new BuiltInAgent({
       ...selected,
-      maxSteps: 5,
-      tools: [saveMemory, retrieveMemory, ...(graphConfigured(graph) ? [queryEnterpriseGraph] : []), ...(knowledgeBase ? [searchKnowledgeBase] : []), portfolioAnalyst, architectureReviewer],
+      maxSteps: tight ? 3 : 5,
+      tools: [saveMemory, retrieveMemory, ...(graphConfigured(graph) ? [queryEnterpriseGraph] : []), ...(knowledgeBase ? [searchKnowledgeBase] : []), ...(tight ? [] : [portfolioAnalyst, architectureReviewer])],
       prompt: advisorPrompt,
     });
     const failure = (error: unknown) => sharedKeyLimitMessage(body?.execution?.provider || process.env.AI_PROVIDER?.trim() || publicProviderConfig(process.env).provider, read(body?.credential, 1000), error)
       || (error instanceof Error ? error.message : 'The advisor is unavailable.');
     const input: RunAgentInput = {
       threadId: read(body?.threadId, 100) || scope, runId: read(body?.runId, 100) || crypto.randomUUID(), state: {}, forwardedProps: {},
-      messages: recentMessages(body), tools: clientTools, context: extraContext,
+      messages: recentMessages(body, tight), tools: clientTools, context: extraContext,
     };
     const encoder = new TextEncoder();
     let stop = () => {};

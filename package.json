@@ -15,9 +15,9 @@
     "test:adrs": "node --test --experimental-strip-types tests/adrs.test.ts"
   },
   "dependencies": {
-    "@ai-sdk/amazon-bedrock": "3",
-    "@ai-sdk/azure": "^4.0.151",
-    "@ai-sdk/openai": "^3.0.36",
+    "@ai-sdk/amazon-bedrock": "5",
+    "@ai-sdk/azure": "^3.0.147",
+    "@ai-sdk/openai": "^4.0.143",
     "@auth0/nextjs-auth0": "^4",
     "@copilotkit/runtime": "1.93.1",
     "@langfuse/otel": "^6.1.1",

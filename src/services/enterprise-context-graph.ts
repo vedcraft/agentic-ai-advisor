@@ -117,14 +117,15 @@ export async function retrieveWikiDocument(query: string, repository: GraphifyRe
  */
 export async function searchWiki(query: string, repository: GraphifyRepository, fetcher: typeof fetch = fetch): Promise<GraphFact[]> {
   const root = `https://raw.githubusercontent.com/${repository.fullName}/${repository.defaultBranch || 'main'}/`;
-  // raw.githubusercontent.com returns occasional 503s: retry once after a pause, and cache what succeeds.
+  // raw.githubusercontent.com returns 503s at times: retry once, then ask GitHub's API for the same file. Cache what succeeds.
   const get = async (path: string) => {
-    const attempt = () => fetcher(root + path, { signal: AbortSignal.timeout(7000), next: { revalidate: 3600 } } as RequestInit).catch(() => null);
-    const first = await attempt();
-    if (first?.ok) return first;
+    const attempt = (url: string, headers?: Record<string, string>) => fetcher(url, { headers, signal: AbortSignal.timeout(7000), next: { revalidate: 3600 } } as RequestInit)
+      .then((response) => response.ok ? response : null, () => null);
+    const first = await attempt(root + path);
+    if (first) return first;
     await new Promise((resolve) => setTimeout(resolve, 500));
-    const second = await attempt();
-    return second?.ok ? second : null;
+    // ponytail: the API allows 60 unsigned calls an hour, so it is only the fallback.
+    return await attempt(root + path) ?? attempt(`https://api.github.com/repos/${repository.fullName}/contents/${path}?ref=${repository.defaultBranch || 'main'}`, { Accept: 'application/vnd.github.raw+json' });
   };
   const navigation = await get('mkdocs.yml');
   if (!navigation) throw new Error('The wiki navigation could not be loaded.');

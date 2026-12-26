@@ -6,13 +6,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { CopilotChatConfigurationProvider, CopilotChatView, CopilotKitProvider, useAgent, useAgentContext, useCopilotKit } from '@copilotkit/react-core/v2';
 import type { AbstractAgent, Message } from '@ag-ui/client';
 import { FillApproval } from '@/components/copilot/FillApproval';
+import { PROGRESS_RENDERERS } from '@/components/copilot/ProgressSteps';
 import { Markdown } from '@/components/ui/markdown';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import { useModelSettingsStore } from '@/store/model-settings-store';
 import type { ConversationMessage } from '@/services/conversation-history';
 
 const AGENT_ID = 'advisor';
-type Request = { scope?: string; experience?: string; knowledgeBase?: boolean; keyScope: 'chat' | 'factory-chat' };
+type Request = { scope?: string; experience?: string; knowledgeBase?: boolean; webSearch?: boolean; home?: boolean; keyScope: 'chat' | 'factory-chat' };
 
 /** The stored transcript keeps one question and one answer per turn. */
 function toTurns(messages: Message[]): ConversationMessage[] {
@@ -135,6 +136,8 @@ function Chat({ threadId, messages, onMessages, onBusyChange, context, welcome, 
       if (!turn.stopped) setError(readable(cause));
     } finally {
       turn.end();
+      // Progress belongs to the run: drop it, also after a stop or an error.
+      agent.setMessages(agent.messages.filter((message) => message.role !== 'activity'));
       // A closed conversation must not be written to whatever replaced it.
       if (!turn.gone) {
         onMessages(threadId, latestTurn(agent.messages));
@@ -170,7 +173,7 @@ export default function CopilotThread(props: CopilotThreadProps) {
   const model = useModelSettingsStore();
   const { keyScope, ...request } = props.request;
   // A thread has its own provider, so errors, input and runs do not follow into the next one.
-  return <CopilotKitProvider key={props.threadId} runtimeUrl="/api/advisor/chat" useSingleEndpoint enableInspector={false} showDevConsole={false}
+  return <CopilotKitProvider key={props.threadId} runtimeUrl="/api/advisor/chat" useSingleEndpoint renderActivityMessages={PROGRESS_RENDERERS} enableInspector={false} showDevConsole={false}
     headers={() => sessionAiKeyHeaders(keyScope)}
     properties={{ ...request, credential: model.credential || undefined, execution: model.loaded ? { provider: model.provider, modelId: model.modelId, endpoint: model.endpoint, region: model.region } : undefined }}>
     <CopilotChatConfigurationProvider agentId={AGENT_ID} threadId={props.threadId} labels={{ chatInputPlaceholder: props.placeholder }}>

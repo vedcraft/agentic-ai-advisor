@@ -1,7 +1,8 @@
+import { accountStorageKey } from '@/lib/account-storage';
 import { create, createStore, type StateCreator } from 'zustand';
 import { DEFAULT_MODEL_IDS, isSharedKeyProvider, type PortfolioProvider, type PublicProviderConfig } from '@/services/provider-config';
 import type { DecisionModelId } from '@/services/decision-providers';
-import { CONNECTION_IDS, destinationFields, enteredSecrets, secretFields, settingFields, type ConnectionField, type ConnectionId, type ConnectionValues, type SavedKeys, type SecretField } from '@/services/connections';
+import { CONNECTION_IDS, destinationFields, enteredSecrets, rowConnection, rowKey, secretFields, settingFields, type ConnectionField, type ConnectionId, type ConnectionValues, type SavedKeys, type SecretField } from '@/services/connections';
 import type { GraphProvider } from '@/services/enterprise-context-graph';
 
 export type ModelSettings = {
@@ -11,6 +12,15 @@ export type ModelSettings = {
   endpoint: string;
   region: string;
   tavilyApiKey: string;
+  exaApiKey: string;
+  parallelApiKey: string;
+  firecrawlApiKey: string;
+  /** Which web search the assistant uses; empty means whichever has a key. */
+  webSearchProvider: string;
+  /** The assistant's search toggles. */
+  searchWeb: boolean;
+  searchWiki: boolean;
+  setSearchToggle: (key: 'searchWeb' | 'searchWiki', value: boolean) => void;
   typesafeApiKey: string;
   mem0ApiKey: string;
   mem0ProjectId: string;
@@ -51,17 +61,19 @@ export type ModelSettings = {
   keyStorage: 'session' | 'account';
   /** Keys saved to the account, by connection. Only their names are here; the values stay on the server. */
   savedKeys: Partial<Record<ConnectionId, SecretField[]>>;
-  unreadableKeys: ConnectionId[];
+  unreadableKeys: string[];
+  /** Every saved key, by name such as "model:openai"; `savedKeys` is the part that matches the chosen providers. */
+  savedRows: Record<string, { settings: ConnectionValues; secrets: SecretField[] }>;
   /** False until the server has told us what is saved. */
   savedKeysKnown: boolean;
-  forgetSavedKey: (id: ConnectionId) => void;
+  forgetSavedKey: (id: ConnectionId, row?: string) => void;
   applyConfig: (config: PublicProviderConfig) => void;
   setProvider: (provider: PortfolioProvider) => void;
   setModelId: (modelId: string) => void;
   setCredential: (credential: string) => void;
   setEndpoint: (endpoint: string) => void;
   setRegion: (region: string) => void;
-  setIntegration: (key: 'tavilyApiKey' | 'typesafeApiKey' | 'mem0ApiKey' | 'mem0ProjectId' | 'neonDatabaseUrl' | 'decisionApiKey' | 'decisionModel' | 'decisionModelName' | 'decisionEndpoint' | 'decisionDeployment' | 'graphProvider' | 'neo4jUri' | 'neo4jUsername' | 'neo4jPassword' | 'neo4jDatabase' | 'falkorUrl' | 'falkorGraph' | 'graphMcpUrl' | 'graphMcpToken' | 'graphMcpTool' | 'graphifyRepository' | 'observabilityProvider' | 'langfusePublicKey' | 'langfuseSecretKey' | 'braintrustApiKey' | 'braintrustProjectId', value: string) => void;
+  setIntegration: (key: 'tavilyApiKey' | 'exaApiKey' | 'parallelApiKey' | 'firecrawlApiKey' | 'webSearchProvider' | 'typesafeApiKey' | 'mem0ApiKey' | 'mem0ProjectId' | 'neonDatabaseUrl' | 'decisionApiKey' | 'decisionModel' | 'decisionModelName' | 'decisionEndpoint' | 'decisionDeployment' | 'graphProvider' | 'neo4jUri' | 'neo4jUsername' | 'neo4jPassword' | 'neo4jDatabase' | 'falkorUrl' | 'falkorGraph' | 'graphMcpUrl' | 'graphMcpToken' | 'graphMcpTool' | 'graphifyRepository' | 'observabilityProvider' | 'langfusePublicKey' | 'langfuseSecretKey' | 'braintrustApiKey' | 'braintrustProjectId', value: string) => void;
   setObservabilityCaptureContent: (value: boolean) => void;
   openSettings: () => void;
   closeSettings: () => void;
@@ -69,19 +81,29 @@ export type ModelSettings = {
 };
 
 const initializer: StateCreator<ModelSettings> = (set) => ({
-  provider: 'openai', modelId: 'gpt-4.1-mini', credential: '', endpoint: '', region: '', tavilyApiKey: '', typesafeApiKey: '', mem0ApiKey: '', mem0ProjectId: '', neonDatabaseUrl: '', decisionApiKey: '', decisionModel: '', decisionModelName: '', decisionEndpoint: '', decisionDeployment: '', graphProvider: 'none', neo4jUri: '', neo4jUsername: '', neo4jPassword: '', neo4jDatabase: '', falkorUrl: '', falkorGraph: '', graphMcpUrl: '', graphMcpToken: '', graphMcpTool: '', graphifyRepository: '', observabilityProvider: 'none', langfusePublicKey: '', langfuseSecretKey: '', braintrustApiKey: '', braintrustProjectId: '', observabilityCaptureContent: false, serverObservability: { provider: 'none', langfuse: false, braintrust: false, captureContent: false }, serverIntegrations: { tavily: false, typesafe: false, mem0: false, neon: false, decision: false, neo4j: false, falkordb: false, graphify: false },
+  provider: 'openai', modelId: 'gpt-4.1-mini', credential: '', endpoint: '', region: '', tavilyApiKey: '', exaApiKey: '', parallelApiKey: '', firecrawlApiKey: '', webSearchProvider: '', searchWeb: true, searchWiki: true, typesafeApiKey: '', mem0ApiKey: '', mem0ProjectId: '', neonDatabaseUrl: '', decisionApiKey: '', decisionModel: '', decisionModelName: '', decisionEndpoint: '', decisionDeployment: '', graphProvider: 'none', neo4jUri: '', neo4jUsername: '', neo4jPassword: '', neo4jDatabase: '', falkorUrl: '', falkorGraph: '', graphMcpUrl: '', graphMcpToken: '', graphMcpTool: '', graphifyRepository: '', observabilityProvider: 'none', langfusePublicKey: '', langfuseSecretKey: '', braintrustApiKey: '', braintrustProjectId: '', observabilityCaptureContent: false, serverObservability: { provider: 'none', langfuse: false, braintrust: false, captureContent: false }, serverIntegrations: { tavily: false, exa: false, parallel: false, firecrawl: false, typesafe: false, mem0: false, neon: false, decision: false, neo4j: false, falkordb: false, graphify: false },
   configured: false, loaded: false, customized: false, open: false, serverProviders: {}, decisionServerKeys: [], decisionDefault: 'jev',
-  savingAvailable: false, keyStorage: 'session', savedKeys: {}, unreadableKeys: [], savedKeysKnown: false,
-  forgetSavedKey: (id) => set((state) => ({ savedKeys: without(state.savedKeys, id) })),
+  savingAvailable: false, keyStorage: 'session', savedKeys: {}, unreadableKeys: [], savedRows: {}, savedKeysKnown: false,
+  setSearchToggle: (key, value) => { savePreferences({ [key]: value }); set({ [key]: value }); },
+  forgetSavedKey: (id, row) => set((state) => {
+    const selected = rowKey(id, state);
+    const savedRows = { ...state.savedRows };
+    delete savedRows[row ?? selected];
+    return { savedRows, ...((row ?? selected) === selected ? { savedKeys: without(state.savedKeys, id) } : {}) };
+  }),
   applyConfig: (config) => { set((state) => state.customized ? { loaded: true, serverProviders: config.serverProviders || {}, decisionServerKeys: config.decisionServerKeys || [], decisionDefault: config.decisionDefault || 'jev', configured: Boolean(config.serverProviders?.[state.provider]), serverIntegrations: config.integrations || state.serverIntegrations, serverObservability: config.observability || state.serverObservability, mem0ProjectId: state.mem0ProjectId || config.mem0ProjectId || '', graphProvider: state.graphProvider !== 'none' ? state.graphProvider : config.graphProvider || 'none', graphifyRepository: state.graphifyRepository || config.graphifyRepository || '', observabilityProvider: state.observabilityProvider !== 'none' ? state.observabilityProvider : config.observability?.provider || 'none' } : {
     provider: config.provider, modelId: config.modelId, endpoint: config.endpoint || '', region: config.region || '',
     serverProviders: config.serverProviders || {}, decisionServerKeys: config.decisionServerKeys || [], decisionDefault: config.decisionDefault || 'jev', configured: config.configured, loaded: true, serverIntegrations: config.integrations || state.serverIntegrations, serverObservability: config.observability || state.serverObservability, mem0ProjectId: config.mem0ProjectId || '', graphProvider: config.graphProvider || 'none', graphifyRepository: config.graphifyRepository || '', observabilityProvider: config.observability?.provider || 'none', observabilityCaptureContent: config.observability?.captureContent || false,
-  }); set((state) => applySavedKeys(state, config.savedKeys)); },
+  }); set((state) => restorePreferences(state, config)); set((state) => applySavedKeys(state, config.savedKeys, picked(state))); },
   // Switching back to the server's provider restores its model and connection, not just the flag.
-  setProvider: (provider) => set(({ serverProviders, savedKeys }) => {
-    const server = serverProviders[provider];
-    return { provider, savedKeys: without(savedKeys, 'model'), credential: '', customized: true, modelId: server?.modelId ?? DEFAULT_MODEL_IDS[provider], endpoint: server?.endpoint || '', region: server?.region || '', configured: Boolean(server) };
-  }),
+  setProvider: (provider) => {
+    set(({ serverProviders, savedKeys }) => {
+      const server = serverProviders[provider];
+      return { provider, savedKeys: without(savedKeys, 'model'), credential: '', customized: true, modelId: server?.modelId ?? DEFAULT_MODEL_IDS[provider], endpoint: server?.endpoint || '', region: server?.region || '', configured: Boolean(server) };
+    });
+    // A key saved for this provider comes back with the settings it was saved with.
+    set((state) => savedFor(state, 'model'));
+  },
   setModelId: (modelId) => set({ modelId, customized: true }),
   setCredential: (credential) => set({ credential, customized: true }),
   setEndpoint: (endpoint) => set((state) => ({ endpoint, savedKeys: without(state.savedKeys, 'model'), customized: true })),
@@ -90,6 +112,7 @@ const initializer: StateCreator<ModelSettings> = (set) => ({
     // A key, endpoint or model typed for one vendor must never reach another.
     ? { decisionModel: value as ModelSettings['decisionModel'], decisionApiKey: '', decisionModelName: '', decisionEndpoint: '', decisionDeployment: '' }
     : key === 'graphProvider' ? { graphProvider: value as GraphProvider, graphMcpUrl: '', graphMcpToken: '', graphMcpTool: '' } : key === 'observabilityProvider' ? { observabilityProvider: value as ModelSettings['observabilityProvider'], customized: true } : { [key]: value });
+    if (key === 'decisionModel') { set((state) => savedFor({ ...state, savedKeys: without(state.savedKeys, 'decision') }, 'decision')); return; }
     // A saved key belongs to one destination. Pointing the connection elsewhere needs the key again.
     const connection = CONNECTION_IDS.find((id) => (destinationFields(id) as readonly string[]).includes(key));
     if (connection) set((state) => ({ savedKeys: without(state.savedKeys, connection) }));
@@ -97,8 +120,44 @@ const initializer: StateCreator<ModelSettings> = (set) => ({
   setObservabilityCaptureContent: (value) => set({ observabilityCaptureContent: value }),
   openSettings: () => set({ open: true }),
   closeSettings: () => set({ open: false }),
-  saveSettings: (draft) => set({ ...values(draft), open: false }),
+  saveSettings: (draft) => {
+    // Saving makes the choices the default on the next visit. A model or decision provider the user did not change is not pinned.
+    set((state) => {
+      const changedModel = (['provider', 'modelId', 'endpoint', 'region'] as const).some((field) => draft[field] !== state[field]);
+      savePreferences({
+        webSearchProvider: draft.webSearchProvider,
+        ...(changedModel ? { model: { provider: draft.provider, modelId: draft.modelId, endpoint: draft.endpoint, region: draft.region } } : {}),
+        ...(draft.decisionModel !== state.decisionModel ? { decisionModel: draft.decisionModel } : {}),
+      });
+      return { ...values(draft), open: false };
+    });
+  },
 });
+
+type Preferences = { decisionModel?: ModelSettings['decisionModel']; webSearchProvider?: string; searchWeb?: boolean; searchWiki?: boolean; model?: Pick<ModelSettings, 'provider' | 'modelId' | 'endpoint' | 'region'> };
+const PREFERENCES_KEY = 'agentic-ai-advisor:preferences';
+
+/** The user's defaults, kept per account in this browser. No keys. */
+function readPreferences(): Preferences {
+  try { return JSON.parse(localStorage.getItem(accountStorageKey(PREFERENCES_KEY)) || '{}') as Preferences; } catch { return {}; }
+}
+function savePreferences(next: Preferences) {
+  try { localStorage.setItem(accountStorageKey(PREFERENCES_KEY), JSON.stringify({ ...readPreferences(), ...next })); } catch { /* The choice still holds until the page closes. */ }
+}
+function restorePreferences(state: ModelSettings, config: PublicProviderConfig): Partial<ModelSettings> {
+  const { model, ...saved } = readPreferences();
+  // A model picked or a key typed on this page is newer than what was stored.
+  if (!model || state.customized || !(model.provider in DEFAULT_MODEL_IDS)) return saved;
+  // A provider whose key was only held for a session must not replace a server default that works.
+  const usable = !config.configured || Boolean(state.serverProviders[model.provider]) || config.savedKeys?.keys?.saved.some((item) => item.row === rowKey('model', model));
+  return usable ? { ...saved, ...model, customized: true, configured: Boolean(state.serverProviders[model.provider]) } : saved;
+}
+
+/** Select the saved key, and its settings, for the provider now chosen. */
+function savedFor(state: ModelSettings, id: ConnectionId): Partial<ModelSettings> {
+  const row = state.savedRows[rowKey(id, state)];
+  return row ? { ...row.settings, savedKeys: { ...state.savedKeys, [id]: row.secrets } } as Partial<ModelSettings> : { savedKeys: state.savedKeys };
+}
 
 function without<T>(record: Partial<Record<ConnectionId, T>>, id: ConnectionId) {
   const rest = { ...record };
@@ -106,26 +165,38 @@ function without<T>(record: Partial<Record<ConnectionId, T>>, id: ConnectionId) 
   return rest;
 }
 
-/** Adopt what the account has saved, except for a connection whose key was already typed in this session. */
-function applySavedKeys(state: ModelSettings, config: PublicProviderConfig['savedKeys']): Partial<ModelSettings> {
+/**
+ * Adopt what the account has saved, except for a connection whose key was already typed in this session.
+ * Where a connection has a key for several providers, `chosen` says which provider the user picked;
+ * with no pick, the latest saved one is used.
+ */
+function applySavedKeys(state: ModelSettings, config: PublicProviderConfig['savedKeys'], chosen: ConnectionId[]): Partial<ModelSettings> {
   if (!config?.keys) return { savingAvailable: Boolean(config?.available), savedKeysKnown: false };
   const next: Record<string, unknown> = {};
   const savedKeys: ModelSettings['savedKeys'] = {};
-  for (const { id, settings, secrets } of config.keys.saved) {
+  const savedRows = Object.fromEntries(config.keys.saved.map(({ row, settings, secrets }) => [row, { settings, secrets }]));
+  for (const { id, row, settings, secrets } of config.keys.saved) {
     if (enteredSecrets(id, state).length) continue;
+    if (chosen.includes(id) && row !== rowKey(id, state)) continue;
     savedKeys[id] = secrets;
     Object.assign(next, settings);
     if ('observabilityCaptureContent' in settings) next.observabilityCaptureContent = settings.observabilityCaptureContent === 'true';
     if (id === 'model') next.configured = Boolean(state.serverProviders[settings.provider as PortfolioProvider]);
   }
   const any = config.keys.saved.length + config.keys.unreadable.length > 0;
-  return { ...next, savedKeys, unreadableKeys: config.keys.unreadable, savedKeysKnown: true, savingAvailable: config.available, keyStorage: any ? 'account' : state.keyStorage };
+  return { ...next, savedKeys, savedRows, unreadableKeys: config.keys.unreadable, savedKeysKnown: true, savingAvailable: config.available, keyStorage: any ? 'account' : state.keyStorage };
 }
 
+/** The connections whose provider the user has picked, here or on an earlier visit. */
+const picked = (state: ModelSettings): ConnectionId[] => [
+  ...(state.customized ? ['model' as const] : []),
+  ...(state.decisionModel || readPreferences().decisionModel !== undefined ? ['decision' as const] : []),
+];
+
 /** The change to send to the server when the Settings form is saved, or null if there is none. */
-export function savedKeysChange(draft: ModelSettings): { save: Partial<Record<ConnectionId, ConnectionValues>>; remove: ConnectionId[] } | null {
+export function savedKeysChange(draft: ModelSettings): { save: Partial<Record<ConnectionId, ConnectionValues>>; remove: string[] } | null {
   const current = useModelSettingsStore.getState();
-  const stored = [...Object.keys(current.savedKeys) as ConnectionId[], ...current.unreadableKeys];
+  const stored = [...Object.keys(current.savedRows), ...current.unreadableKeys];
   const save: Partial<Record<ConnectionId, ConnectionValues>> = {};
   if (draft.keyStorage === 'account') {
     for (const id of CONNECTION_IDS) {
@@ -134,7 +205,13 @@ export function savedKeysChange(draft: ModelSettings): { save: Partial<Record<Co
       save[id] = Object.fromEntries([...settingFields(id), ...secrets].map((field: ConnectionField) => [field, String(draft[field])]));
     }
   }
-  const remove = stored.filter((id) => !save[id]);
+  const saving = new Set(Object.entries(save).map(([id, values]) => rowKey(id as ConnectionId, values)));
+  // Keys for providers not in use stay. The chosen one goes if its key was dropped, such as by pointing it elsewhere.
+  const dropped = (row: string) => {
+    const id = rowConnection(row) as ConnectionId;
+    return row === rowKey(id, draft) && !draft.savedKeys[id];
+  };
+  const remove = stored.filter((row) => !saving.has(row) && (draft.keyStorage !== 'account' || !draft.savedRows[row] || dropped(row)));
   return Object.keys(save).length || remove.length ? { save, remove } : null;
 }
 
@@ -143,7 +220,7 @@ export function draftWithSavedKeys(draft: ModelSettings, keys: SavedKeys): Model
   const typed = Object.fromEntries(keys.saved.flatMap(({ id }) => secretFields(id).map((field) => [field, ''])));
   const cleared = { ...draft, ...typed };
   // The list can include a connection saved from another tab, so its settings are adopted too.
-  return { ...cleared, ...applySavedKeys(cleared, { available: true, keys }), keyStorage: draft.keyStorage };
+  return { ...cleared, ...applySavedKeys(cleared, { available: true, keys }, ['model', 'decision']), keyStorage: draft.keyStorage };
 }
 
 const values = (state: ModelSettings) => Object.fromEntries(Object.entries(state).filter(([, value]) => typeof value !== 'function')) as Partial<ModelSettings>;

@@ -7,6 +7,9 @@ export const CONNECTIONS = {
   model: { label: 'AI model', secrets: ['credential'], destination: ['provider', 'endpoint', 'region'], settings: ['modelId'] },
   decision: { label: 'Decision model', secrets: ['decisionApiKey'], destination: ['decisionModel', 'decisionEndpoint'], settings: ['decisionModelName', 'decisionDeployment'] },
   tavily: { label: 'Tavily search', secrets: ['tavilyApiKey'], destination: [], settings: [] },
+  exa: { label: 'Exa search', secrets: ['exaApiKey'], destination: [], settings: [] },
+  parallel: { label: 'Parallel search', secrets: ['parallelApiKey'], destination: [], settings: [] },
+  firecrawl: { label: 'Firecrawl search', secrets: ['firecrawlApiKey'], destination: [], settings: [] },
   typesafe: { label: 'TypeSafe / Jev', secrets: ['typesafeApiKey'], destination: [], settings: [] },
   mem0: { label: 'Mem0 memory', secrets: ['mem0ApiKey'], destination: ['mem0ProjectId'], settings: [] },
   tracing: { label: 'AI observability', secrets: ['langfusePublicKey', 'langfuseSecretKey', 'braintrustApiKey'], destination: ['observabilityProvider'], settings: ['braintrustProjectId', 'observabilityCaptureContent'] },
@@ -14,6 +17,16 @@ export const CONNECTIONS = {
 } as const;
 
 export type ConnectionId = keyof typeof CONNECTIONS;
+
+/** Connections that keep one saved key for each provider chosen in this field. */
+const VARIANT_FIELDS: Partial<Record<ConnectionId, 'provider' | 'decisionModel'>> = { model: 'provider', decision: 'decisionModel' };
+export const variantField = (id: ConnectionId) => VARIANT_FIELDS[id];
+/** Names one saved key, such as "model:openai" or "tavily". */
+export function rowKey(id: ConnectionId, values: Partial<Record<string, unknown>>): string {
+  const field = VARIANT_FIELDS[id];
+  return field ? `${id}:${String(values[field] ?? '')}` : id;
+}
+export const rowConnection = (row: string) => row.split(':')[0];
 type Definition = typeof CONNECTIONS[ConnectionId];
 export type SecretField = Definition['secrets'][number];
 export type ConnectionField = SecretField | Definition['destination'][number] | Definition['settings'][number];
@@ -21,8 +34,9 @@ export type ConnectionValues = Partial<Record<ConnectionField, string>>;
 type ConnectionState = Record<ConnectionField, string | boolean>;
 
 /** What the browser may know about a saved connection: which keys exist, never their values. */
-export type SavedConnection = { id: ConnectionId; settings: ConnectionValues; secrets: SecretField[] };
-export type SavedKeys = { saved: SavedConnection[]; unreadable: ConnectionId[] };
+export type SavedConnection = { id: ConnectionId; row: string; settings: ConnectionValues; secrets: SecretField[] };
+/** `saved` is ordered oldest first. */
+export type SavedKeys = { saved: SavedConnection[]; unreadable: string[] };
 
 export const CONNECTION_IDS = Object.keys(CONNECTIONS) as ConnectionId[];
 export const isConnectionId = (value: unknown): value is ConnectionId => typeof value === 'string' && Object.hasOwn(CONNECTIONS, value);
@@ -36,6 +50,9 @@ export const SAVED_KEYS_HEADER = 'x-saved-keys';
 const HEADERS: Record<Exclude<ConnectionId, 'model'>, Partial<Record<ConnectionField, string>>> = {
   decision: { decisionApiKey: 'x-decision-api-key', decisionModel: 'x-decision-model', decisionModelName: 'x-decision-model-name', decisionEndpoint: 'x-decision-endpoint', decisionDeployment: 'x-decision-deployment' },
   tavily: { tavilyApiKey: 'x-tavily-api-key' },
+  exa: { exaApiKey: 'x-exa-api-key' },
+  parallel: { parallelApiKey: 'x-parallel-api-key' },
+  firecrawl: { firecrawlApiKey: 'x-firecrawl-api-key' },
   typesafe: { typesafeApiKey: 'x-typesafe-api-key' },
   mem0: { mem0ApiKey: 'x-mem0-api-key', mem0ProjectId: 'x-mem0-project-id' },
   tracing: { observabilityProvider: 'x-observability-provider', observabilityCaptureContent: 'x-observability-capture-content', langfusePublicKey: 'x-langfuse-public-key', langfuseSecretKey: 'x-langfuse-secret-key', braintrustApiKey: 'x-braintrust-api-key', braintrustProjectId: 'x-braintrust-project-id' },

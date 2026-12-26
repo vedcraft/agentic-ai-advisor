@@ -7,21 +7,22 @@ import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, type PortfolioProvider, type
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import type { GraphifyRepository } from '@/services/enterprise-context-graph';
 import { DECISION_PROVIDERS, type DecisionModelId } from '@/services/decision-providers';
-import type { SavedKeys, SecretField } from '@/services/connections';
+import type { ConnectionId, SavedKeys, SecretField } from '@/services/connections';
 import { KeyStorageSection } from './KeyStorageSection';
 import { SharedKeyMessage } from './SharedKeyNotice';
 import { ThemeToggle } from './ThemeToggle';
+import { WEB_SEARCH_IDS, WEB_SEARCH_PROVIDERS } from '@/services/web-search';
 
 const providerLabels: Record<PortfolioProvider, string> = {
   openai: 'OpenAI', gemini: 'Google Gemini', 'azure-openai': 'Azure OpenAI', bedrock: 'Amazon Bedrock', groq: 'Groq', openrouter: 'OpenRouter',
 };
 const integrations = [
-  { key: 'tavilyApiKey', label: 'Tavily search', status: 'tavily', input: 'API key', connection: 'tavily' },
   { key: 'typesafeApiKey', label: 'TypeSafe / Jev', status: 'typesafe', input: 'API key', connection: 'typesafe' },
   { key: 'neonDatabaseUrl', label: 'Neon Postgres', status: 'neon', input: 'Connection URL', connection: null },
   { key: 'mem0ApiKey', label: 'Mem0 memory', status: 'mem0', input: 'API key', connection: 'mem0' },
 ] as const;
-type Credential = typeof integrations[number];
+const searchCredentials = WEB_SEARCH_IDS.map((id) => ({ key: WEB_SEARCH_PROVIDERS[id].keyField, label: `${WEB_SEARCH_PROVIDERS[id].label} search`, status: id, input: 'API key', connection: id }));
+type Credential = typeof integrations[number] | typeof searchCredentials[number];
 type IntegrationKey = Credential['key'];
 
 const traceLabels = { none: 'Disabled', langfuse: 'Langfuse', braintrust: 'Braintrust' };
@@ -104,7 +105,7 @@ function SettingsForm() {
   const [consent, setConsent] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const storedCount = useModelSettingsStore((state) => Object.keys(state.savedKeys).length + state.unreadableKeys.length);
+  const storedCount = useModelSettingsStore((state) => Object.keys(state.savedRows).length + state.unreadableKeys.length);
   const needsConsent = useModelSettingsStore((state) => state.keyStorage !== 'account');
   const [showKey, setShowKey] = useState(false);
   const [section, setSection] = useState('settings-model');
@@ -153,6 +154,9 @@ function SettingsForm() {
   const isActive = (item: Credential) => Boolean(settings[item.key]) || isSaved(item) || settings.serverIntegrations[item.status];
   const activeCount = integrations.filter(isActive).length;
 
+  /** A saved key stays per provider until it is cleared here or in the list above. */
+  const clearSaved = (connection: ConnectionId, name: string) => <button type="button" onClick={() => settings.forgetSavedKey(connection)} className="mt-2 text-xs font-medium text-[var(--color-primary)] underline">Clear saved {name}</button>;
+
   function badge(item: Credential) {
     if (!isActive(item)) return <Badge>Not configured</Badge>;
     if (item.key === 'mem0ApiKey') {
@@ -177,6 +181,7 @@ function SettingsForm() {
         <option value="custom">{key === 'neonDatabaseUrl' ? 'Provide connection URL' : 'Provide API key'}</option>
       </select>
       {mode === 'custom' && <label className="mt-2 block font-normal">{input}<input type="password" autoComplete="off" value={settings[key]} onChange={(event) => settings.setIntegration(key, event.target.value)} placeholder={key === 'neonDatabaseUrl' ? 'postgresql://…neon.tech/…' : isSaved(item) ? savedPlaceholder : `Enter ${input}`} className={control} /></label>}
+      {item.connection && isSaved(item) && clearSaved(item.connection, 'key')}
     </div>;
   }
 
@@ -186,9 +191,13 @@ function SettingsForm() {
   const serverModel = settings.serverProviders[settings.provider]?.modelId;
   const listedModels = compatible ? [...new Set<string>([...SHARED_KEY_PROVIDERS[compatible].models, ...(serverModel ? [serverModel] : [])])] : [];
   const selectedModel = !compatible || (!onSharedKey && listedModels.includes(settings.modelId)) ? settings.modelId : serverModel ?? SHARED_KEY_PROVIDERS[compatible].defaultModel;
+  // What "Automatic" picks, in the server's order: the user's own key first, then a server one.
+  const automatic = searchCredentials.find((item) => settings[item.key] || isSaved(item)) ?? searchCredentials.find(isActive) ?? searchCredentials[0];
+  const searching = searchCredentials.find((item) => item.status === settings.webSearchProvider) ?? automatic;
   const rail = [
     { id: 'settings-model', label: 'Model & Decision', status: selectedModel || providerLabels[settings.provider] },
     { id: 'settings-integrations', label: 'Integrations', status: `${activeCount} active · ${integrations.length - activeCount} unset` },
+    { id: 'settings-search', label: 'Web Search', status: isActive(searching) ? WEB_SEARCH_PROVIDERS[searching.status].label : 'Not configured' },
     { id: 'settings-observability', label: 'Observability', status: traceLabels[settings.observabilityProvider] },
     { id: 'settings-graph', label: 'Context Graph', status: graphLabels[settings.graphProvider] },
   ];
@@ -254,11 +263,11 @@ function SettingsForm() {
         <div className="flex min-w-0 flex-col gap-4 md:col-span-9">
           <section id="settings-model" aria-labelledby="heading-model" className={card}>
             <div className="flex items-start justify-between gap-3">
-              <div><h2 id="heading-model" className={title}>Primary AI Model</h2><p className={lead}>Default model used to build use cases and tailored business cases.</p></div>
+              <div><h2 id="heading-model" className={title}>Primary AI Model</h2><p className={lead}>Your default for chat, use cases and business cases. Save settings to keep the choice.</p></div>
               {settings.loaded && (settings.credential ? <Badge tone="info">Session key</Badge> : settings.savedKeys.model ? <Badge tone="info">Saved key</Badge> : settings.configured ? <Badge tone="info">{onSharedKey ? 'Shared free key' : 'Server active'}</Badge> : <Badge>Not configured</Badge>)}
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <label className={field}>Provider<select value={settings.provider} onChange={(event) => settings.setProvider(event.target.value as PortfolioProvider)} className={control}>{Object.entries(providerLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+              <label className={field}>Default AI provider<select value={settings.provider} onChange={(event) => settings.setProvider(event.target.value as PortfolioProvider)} className={control}>{Object.entries(providerLabels).map(([value, label]) => <option key={value} value={value}>{label}{settings.serverProviders[value as PortfolioProvider] ? ' · set up on server' : ''}</option>)}</select></label>
               <label className={field}>{settings.provider === 'azure-openai' ? 'Azure deployment' : 'Model ID'}{compatible
                 ? <select value={selectedModel} disabled={onSharedKey} onChange={(event) => settings.setModelId(event.target.value)} className={`${control} font-[family-name:var(--font-mono)] disabled:opacity-70`}>{(onSharedKey ? [selectedModel] : listedModels).map((model) => <option key={model} value={model}>{model}</option>)}</select>
                 : <input value={settings.modelId} onChange={(event) => settings.setModelId(event.target.value)} className={`${control} font-[family-name:var(--font-mono)]`} />}
@@ -271,6 +280,7 @@ function SettingsForm() {
                   <button type="button" onClick={() => setShowKey(!showKey)} aria-label={showKey ? 'Hide API key' : 'Show API key'} className={`absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-xs focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] ${hint}`}>{showKey ? 'Hide' : 'Show'}</button>
                 </div>
               </div>
+              {settings.savedKeys.model && <div className="sm:col-span-2">{clearSaved('model', `${providerLabels[settings.provider]} key`)}</div>}
               {settings.provider === 'bedrock' && <label className={field}>AWS region<input value={settings.region} onChange={(event) => settings.setRegion(event.target.value)} placeholder="us-east-1" className={control} /></label>}
               {settings.provider === 'azure-openai' && <label className={`${field} sm:col-span-2`}>Azure endpoint <span className={hint}>(optional if set on server)</span><input value={settings.endpoint} onChange={(event) => settings.setEndpoint(event.target.value)} placeholder="https://your-resource.openai.azure.com" className={control} /></label>}
               {onSharedKey && compatible && <p role="note" className="rounded-lg bg-[var(--color-warning-bg)] px-3 py-2 text-xs leading-5 sm:col-span-2"><SharedKeyMessage provider={compatible} /></p>}
@@ -280,6 +290,7 @@ function SettingsForm() {
               <div className="mt-3 grid items-start gap-4 sm:grid-cols-2">
                 <label className={field}><span className={hint}>Decision provider</span><select value={settings.decisionModel} onChange={(event) => settings.setIntegration('decisionModel', event.target.value)} className={control}><option value="">Server default ({DECISION_PROVIDERS[settings.decisionDefault].label})</option>{Object.entries(DECISION_PROVIDERS).map(([value, { label }]) => <option key={value} value={value}>{label}{settings.decisionServerKeys.includes(value as DecisionModelId) ? ' · configured on server' : ''}</option>)}</select></label>
                 {settings.decisionModel && <label className={field}><span className={hint}>API key {settings.decisionServerKeys.includes(settings.decisionModel) ? '(optional)' : ''}</span><input type="password" autoComplete="off" value={settings.decisionApiKey} onChange={(event) => settings.setIntegration('decisionApiKey', event.target.value)} placeholder={settings.savedKeys.decision ? savedPlaceholder : settings.decisionServerKeys.includes(settings.decisionModel) ? 'Using server credentials. Paste a key to override' : 'Paste your API key'} className={control} /></label>}
+                {settings.decisionModel && settings.savedKeys.decision && <div>{clearSaved('decision', `${DECISION_PROVIDERS[settings.decisionModel].label} key`)}</div>}
                 {decisionModels.length > 0 && <label className={field}><span className={hint}>Decision model</span><select value={ownDecisionKey && settings.decisionModelName ? settings.decisionModelName : decisionModels[0]} disabled={!ownDecisionKey} onChange={(event) => settings.setIntegration('decisionModelName', event.target.value)} className={`${control} font-[family-name:var(--font-mono)] disabled:opacity-70`}>{(ownDecisionKey ? decisionModels : decisionModels.slice(0, 1)).map((model) => <option key={model} value={model}>{model}</option>)}</select>{!ownDecisionKey && <span className={`mt-1 block ${hint}`}>Add your own API key to choose a model.</span>}</label>}
                 {settings.decisionModel === 'microsoft-decision-1' && <><label className={field}>Foundry endpoint<input value={settings.decisionEndpoint} onChange={(event) => settings.setIntegration('decisionEndpoint', event.target.value)} className={control} /></label><label className={field}>Decision deployment<input value={settings.decisionDeployment} onChange={(event) => settings.setIntegration('decisionDeployment', event.target.value)} className={control} /></label></>}
                 {settings.decisionModel === 'cloudflare' && <label className={field}>Cloudflare account ID <span className={hint}>(optional if set on server)</span><input value={settings.decisionEndpoint} onChange={(event) => settings.setIntegration('decisionEndpoint', event.target.value)} className={control} /></label>}
@@ -292,7 +303,7 @@ function SettingsForm() {
             <h2 id="heading-integrations" className={title}>Optional Integrations</h2>
             <p className={lead}>Use server configuration or provide your own credential.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {integrations.map((item) => <div key={item.key} className={`${inset} ${item.key === 'neonDatabaseUrl' || item.key === 'mem0ApiKey' ? 'sm:col-span-2' : ''}`}>
+              {integrations.map((item) => <div key={item.key} className={`${inset} ${integrations.length % 2 || item.key === 'neonDatabaseUrl' || item.key === 'mem0ApiKey' ? 'sm:col-span-2' : ''}`}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-medium">{item.label}</h3>{badge(item)}</div>
                 {item.key !== 'mem0ApiKey' ? credential(item, 'Credential source') : <div className="grid items-start gap-4 sm:grid-cols-2">
                   {credential(item, 'Credential source')}
@@ -301,6 +312,20 @@ function SettingsForm() {
                 </div>}
               </div>)}
             </div>
+          </section>
+
+          <section id="settings-search" aria-labelledby="heading-search" className={card}>
+            <h2 id="heading-search" className={title}>Web Search</h2>
+            <p className={lead}>VC Advisor searches the web with this provider for comparisons and current facts. Organization research always uses Tavily.</p>
+            <label className={`${field} mt-4`}>Default search provider<select value={settings.webSearchProvider} onChange={(event) => settings.setIntegration('webSearchProvider', event.target.value)} className={control}><option value="">Automatic (now {WEB_SEARCH_PROVIDERS[automatic.status].label})</option>{searchCredentials.map((item) => <option key={item.status} value={item.status}>{WEB_SEARCH_PROVIDERS[item.status].label}</option>)}</select></label>
+            <div className={`${inset} mt-4`}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-medium">{searching.label}</h3>{badge(searching)}</div>
+              {credential(searching, 'Credential source')}
+            </div>
+            {searching.status !== 'tavily' && <div className={`${inset} mt-4`}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-medium">Tavily, for organization research</h3>{badge(searchCredentials[0])}</div>
+              {credential(searchCredentials[0], 'Credential source')}
+            </div>}
           </section>
 
           <div className={`grid gap-4 ${sideBySide ? 'sm:grid-cols-2' : ''}`}>

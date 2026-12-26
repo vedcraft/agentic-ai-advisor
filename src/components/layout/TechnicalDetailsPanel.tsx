@@ -16,6 +16,9 @@ export function TechnicalDetailsPanel() {
   const saved = sessionSettings.savedKeys;
   const sessionConfigured = [
     (sessionSettings.tavilyApiKey || saved.tavily) && 'Tavily',
+    (sessionSettings.exaApiKey || saved.exa) && 'Exa',
+    (sessionSettings.parallelApiKey || saved.parallel) && 'Parallel',
+    (sessionSettings.firecrawlApiKey || saved.firecrawl) && 'Firecrawl',
     (sessionSettings.typesafeApiKey || saved.typesafe) && 'Jev (TypeSafe)',
     (sessionSettings.mem0ApiKey || saved.mem0) && 'Mem0',
     sessionSettings.neonDatabaseUrl && 'Neon Postgres',

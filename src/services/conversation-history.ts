@@ -1,5 +1,5 @@
 export type ConversationMessage = { role: 'user' | 'assistant'; content: string };
-export type ConversationThread = { id: string; title: string; createdAt: string; messages: ConversationMessage[] };
+export type ConversationThread = { id: string; title: string; createdAt: string; messages: ConversationMessage[]; area?: string };
 export type AdvisorConversations = { activeId: string; threads: ConversationThread[] };
 
 const validMessage = (value: unknown): value is ConversationMessage => Boolean(value && typeof value === 'object' && ['user', 'assistant'].includes((value as ConversationMessage).role) && typeof (value as ConversationMessage).content === 'string');
@@ -27,6 +27,19 @@ export function mergeAdvisorConversations(local: AdvisorConversations, remote: u
   }
   const threads = [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return { activeId: threads.some((item) => item.id === local.activeId) ? local.activeId : saved.activeId, threads };
+}
+
+/**
+ * Show the latest conversation of this part of the product. With none, start a clean one,
+ * reusing an empty conversation so switching screens does not pile them up.
+ */
+export function openArea(chats: AdvisorConversations, area: string, fresh: () => ConversationThread): AdvisorConversations {
+  if (chats.threads.find((item) => item.id === chats.activeId)?.area === area) return chats;
+  const own = chats.threads.find((item) => item.area === area);
+  if (own) return { ...chats, activeId: own.id };
+  const empty = chats.threads.find((item) => !item.messages.length);
+  const thread = { ...(empty ?? fresh()), area };
+  return { activeId: thread.id, threads: [thread, ...chats.threads.filter((item) => item.id !== thread.id)] };
 }
 
 /** Add one turn (the question, then the question with its answer) without replacing what is already stored. */

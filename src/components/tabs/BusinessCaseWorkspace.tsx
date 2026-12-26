@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { buildBusinessCaseRows, type BusinessCaseRow } from '@/services/business-case-catalog';
 import { calculatePortfolioMetrics, formatCurrency } from '@/services/calculations';
 import { useAdvisorStore } from '@/store/advisor-store';
+import { useScreenFields } from '@/store/screen-fields-store';
+import { useAssumptionFields } from '@/store/assumption-fields';
 import { BusinessCaseDetail } from './BusinessCaseDetail';
 import { DecisionTrace } from './TypeSafeDecisionTrace';
 import { RetrievedMemoryInsights } from './RetrievedMemoryInsights';
@@ -98,6 +100,7 @@ interface BusinessCaseWorkspaceProps {
 export function BusinessCaseWorkspace({ detailIndex: controlledDetailIndex, onDetailIndexChange }: BusinessCaseWorkspaceProps) {
   const [uncontrolledDetailIndex, setUncontrolledDetailIndex] = useState<number | null>(null);
   const { assumptions, currency, decisionTrace, desiredUseCaseCount = 6, planIncluded, recommendationError, recommendationStatus, revealedUseCaseCount, setSelectedItem, useCases, showTechnicalDetails } = useAdvisorStore();
+  useScreenFields(useAssumptionFields());
   const detailIndex = controlledDetailIndex === undefined ? uncontrolledDetailIndex : controlledDetailIndex;
   const setDetailIndex = (index: number | null) => {
     if (controlledDetailIndex === undefined) setUncontrolledDetailIndex(index);

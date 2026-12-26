@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
+import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, ENTERPRISE_PLATFORMS, FRAMEWORK_RADAR } from '@/data';
 import { MemoryArchitectureBuilder } from './MemoryArchitectureBuilder';
 import { EfficiencyFramework } from './EfficiencyFramework';
@@ -25,6 +26,7 @@ function StatusBadge({ status }: { status: string }) {
 
 export function StackDetail() {
   const { selectedItemIndex, stackChoices, setStackChoice } = useAdvisorStore();
+  useScreenFields(LAYERS.map((item, index) => ({ id: `stack${item.num}`, label: `${item.name} solution`, value: item.opts[stackChoices[index]]?.name ?? '', options: item.opts.map((option) => option.name), set: (name: string) => setStackChoice(index, item.opts.findIndex((option) => option.name === name)) })));
   const layer = LAYERS[selectedItemIndex];
   if (!layer) return null;
 

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { useAdvisorStore } from '@/store/advisor-store';
+import { useScreenFields } from '@/store/screen-fields-store';
 import { MEMORY_TYPES } from '@/data';
 import { MemoryTypeId } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +11,10 @@ import { cn } from '@/lib/utils';
 
 export function MemoryArchitectureBuilder() {
   const { memoryChoices, memoryManagement, setMemoryChoice, setMemoryManagement } = useAdvisorStore();
+  useScreenFields(MEMORY_TYPES.flatMap((type) => [
+    { id: `memory-${type.id}`, label: `${type.label} solution`, value: type.opts[memoryChoices[type.id]]?.name ?? '', options: type.opts.map((option) => option.name), set: (name: string) => setMemoryChoice(type.id, type.opts.findIndex((option) => option.name === name)) },
+    { id: `memory-${type.id}-management`, label: `${type.label}: ${type.secondaryLabel}`, value: type.secondaryOptions.find((option) => option.id === memoryManagement[type.id])?.label ?? '', options: type.secondaryOptions.map((option) => option.label), set: (label: string) => setMemoryManagement(type.id, type.secondaryOptions.find((option) => option.label === label)!.id) },
+  ]));
   const [expanded, setExpanded] = useState<MemoryTypeId | null>('short-term');
 
   return (

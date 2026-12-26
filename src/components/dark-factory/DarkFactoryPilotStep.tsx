@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDarkFactoryStore } from '@/store/dark-factory-store';
+import { useScreenFields } from '@/store/screen-fields-store';
+import { toggleTo } from '@/services/screen-fields';
 import { DarkFactoryPersistence, saveDarkFactoryWorkspace } from './DarkFactoryPersistence';
 import { DarkFactoryCopilot } from './DarkFactoryCopilot';
 import { ArtifactHandoff } from './ArtifactHandoff';
@@ -16,6 +18,12 @@ export function DarkFactoryPilotStep() {
   const { pilotCandidates, togglePilot, persistenceStatus } = useDarkFactoryStore();
   const [saved, setSaved] = useState(false);
   const selectedCount = pilotCandidates.filter((pilot) => pilot.selected).length;
+
+  const titles = (items: typeof pilotCandidates) => items.map((pilot) => pilot.title);
+  useScreenFields([{ id: 'pilots', label: 'Work areas in scope (exactly two)', value: titles(pilotCandidates.filter((pilot) => pilot.selected)), options: titles(pilotCandidates), multiple: true, set: (next: string[]) => {
+    toggleTo(titles(pilotCandidates.filter((pilot) => pilot.selected)), next, (title) => togglePilot(pilotCandidates.find((pilot) => pilot.title === title)!.id));
+    setSaved(false);
+  } }]);
 
   const save = async () => {
     const persisted = await saveDarkFactoryWorkspace();

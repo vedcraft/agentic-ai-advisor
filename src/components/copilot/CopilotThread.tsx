@@ -5,6 +5,7 @@ import '@copilotkit/react-core/v2/styles.css';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CopilotChatConfigurationProvider, CopilotChatView, CopilotKitProvider, useAgent, useAgentContext, useCopilotKit } from '@copilotkit/react-core/v2';
 import type { AbstractAgent, Message } from '@ag-ui/client';
+import { FillApproval } from '@/components/copilot/FillApproval';
 import { Markdown } from '@/components/ui/markdown';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import { useModelSettingsStore } from '@/store/model-settings-store';
@@ -50,7 +51,7 @@ function latestTurn(messages: Message[]) {
 
 function awaitingApproval(messages: Message[]) {
   const answered = new Set(messages.flatMap((item) => item.role === 'tool' ? [item.toolCallId] : []));
-  return messages.some((item) => item.role === 'assistant' && item.toolCalls?.some((call) => call.function.name === 'proposeAdrChoice' && !answered.has(call.id)));
+  return messages.some((item) => item.role === 'assistant' && item.toolCalls?.some((call) => ['proposeAdrChoice', 'fillFields'].includes(call.function.name) && !answered.has(call.id)));
 }
 
 const DECIDE_FIRST = 'Approve or reject the proposal first.';
@@ -144,6 +145,7 @@ function Chat({ threadId, messages, onMessages, onBusyChange, context, welcome, 
   };
 
   return <div className={'flex min-h-0 flex-1 flex-col' + (dark ? ' dark' : '')}>
+    <FillApproval />
     {children}
     {!agent.messages.length && welcome?.((question) => void ask(question))}
     <div className="min-h-0 flex-1" aria-live="polite">

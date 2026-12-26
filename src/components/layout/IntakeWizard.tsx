@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
+import { useScreenFields } from '@/store/screen-fields-store';
+import { useAssumptionFields } from '@/store/assumption-fields';
 import { useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
 import { AMBITION_OPTIONS, CONFIDENCE_OPTIONS, INDUSTRIES } from '@/data';
@@ -139,6 +141,20 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
     completeRecommendation,
     failRecommendation,
   } = useAdvisorStore();
+
+  const list = (text: string) => text.split(';').map((part) => part.trim()).filter(Boolean);
+  useScreenFields([
+    { id: 'orgName', label: 'Organization name', value: orgName, set: setOrgName },
+    { id: 'scope', label: 'Scope of this business case', value: scope, options: SCOPE_OPTIONS, set: setScope },
+    { id: 'organizationContext', label: 'Organization context', value: organizationContext, set: setOrganizationContext },
+    { id: 'industry', label: 'Industry', value: industry, options: INDUSTRIES, set: setIndustry },
+    // The adoption ramp has no control on this screen.
+    ...useAssumptionFields().filter((field) => field.id !== 'adoption'),
+    { id: 'automations', label: 'What to automate', value: list(automateText), options: AUTOMATION_OPTIONS.map((item) => item.value), multiple: true, custom: true, set: (items: string[]) => setAutomateText(items.join('; ')) },
+    { id: 'outcomes', label: 'Priority outcomes', value: list(goalsText), options: OUTCOME_OPTIONS.map((item) => item.value), multiple: true, custom: true, set: (items: string[]) => setGoalsText(items.join('; ')) },
+    { id: 'constraints', label: 'Constraints', value: list(constraintText), options: CONSTRAINT_OPTIONS.map((item) => item.value), multiple: true, custom: true, set: (items: string[]) => setConstraintText(items.join('; ')) },
+    { id: 'useCaseCount', label: 'Number of business cases', value: desiredUseCaseCount ?? 6, min: 3, max: 12, set: setDesiredUseCaseCount },
+  ]);
 
   const generateCases = async () => {
     if (!settingsLoaded || !modelId.trim()) {

@@ -7,6 +7,8 @@ import { DarkFactoryPersistence, saveDarkFactoryWorkspace } from './DarkFactoryP
 import { DarkFactoryCopilot } from './DarkFactoryCopilot';
 import { ArtifactHandoff } from './ArtifactHandoff';
 import { useDarkFactoryStore } from '@/store/dark-factory-store';
+import { useScreenFields } from '@/store/screen-fields-store';
+import { toggleTo } from '@/services/screen-fields';
 
 const steps = ['Plan', 'Design', 'Build', 'Test', 'Deploy', 'Maintain'];
 const guardrailOptions = [
@@ -20,6 +22,13 @@ const guardrailOptions = [
 export function DarkFactoryControlsStep() {
   const router = useRouter();
   const { persistenceStatus, buildPlan, plannedFiles, proofTests, buildGuardrails, setBuildPlan, setPlannedFiles, setProofTests, toggleBuildGuardrail } = useDarkFactoryStore();
+
+  useScreenFields([
+    { id: 'buildPlan', label: 'Implementation plan', value: buildPlan, set: setBuildPlan },
+    { id: 'plannedFiles', label: 'Files and systems touched', value: plannedFiles, set: setPlannedFiles },
+    { id: 'proofTests', label: 'Tests that prove the change', value: proofTests, set: setProofTests },
+    { id: 'guardrails', label: 'Guardrails', value: buildGuardrails, options: guardrailOptions, multiple: true, set: (next: string[]) => toggleTo(buildGuardrails, next, toggleBuildGuardrail) },
+  ]);
 
   const continueToArchitecture = async () => {
     if (!buildPlan.trim() || !plannedFiles.trim() || !proofTests.trim()) return;

@@ -9,6 +9,9 @@ import { appPath } from '@/lib/app-path';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import { useModelSettingsStore } from '@/store/model-settings-store';
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';
+import { DarkFactoryCopilot } from './DarkFactoryCopilot';
+import { DarkFactoryPersistence } from './DarkFactoryPersistence';
+import { useScreenFields } from '@/store/screen-fields-store';
 
 type Persona = { id: string; name: string; role: string; department: string; mission: string };
 type OrgUnit = { id: string; name: string; parentId: string | null };
@@ -94,6 +97,24 @@ export function FactoryPodDemo() {
   const updatePod = (changes: Partial<Pod>) => setState((previous) => ({ ...previous, pods: previous.pods.map((item) => item.id === pod.id ? { ...item, ...changes } : item) }));
   const toggleActiveMember = (id: string) => updatePod({ personaIds: pod.personaIds.includes(id) ? pod.personaIds.filter((memberId) => memberId !== id) : [...pod.personaIds, id] });
 
+  const unitNames = state.units.map((item) => item.name);
+  const unitNamed = (name: string) => state.units.find((item) => item.name === name)!.id;
+  const personaNames = state.personas.map((persona) => persona.name);
+  const short = (set: (value: string) => void) => (value: string) => set(value.slice(0, 80));
+  useScreenFields([
+    { id: 'unitParent', label: 'New org unit: parent', value: state.units.find((item) => item.id === unitParent)?.name ?? '', options: unitNames, set: (name: string) => setUnitParent(unitNamed(name)) },
+    { id: 'unitName', label: 'New org unit: name', value: unitName, set: short(setUnitName) },
+    { id: 'personaName', label: 'New persona: name', value: personaName, set: short(setPersonaName) },
+    { id: 'personaRole', label: 'New persona: role', value: personaRole, set: short(setPersonaRole) },
+    { id: 'personaDepartment', label: 'New persona: department', value: personaDepartment, options: departments, set: setPersonaDepartment },
+    { id: 'personaMission', label: 'New persona: mission', value: personaMission, set: setPersonaMission },
+    { id: 'podName', label: 'New POD: name', value: podName, set: short(setPodName) },
+    { id: 'podUnit', label: 'New POD: org unit', value: state.units.find((item) => item.id === podUnit)?.name ?? '', options: unitNames, set: (name: string) => setPodUnit(unitNamed(name)) },
+    { id: 'podUseCase', label: 'New POD: use case', value: podUseCase, set: setPodUseCase },
+    { id: 'podGoal', label: 'New POD: goal', value: podGoal, set: setPodGoal },
+    { id: 'podMembers', label: 'New POD: personas', value: state.personas.filter((persona) => podMembers.includes(persona.id)).map((persona) => persona.name), options: personaNames, multiple: true, set: (names: string[]) => setPodMembers(state.personas.filter((persona) => names.includes(persona.name)).map((persona) => persona.id)) },
+  ]);
+
   const addPersona = (event: React.FormEvent) => {
     event.preventDefault();
     if (!personaName.trim() || !personaRole.trim()) return;
@@ -128,6 +149,8 @@ export function FactoryPodDemo() {
   };
 
   return <main className="min-h-screen bg-[var(--color-surface)] text-[var(--color-text-primary)]">
+    <DarkFactoryPersistence />
+    <DarkFactoryCopilot />
     <header className="border-b border-[#2A2A2A] bg-[#171719] px-5 py-4 text-white sm:px-10"><div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4"><div><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">AI Software Factory</p><p className="mt-1 font-[family-name:var(--font-heading)] text-[18px] font-semibold">POD execution studio</p></div><Link href="/dark-factory" className="rounded-full border border-white/25 px-4 py-2 text-[11px] font-semibold">Factory overview</Link></div></header>
     <section className="border-b border-[var(--color-border)] bg-white px-5 py-10 sm:px-10"><div className="mx-auto max-w-[1240px]"><p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Settings → Enterprise Controls → Personas</p><h1 className="mt-3 font-[family-name:var(--font-heading)] text-[36px] font-semibold tracking-[-0.04em] sm:text-[48px]">Build a team. Run the handoffs.</h1><p className="mt-3 max-w-[780px] text-sm leading-6 text-[var(--color-text-secondary)]">Configure an organization, assign personas to a delivery POD, select Claude Code or Codex, and execute each role’s artifact in sequence. The harness produces handoff documents; this demo does not change application code.</p><nav className="mt-6 flex flex-wrap gap-2" aria-label="POD demo sections">{[['#organization', 'Organization'], ['#personas', 'Personas'], ['#pods', 'PODs'], ['#execution', 'Execute']].map(([href, label]) => <a key={href} href={href} className="rounded-full border border-[var(--color-border)] px-4 py-2 text-[11px] font-semibold hover:border-[var(--color-primary)]">{label}</a>)}</nav></div></section>
     <div className="mx-auto grid max-w-[1240px] gap-6 px-5 py-8 sm:px-10 lg:grid-cols-[340px_minmax(0,1fr)]">

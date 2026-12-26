@@ -48,10 +48,30 @@
     untruncate-json "^0.0.1"
     uuid "^11.1.0"
 
+"@ag-ui/client@1.0.7":
+  version "1.0.7"
+  resolved "https://registry.yarnpkg.com/@ag-ui/client/-/client-1.0.7.tgz#70cdfba9721957520b4df8e121404a88e4923ef2"
+  integrity sha512-0Jy0lIS1vLs35lKW1M2Wlo9PXX3ykAq06XEuqXppmABS/+WfNZeUpcHBl7LgzV+8fAmEU7vfBLa7EqqizgPNFg==
+  dependencies:
+    "@ag-ui/core" "1.0.7"
+    "@ag-ui/encoder" "1.0.7"
+    "@ag-ui/proto" "1.0.7"
+    "@types/uuid" "^10.0.0"
+    compare-versions "^6.1.1"
+    fast-json-patch "^3.1.1"
+    rxjs "7.8.1"
+    untruncate-json "^0.0.1"
+    uuid "^11.1.0"
+
 "@ag-ui/core@1.0.5":
   version "1.0.5"
   resolved "https://registry.yarnpkg.com/@ag-ui/core/-/core-1.0.5.tgz#7afb3d6585c0baea009fdc1e369a13fa7136c8e1"
   integrity sha512-W7xg7E/bVco3svYxZCp3CMqJ6/fB15U7yAaMS3mhLCwwlJXFzZJ/bGwMqnNrx6Afmj1WmnjFKzliYds+KFXMMQ==
+
+"@ag-ui/core@1.0.7":
+  version "1.0.7"
+  resolved "https://registry.yarnpkg.com/@ag-ui/core/-/core-1.0.7.tgz#734cab384aab2cf0d292dc6395a120bbb03117ba"
+  integrity sha512-yN4ArEmnS+Asm9WTOuKIi1XXakaciKa71DlRoYo4PamtrbaEnwfCzqo2lAwcQxl6fxrxGZ2jSWqdMLTMjbh4Xw==
 
 "@ag-ui/encoder@1.0.5":
   version "1.0.5"
@@ -60,6 +80,14 @@
   dependencies:
     "@ag-ui/core" "1.0.5"
     "@ag-ui/proto" "1.0.5"
+
+"@ag-ui/encoder@1.0.7":
+  version "1.0.7"
+  resolved "https://registry.yarnpkg.com/@ag-ui/encoder/-/encoder-1.0.7.tgz#0f05944d71ff99fd6e96b7194c752845b4aac335"
+  integrity sha512-j/I7/L5FpwdFJ0K178iSgPUtZ1RK2v/b4pvyLJmhPlkfx1R0XRlJBtOB51GQR0X3fzA1fZAwuDTfy0+UFZmhfA==
+  dependencies:
+    "@ag-ui/core" "1.0.7"
+    "@ag-ui/proto" "1.0.7"
 
 "@ag-ui/langgraph@0.0.46":
   version "0.0.46"
@@ -95,6 +123,14 @@
     "@ag-ui/core" "1.0.5"
     "@bufbuild/protobuf" "^2.2.5"
     "@protobuf-ts/protoc" "^2.11.1"
+
+"@ag-ui/proto@1.0.7":
+  version "1.0.7"
+  resolved "https://registry.yarnpkg.com/@ag-ui/proto/-/proto-1.0.7.tgz#06ae13e961eb3c5f7485d573373764ff387a61e6"
+  integrity sha512-h2yL07GyPcMhuRxE2BF7/adSl28ybZc9+hDFe6ZCRaY6W0ACEz0G7R8gcIUFQ9M3MUQoqpiQlzm8/gL666FwAg==
+  dependencies:
+    "@ag-ui/core" "1.0.7"
+    "@bufbuild/protobuf" "^2.2.5"
 
 "@ai-sdk/amazon-bedrock@3":
   version "3.0.149"
@@ -2672,10 +2708,10 @@
   dependencies:
     "@types/node" "*"
 
-"@typesafe-ai/sdk@^0.6.0":
-  version "0.6.0"
-  resolved "https://registry.yarnpkg.com/@typesafe-ai/sdk/-/sdk-0.6.0.tgz#dbba30689e77c317e7619fbee006caa18f37a76a"
-  integrity sha512-IddX+Q0XM+VagOUZFeP7wZjaO4SHMdvnh2zEBdrZZnXedWI3BNK1lKhMx3ayrkFWvVLbVcUHJy6AVZlY+e6Jaw==
+"@typesafe-ai/sdk@^0.7.0":
+  version "0.7.0"
+  resolved "https://registry.yarnpkg.com/@typesafe-ai/sdk/-/sdk-0.7.0.tgz#f3d06cd9913f0861b05cf45e1bd27e9d867dd3ec"
+  integrity sha512-Yg3OZArCQMJx98ut8QVkhx3rFo9ON7pz8Hjzv8c3FGz69Sk8jYftLOlz+Wf6kq6jol/1m08aBnjRAzJr2x3GoQ==
 
 "@typescript-eslint/eslint-plugin@8.77.0":
   version "8.77.0"

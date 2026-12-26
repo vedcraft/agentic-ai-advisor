@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # package.json and yarn.lock (Yarn Classic)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # One PR for minor and patch updates; major versions still arrive one by one.
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Node types follow the required Node.js version (24.x).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  # Actions used in .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]

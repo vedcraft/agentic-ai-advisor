@@ -227,9 +227,6 @@ input[type="range"]::-moz-range-thumb {
 [data-theme='dark'] :is(.text-\[\#4338CA\], .text-\[\#4A48A0\], .text-\[\#2563EB\], .text-\[\#2B5EA7\]) {
   color: var(--color-primary-light);
 }
-[data-theme='dark'] img[src*='advisor-architecture'] {
-  filter: invert(0.9) hue-rotate(180deg);
-}
 [data-theme='dark'] :is(.bg-white\/50, .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90) {
   background-color: var(--color-surface-alt);
 }

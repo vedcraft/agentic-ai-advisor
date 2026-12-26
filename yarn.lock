@@ -226,6 +226,14 @@
     "@ai-sdk/provider" "4.0.43"
     "@ai-sdk/provider-utils" "5.0.98"
 
+"@ai-sdk/openai@^4.0.143":
+  version "4.0.144"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/openai/-/openai-4.0.144.tgz#4a9fbc2c5575406aa750531f259bf4095af96dd5"
+  integrity sha512-h7jr9xOYoj9Q1BfWyby3m7cxq9Ir/NpwI0fcfIqiGvMhdGXlxvj0e1MqEmX94rSQDYGg7QFuONfUAHMiJW7Sfg==
+  dependencies:
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.99"
+
 "@ai-sdk/provider-utils@3.0.48":
   version "3.0.48"
   resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-3.0.48.tgz#316162528fcf729242a8b5606fd7cfdcc9f2ceca"
@@ -250,6 +258,16 @@
   version "5.0.98"
   resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-5.0.98.tgz#03cf8a4a3e76617ad1b2c3b6512ef5e92bf17914"
   integrity sha512-p2vDkPKt9n/8OuP7LNnZWuNHKADkmEvkCZC0mZStFFduf4wdiAzKjBEogJfzYRzHQeLnmJVM5sV8Gn7ln/O1dw==
+  dependencies:
+    "@ai-sdk/provider" "4.0.43"
+    "@standard-schema/spec" "^1.1.0"
+    "@workflow/serde" "4.1.0"
+    eventsource-parser "^3.1.1"
+
+"@ai-sdk/provider-utils@5.0.99":
+  version "5.0.99"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-5.0.99.tgz#da1716641383179d40df60ffdbd3b446d1ede462"
+  integrity sha512-ipq+05Rc8X9CrtCHGBi/t9HUs6BQpW7rlAKp9ddCuJufNufdcbO7adsywg/FUswF0mzap+sGDrdls1K0PoYMlg==
   dependencies:
     "@ai-sdk/provider" "4.0.43"
     "@standard-schema/spec" "^1.1.0"

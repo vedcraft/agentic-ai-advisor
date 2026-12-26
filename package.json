@@ -17,7 +17,7 @@
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "5",
     "@ai-sdk/azure": "^3.0.147",
-    "@ai-sdk/openai": "^3.0.36",
+    "@ai-sdk/openai": "^4.0.143",
     "@auth0/nextjs-auth0": "^4",
     "@copilotkit/runtime": "1.93.1",
     "@langfuse/otel": "^6.1.1",

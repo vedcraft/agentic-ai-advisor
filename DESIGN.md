@@ -182,7 +182,7 @@ Screens to design:
 - **Dashboard:** eyebrow, large headline, one-line lead, optional setup banner, a two-column grid of four numbered journey cards, then a collapsible list of saved workspaces.
 - **Workspace:** header with the organization name and a key figure on the right, underline tabs, a left list of items and a right detail pane.
 - **Guided journey:** a step-by-step flow under a dark header bar.
-- **Copilot:** a floating pill button at bottom right that opens a chat panel, with a full-screen mode and conversation history.
+- **VC Advisor:** a floating pill button at bottom right that opens a chat panel, with a full-screen mode and conversation history.
 - **Settings:** a panel for AI provider, keys and integrations.
 
 ## Colors
@@ -219,12 +219,12 @@ Depth comes from tone and a 1px outline first, shadow second.
 
 - Resting cards: outline and a very soft shadow.
 - Hovered journey cards: lift 2px, blue outline, medium shadow.
-- Floating Copilot panel and dialogs: large shadow. Only floating layers get one.
+- Floating VC Advisor panel and dialogs: large shadow. Only floating layers get one.
 - No gradients, glows or glass effects.
 
 ## Shapes
 
-Rounded but restrained: 8px for buttons and inputs, 12px for chat bubbles, 16px for cards and panels. Full pills are for badges, step numbers, filter chips and the Copilot launcher.
+Rounded but restrained: 8px for buttons and inputs, 12px for chat bubbles, 16px for cards and panels. Full pills are for badges, step numbers, filter chips and the VC Advisor launcher.
 
 ## Motion & Micro-interaction
 
@@ -236,7 +236,7 @@ Short and functional: about 150ms color, border and shadow transitions, a 300ms 
 - Buttons start with a verb: "Build use cases", "Measure maturity", "Open Settings".
 - Say what the reader leaves with: "You will leave with · Capability baseline and priority gaps".
 - Label financial figures as scenario estimates, and separate facts from assumptions.
-- Cite sources as a list at the end of a Copilot answer.
+- Cite sources as a list at the end of a VC Advisor answer.
 - When something is missing, say what to do next, not which variable is unset.
 
 ## Components
@@ -246,7 +246,7 @@ Short and functional: about 150ms color, border and shadow transitions, a 300ms 
 - **Setup banner:** shown when no AI key is set. A 2px blue outline on the blue container color, a title, one sentence, an "Open Settings" button and a short note on how the key is handled.
 - **Tabs:** text in Space Grotesk with a 3px blue underline on the active tab.
 - **Master-detail list:** number, name, short description, a status dot and a value badge. The selected row is highlighted.
-- **Copilot panel:** title and controls on top, scrolling messages, then an "AI settings" link, the "Search Agentic Knowledge Base" checkbox (on by default, home page only) and an input with a Send button. User messages are blue-tinted and inset from the left; answers are neutral and inset from the right. Empty state offers three starter questions.
+- **VC Advisor panel:** title and controls on top, scrolling messages, then an "AI settings" link, the "Search Agentic Knowledge Base" checkbox (on by default, home page only) and an input with a Send button. User messages are blue-tinted and inset from the left; answers are neutral and inset from the right. Empty state offers three starter questions.
 - **Inputs:** outlined; focus shows a blue border with a soft 3px blue ring.
 
 ## Do's and Don'ts

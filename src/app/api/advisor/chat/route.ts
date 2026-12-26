@@ -176,7 +176,7 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
 
   const saveMemory = defineTool({
     name: 'saveMemory',
-    description: 'Save a user-authorized durable fact, relationship, decision, preference, or requested Copilot draft to this workspace in Mem0. Use when the user asks to remember something. Save only user-stated facts as facts; label assistant proposals as drafts.',
+    description: 'Save a user-authorized durable fact, relationship, decision, preference, or requested VC Advisor draft to this workspace in Mem0. Use when the user asks to remember something. Save only user-stated facts as facts; label assistant proposals as drafts.',
     parameters: z.object({
       content: z.string().min(1).max(4000).describe('Concise content to remember for future workspace conversations'),
       source: z.enum(['user_fact', 'assistant_draft']).describe('Whether the content was stated by the user or is a draft the user asked to preserve'),
@@ -184,7 +184,7 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
     execute: async ({ content, source }) => {
       toolsUsed.push('saveMemory');
       const labeled = source === 'assistant_draft'
-        ? 'User-requested Copilot draft; proposal, not a confirmed fact: ' + content
+        ? 'User-requested VC Advisor draft; proposal, not a confirmed fact: ' + content
         : 'User-provided workspace context: ' + content;
       const saved = await observe('gen_ai.tool.saveMemory', { 'gen_ai.operation.name': 'execute_tool', 'gen_ai.tool.name': 'saveMemory' }, () => rememberMemory(scope, labeled, agentId, mem0Key, mem0ProjectId, false));
       memorySubmitted ||= saved;

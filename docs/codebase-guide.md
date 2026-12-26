@@ -31,12 +31,12 @@ Next.js route files in `src/app` compose pages and expose API handlers. Keep rou
 | Maturity and architecture gap | `components/tabs/AssessDetail.tsx` | `services/architecture-gap.ts`, `data/layers.ts` |
 | Architecture choices and diagram | `components/tabs/ArchitectureDetail.tsx` | `store/architecture-store.ts`, `types/architecture.ts`, `data/architecture-layers.ts` |
 | Design decisions | `components/tabs/ADRWorkspace.tsx` | `services/adrs.ts`, `data/adrs.ts` |
-| Advisor chat | `components/layout/AdvisorCopilot.tsx` | `app/api/advisor/chat/route.ts`, `services/chat-provider.ts`, `services/advisor-memory.ts` |
+| VC Advisor chat | `components/layout/AdvisorCopilot.tsx` | `app/api/advisor/chat/route.ts`, `services/chat-provider.ts`, `services/advisor-memory.ts` |
 | Conversation serialization | `services/conversation-history.ts` | `components/layout/AdvisorCopilot.tsx`, `components/dark-factory/DarkFactoryCopilot.tsx` |
 | Factory state and stages | `store/dark-factory-store.ts` | `types/dark-factory.ts`, `components/dark-factory/*`, `app/api/dark-factory/*` |
 | Provider status and model settings | `components/layout/ModelSettingsPanel.tsx` | `store/model-settings-store.ts`, `services/provider-config.ts` |
 | Authenticated identity | `lib/auth0.ts`, `proxy.ts` | `lib/account-scope.ts`, `app/layout.tsx` |
-| Account-specific browser storage | `lib/account-storage.ts` | persistence and copilot components |
+| Account-specific browser storage | `lib/account-storage.ts` | persistence and chat components |
 | Database workspace access | `app/api/workspaces/[workspaceId]/route.ts` | `services/workspace-snapshots.ts`, `services/normalized-workspace.ts` |
 | Chat history storage | `app/api/workspaces/[workspaceId]/chat/route.ts` | `services/workspace-snapshots.ts`, `services/conversation-history.ts` |
 | Schema updates | `migrations/` | `scripts/migrate.mjs` |

@@ -22,6 +22,8 @@ GA_MEASUREMENT_ID=            # GA4 measurement ID, G-XXXXXXXXXX
 
 Analytics is off while this is blank, and the code ships with no ID, so your deployment never reports to anyone else's property. When set, each browser is asked to allow or decline, nothing is requested from Google before it is allowed, and the Privacy Policy gains a matching disclosure with a button to change the choice. The value is read at runtime, so no rebuild is needed; on Vercel, redeploy for a new variable to take effect. After turning it on for an existing deployment, bump `TERMS_VERSION` in `src/lib/legal.ts` if your users should accept the updated policy again.
 
+Workspace tabs and guided journey steps share one address, so each is also reported as a page view under `/workspace/tab/<id>`, `/workspace/journey/step-<1-6>` or `/workspace/inputs`. In GA4, open Reports → Engagement → Pages and screens and search for `/workspace/`.
+
 ## AI model providers
 
 Set `AI_PROVIDER` to `openai`, `gemini`, `azure-openai`, `bedrock`, `groq`, or `openrouter`.

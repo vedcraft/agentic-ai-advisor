@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import { Contact, LegalPage, Providers } from '@/components/legal/LegalPage';
+import { AnalyticsChoiceButton } from '@/components/analytics/AnalyticsChoiceButton';
+import { gaMeasurementId } from '@/lib/analytics';
 
 export const metadata = { title: 'Privacy Policy · Vedcraft' };
 
 export default function PrivacyPage() {
+  const analytics = Boolean(gaMeasurementId());
   return <LegalPage title="Privacy Policy and Notice at Collection">
     <p>This policy explains how Vedcraft LLC handles personal information in the hosted Agentic AI Advisor, including your rights under the California Consumer Privacy Act as amended by the California Privacy Rights Act (CCPA).</p>
     <h2>What we collect</h2>
@@ -13,10 +16,11 @@ export default function PrivacyPage() {
       <li><strong>API keys you connect:</strong> by default these stay in your browser session and pass through our server only to make your requests. If you choose to save them to your account, we store them encrypted, with the connection settings that go with them.</li>
       <li><strong>Activity and technical data:</strong> journey progress, acceptance of terms, deletion requests, and server logs and traces.</li>
       <li><strong>Browser storage and cookies:</strong> copies of your workspaces in local storage, and cookies needed for sign-in and to remember acceptance. No advertising cookies.</li>
+      {analytics && <li><strong>Usage analytics, only if you allow it:</strong> Google Analytics cookies, pages viewed, interactions such as scrolls and outbound link clicks, referrer, device and browser details, and approximate location. We do not send it your name, email address, account ID or what you enter. <AnalyticsChoiceButton /></li>}
     </ul>
     <p>We do not ask for other sensitive personal information; please do not enter it.</p>
     <h2>How we use it</h2>
-    <p>Only to sign you in, run the features you use, keep the service secure, record your agreement and meet legal obligations. We do not use your data for marketing or to train models, and we do not review it except as needed to operate, secure or debug the service or to comply with law.</p>
+    <p>Only to sign you in, run the features you use, keep the service secure, record your agreement and meet legal obligations{analytics && ', and, if you allow analytics, to understand which pages are used'}. We do not use your data for marketing or to train models, and we do not review it except as needed to operate, secure or debug the service or to comply with law.</p>
     <h2>No sale or sharing</h2>
     <p>We do not sell your personal information, or share it for cross-context behavioral advertising, and have not done so in the past 12 months.</p>
     <h2>Third-party providers</h2>

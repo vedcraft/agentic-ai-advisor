@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LEGAL_ENTITY, PRIVACY_EMAIL, TERMS_VERSION, THIRD_PARTY_PROVIDERS } from '@/lib/legal';
+import { gaMeasurementId } from '@/lib/analytics';
 
 export function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -15,7 +16,8 @@ export function LegalPage({ title, children }: { title: string; children: React.
 }
 
 export function Providers() {
-  return <ul>{THIRD_PARTY_PROVIDERS.map(([name, purpose]) => <li key={name}><strong>{name}</strong>: {purpose}</li>)}</ul>;
+  const providers: readonly (readonly [string, string])[] = gaMeasurementId() ? [...THIRD_PARTY_PROVIDERS, ['Google Analytics', 'Usage measurement, only if you allow it']] : THIRD_PARTY_PROVIDERS;
+  return <ul>{providers.map(([name, purpose]) => <li key={name}><strong>{name}</strong>: {purpose}</li>)}</ul>;
 }
 
 export function Contact() {

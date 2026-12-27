@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { AdvisorRecommendation, AppPhase, AppState, CaseScope, FinancialAssumptions, IntakeStep, JourneyStep, JevActivity, MemoryTypeId, RetrievedMemoryInsight, TabId } from '@/types';
-import { INDUSTRY_PRESETS, REFERENCE_USE_CASES } from '@/data';
+import { ADRS, INDUSTRY_PRESETS, REFERENCE_USE_CASES } from '@/data';
 import { advanceJourneyState, backJourneyState, exitJourneyState, finishJourneyState, setJourneyStepState, startJourneyState } from '@/services/journey-state';
 import { recommendationStarted, recommendationSucceeded, recommendationFailed, applyReferenceFallback } from '@/services/recommendation-state';
 
@@ -91,7 +91,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   planIncluded: REFERENCE_USE_CASES.map(() => true),
   memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 },
   memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
-  adrChoices: [2, 1, 1, 2, 2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 1, 2, 2, 0, 0, 0, 2],
+  adrChoices: ADRS.map((adr) => adr.defaultChoice),
   recommendationStatus: 'idle',
   recommendationNarrative: '',
   retrievedMemoryInsights: [],
@@ -107,6 +107,8 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   recordJevActivity: (activity) => set((state) => ({ jevActivity: [...(state.jevActivity ?? []), { ...activity, id: crypto.randomUUID(), createdAt: new Date().toISOString() }].slice(-20) })),
   hydrateWorkspace: (workspaceId, snapshot) => set({
     ...snapshot,
+    // Choices are stored by position. ADRs added since the workspace was saved stay open until the user decides.
+    ...(snapshot.adrChoices && { adrChoices: ADRS.map((_, index) => snapshot.adrChoices?.[index] ?? -1) }),
     workspaceId,
     workspaceHydrated: true,
     workspaceSelectionRequired: false,
@@ -123,7 +125,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     automateText: '', goalsText: '', constraintText: '', desiredUseCaseCount: 6,
     maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3], stackChoices: Array(11).fill(0), useCases: [...REFERENCE_USE_CASES], planIncluded: REFERENCE_USE_CASES.map(() => true),
     memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 }, memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
-    adrChoices: [2, 1, 1, 2, 2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 1, 2, 2, 0, 0, 0, 2],
+    adrChoices: ADRS.map((adr) => adr.defaultChoice),
     recommendationStatus: 'idle', recommendationNarrative: '', retrievedMemoryInsights: [], recommendationError: null, portfolioInputSignature: null, decisionTrace: null, revealedUseCaseCount: 0,
   }),
   setPhase: (phase) => set({ phase }),

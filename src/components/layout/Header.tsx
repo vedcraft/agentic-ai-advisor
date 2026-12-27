@@ -124,7 +124,7 @@ export function Header() {
             </div>
           )}
           {activeTab === 'adr' && (() => {
-            const decided = adrChoices.length;
+            const decided = ADRS.filter((adr, index) => adr.options[adrChoices[index]]).length;
             const highImpact = ADRS.filter((a) => a.impact === 'High').length;
             const domains = [...new Set(ADRS.map((a) => a.domain))];
             return (

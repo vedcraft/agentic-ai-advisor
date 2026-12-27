@@ -1,16 +1,16 @@
 # Graph Report - agentic-ai-advisor  (2026-12-26)
 
 ## Corpus Check
-- 215 files · ~142,890 words
+- 216 files · ~147,297 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1576 nodes · 3435 edges · 101 communities (70 shown, 31 thin omitted)
+- 1588 nodes · 3467 edges · 96 communities (65 shown, 31 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.53)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a1129212`
+- Built from commit: `6a25e230`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,74 +37,67 @@
 - steps
 - MaturitySunburst.tsx
 - steps
-- advisor-memory.ts
+- dark-factory-store.ts
 - compilerOptions
 - components.json
 - layout.tsx
 - FactoryPodDemo.tsx
-- account-data.ts
+- advisor-store.ts
 - Agentic AI Advisor (for Engineering Leaders)
 - organization-context/route.ts
 - typesafe-opportunities.ts
 - sessionAiKeyHeaders
 - workflow-advisor-recommendation.schema.json
 - GovernanceDeepDive.tsx
-- saved-keys/route.ts
+- getDecisionModelConfig
 - devDependencies
 - provider-config.ts
-- DarkFactoryControlsStep.tsx
+- DarkFactoryJourneyStep.tsx
 - required
-- model-settings-store.ts
-- AdvisorRequest
-- $defs
+- pod-run/route.ts
+- @ag-ui/client
 - enum
-- @ai-sdk/azure
 - decision-model.ts
 - journey-state.ts
-- ModelSettingsPanel.tsx
-- assumptionNotes
+- saved-keys.ts
+- properties
 - vercel.json
-- StackDetail.tsx
 - ADRWorkspace.tsx
 - auth0
 - next.config.ts
 - postcss.config.mjs
 - updates
-- priorityMatches
+- steps
 - wiki/README.md
 - discovery
-- saved-keys.ts
+- advisor-memory.ts
 - @opentelemetry/api
 - react-dom
 - zustand
 - Vedcraft Agentic AI Advisor
-- enum
-- getDecisionModelConfig
+- $defs
+- assumptionNotes
 - suggestedPlan
-- properties
-- record-demo.mjs
-- @ai-sdk/openai
+- useCases
 - Security Policy
 - recommend/route.ts
 - chat-budget.test.ts
 - @copilotkit/react-core
-- web-search.ts
 - @opentelemetry/exporter-trace-otlp-http
 - DarkFactoryCharterStep.tsx
 - TypeSafeDecisionTrace.tsx
 - ai
-- intake-normalize/route.ts
+- EfficiencyFramework.tsx
 - eslint.config.mjs
 - @langfuse/tracing
 - @auth0/nextjs-auth0
 - class-variance-authority
-- clsx
+- architecture-fit/route.ts
 - @neondatabase/serverless
 - next
 - react-markdown
 - recharts
 - remark-gfm
-- tailwind-merge
 - @typesafe-ai/sdk
 - mem0ai
 - ref:stylesheet:src/app/globals.css
@@ -114,7 +107,9 @@
 - neo4j-driver
 - @opentelemetry/sdk-trace-base
 - zod
-- steps
+- @ai-sdk/azure
+- @ai-sdk/openai
+- clsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `useAdvisorStore` - 53 edges
@@ -143,11 +138,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (101 total, 31 thin omitted)
+## Communities (96 total, 31 thin omitted)
 
 ### Community 0 - "enterprise-context-graph.ts"
-Cohesion: 0.14
-Nodes (26): client, dynamic, GET, getRequest(), runtime, demo, connectGraphMcp(), graphConfig (+18 more)
+Cohesion: 0.08
+Nodes (36): ref_node_fs, client, directory, parsed, url, chat, context, jiti (+28 more)
 
 ### Community 1 - "typesafe-advisor.ts"
 Cohesion: 0.17
@@ -155,51 +150,51 @@ Nodes (14): DecisionModelId, AdvisorJudgments, applyTypeSafePortfolioRanking(), 
 
 ### Community 2 - "mock.ts"
 Cohesion: 0.06
-Nodes (62): handlePost(), POST, postRequest(), GET(), kind(), PUT(), runtime, ADVISOR_FIELDS (+54 more)
+Nodes (69): ref_node_crypto, ref_server_only, DELETE(), handle(), POST(), runtime, GET(), kind() (+61 more)
 
 ### Community 3 - "env"
 Cohesion: 0.07
 Nodes (27): concurrency, cancel-in-progress, group, APP_BASE_URL, AUTH0_CLIENT_ID, AUTH0_CLIENT_SECRET, AUTH0_DOMAIN, AUTH0_SECRET (+19 more)
 
 ### Community 4 - "MemoryArchitectureBuilder.tsx"
-Cohesion: 0.12
-Nodes (25): registryKinds, BuildingBlock, BuildingBlockCard(), BuildingBlockGroup, EnterpriseAgentPlatform(), groups, operatingFlow, RegistryConfig (+17 more)
+Cohesion: 0.11
+Nodes (27): registryKinds, BuildingBlock, BuildingBlockCard(), BuildingBlockGroup, EnterpriseAgentPlatform(), groups, operatingFlow, RegistryConfig (+19 more)
 
 ### Community 5 - "properties"
 Cohesion: 0.04
 Nodes (47): properties, $ref, maxLength, minLength, type, $ref, $ref, maxLength (+39 more)
 
 ### Community 6 - "calculations.ts"
-Cohesion: 0.18
-Nodes (23): Header(), TABS, Sidebar(), SidebarItem, BusinessCaseDetail(), BusinessCaseTable(), BusinessCaseWorkspaceProps, ExecSummary() (+15 more)
+Cohesion: 0.17
+Nodes (24): Header(), TABS, Sidebar(), SidebarItem, BusinessCaseDetail(), BusinessCaseTable(), BusinessCaseWorkspaceProps, ExecSummary() (+16 more)
 
 ### Community 7 - "Coding agent instructions"
 Cohesion: 0.06
 Nodes (31): Authentication and configuration, Before finishing, Coding agent instructions, graphify, Next.js upgrade reminders, Project overview, Repository conventions, This is NOT the Next.js you know (+23 more)
 
 ### Community 8 - "GeneratedArchitectureDiagram.tsx"
-Cohesion: 0.14
-Nodes (22): ArchitectureBand(), ArchitectureBandProps, ArchitectureDetail(), ArchitectureDiagram(), ArchitectureGapPanel(), BillOfMaterials(), ArchitectureFlow(), PLANES (+14 more)
+Cohesion: 0.10
+Nodes (34): ArchitectureBand(), ArchitectureBandProps, ArchitectureDetail(), ArchitectureDiagram(), ArchitectureGapPanel(), BillOfMaterials(), ArchitectureFlow(), download() (+26 more)
 
 ### Community 9 - "advisor/chat/route.ts"
-Cohesion: 0.13
-Nodes (27): agentModel(), ChatBody, CLIENT_TOOLS, Envelope, handlePost(), Message, ModelSettings, parse() (+19 more)
+Cohesion: 0.11
+Nodes (30): agentModel(), ChatBody, CLIENT_TOOLS, Envelope, handlePost(), Message, ModelSettings, parse() (+22 more)
 
 ### Community 10 - "dependencies"
 Cohesion: 0.22
-Nodes (9): @ag-ui/client, @copilotkit/runtime, falkordb, @langfuse/otel, dependencies, @ag-ui/client, @copilotkit/runtime, falkordb (+1 more)
+Nodes (9): @copilotkit/runtime, falkordb, @langfuse/otel, dependencies, @copilotkit/runtime, falkordb, @langfuse/otel, tailwind-merge (+1 more)
 
 ### Community 11 - "observability.ts"
-Cohesion: 0.15
-Nodes (18): ref_node_async_hooks, bodySchema, handlePost(), POST, postRequest(), runtime, active, ActiveTrace (+10 more)
+Cohesion: 0.26
+Nodes (11): active, ActiveTrace, exporter(), limitedContent(), observabilityConfig, ObservabilityProvider, observabilityReady(), observationType() (+3 more)
 
 ### Community 12 - "useAdvisorStore"
-Cohesion: 0.14
-Nodes (19): tabs, AdvisorShell(), GuidedJourney(), IntakeWizard(), formatLabel(), formatScalar(), TechnicalDetailsPanel(), VisualValue() (+11 more)
+Cohesion: 0.11
+Nodes (22): tabs, AdvisorShell(), AssumptionsStrip(), GuidedJourney(), IntakeWizard(), formatLabel(), formatScalar(), TechnicalDetailsPanel() (+14 more)
 
 ### Community 13 - "types/index.ts"
-Cohesion: 0.07
-Nodes (37): MEMORY_TYPES, REFERENCE_USE_CASES, USE_CASES, applyReferenceFallback(), presentRecommendationError(), recommendationFailed(), recommendationStarted(), recommendationSucceeded() (+29 more)
+Cohesion: 0.06
+Nodes (29): ENTERPRISE_PLATFORMS, FRAMEWORK_RADAR, AdvisorApiService, ADR, ADRStatus, AdvisorGenerationRequest, AdvisorRequest, AdvisorResponse (+21 more)
 
 ### Community 14 - "PrioritizationMatrix.tsx"
 Cohesion: 0.13
@@ -210,16 +205,16 @@ Cohesion: 0.06
 Nodes (35): Advisor workflow, API boundaries, Architecture, Authentication and account ownership, Further reading, Integrations, Main runtime paths, Runtime overview (+27 more)
 
 ### Community 16 - "IntakeWizard.tsx"
-Cohesion: 0.11
-Nodes (18): AssumptionsStrip(), AUTOMATION_OPTIONS, Choice, CONSTRAINT_OPTIONS, HybridChoiceField(), OUTCOME_OPTIONS, SCOPE_OPTIONS, SliderField() (+10 more)
+Cohesion: 0.13
+Nodes (15): AUTOMATION_OPTIONS, Choice, CONSTRAINT_OPTIONS, HybridChoiceField(), OUTCOME_OPTIONS, SCOPE_OPTIONS, SliderField(), AMBITION_MULTIPLIERS (+7 more)
 
 ### Community 17 - "AdvisorCopilot.tsx"
-Cohesion: 0.07
-Nodes (43): public_vedcraft_logo, journeys, LoginPage(), safeReturnTo(), CopilotThread(), SearchToggles(), ModelSetupBanner(), AdrApproval (+35 more)
+Cohesion: 0.10
+Nodes (30): journeys, SearchToggles(), ModelSetupBanner(), AdrApproval, AdvisorCopilot(), chatKey(), Chats, CopilotThread (+22 more)
 
 ### Community 18 - "CopilotThread.tsx"
 Cohesion: 0.07
-Nodes (32): abortRequest(), awaitingApproval(), Chat(), CopilotThreadProps, latestTurn(), readable(), Request, show() (+24 more)
+Nodes (33): abortRequest(), awaitingApproval(), Chat(), CopilotThread(), CopilotThreadProps, latestTurn(), readable(), Request (+25 more)
 
 ### Community 19 - "steps"
 Cohesion: 0.06
@@ -233,9 +228,9 @@ Nodes (19): arcPath(), averageForLayers(), buildGeometry(), DARK_FACTORY_CAPABIL
 Cohesion: 0.10
 Nodes (20): runs-on, steps, jobs, build-and-publish-wiki, name, on, push, workflow_dispatch (+12 more)
 
-### Community 22 - "advisor-memory.ts"
-Cohesion: 0.16
-Nodes (24): GET, getRequest(), POST, postRequest(), PUT, putRequest(), runtime, GET (+16 more)
+### Community 22 - "dark-factory-store.ts"
+Cohesion: 0.24
+Nodes (16): handlePost(), POST, postRequest(), evaluateDarkFactoryCharter(), normalizedScore(), READINESS_LEVELS, DarkFactoryState, DarkFactorySnapshot (+8 more)
 
 ### Community 23 - "compilerOptions"
 Cohesion: 0.07
@@ -246,104 +241,92 @@ Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
 ### Community 25 - "layout.tsx"
-Cohesion: 0.10
-Nodes (28): POST(), runtime, inter, jetbrainsMono, metadata, RootLayout(), spaceGrotesk, metadata (+20 more)
+Cohesion: 0.07
+Nodes (39): public_vedcraft_logo, POST(), runtime, inter, jetbrainsMono, metadata, RootLayout(), spaceGrotesk (+31 more)
 
 ### Community 26 - "FactoryPodDemo.tsx"
-Cohesion: 0.12
-Nodes (13): CopilotThread, DarkFactoryCopilot(), Message, DemoState, departments, OrgUnit, Persona, Pod (+5 more)
+Cohesion: 0.14
+Nodes (12): DemoState, departments, FactoryPodDemo(), OrgUnit, Persona, Pod, Run, seed (+4 more)
 
-### Community 27 - "account-data.ts"
-Cohesion: 0.21
-Nodes (22): ref_node_crypto, DELETE(), handle(), POST(), runtime, scopedId(), Account, databases() (+14 more)
+### Community 27 - "advisor-store.ts"
+Cohesion: 0.15
+Nodes (17): REFERENCE_USE_CASES, USE_CASES, exitJourneyState(), applyReferenceFallback(), presentRecommendationError(), recommendationFailed(), recommendationStarted(), recommendationSucceeded() (+9 more)
 
 ### Community 28 - "Agentic AI Advisor (for Engineering Leaders)"
 Cohesion: 0.11
 Nodes (17): About, Agentic AI Advisor (for Engineering Leaders), AI Agent Assistant & Integrations, AI Software Factory, Core Application, Data & Memory, Enterprise Control Plane Blueprint, Enterprise Reference Architecture Formulation (+9 more)
 
 ### Community 29 - "organization-context/route.ts"
-Cohesion: 0.17
-Nodes (13): handlePost(), maxDuration, POST, postRequest(), requestSchema, runtime, mockSearchFetch, OrganizationResearchResult (+5 more)
+Cohesion: 0.15
+Nodes (15): ref_node_async_hooks, handlePost(), maxDuration, POST, postRequest(), requestSchema, runtime, demo (+7 more)
 
 ### Community 30 - "typesafe-opportunities.ts"
-Cohesion: 0.16
-Nodes (16): AgentSearchCandidate, findPortfolioReviewCases(), FIT_LEVELS, fragments(), IntakeGroup, IntakeNormalizationInput, IntakeNormalizationResult, IntakeOption (+8 more)
+Cohesion: 0.14
+Nodes (18): bodySchema, handlePost(), POST, postRequest(), runtime, AgentSearchCandidate, findPortfolioReviewCases(), FIT_LEVELS (+10 more)
 
 ### Community 31 - "sessionAiKeyHeaders"
-Cohesion: 0.19
-Nodes (17): metadata, FactoryPodDemo(), Workspace, WorkspaceManager(), hasPendingSave(), pendingKey(), SavedWorkspace, saveRemote() (+9 more)
+Cohesion: 0.20
+Nodes (16): metadata, Workspace, WorkspaceManager(), hasPendingSave(), pendingKey(), SavedWorkspace, saveRemote(), snapshot() (+8 more)
 
 ### Community 32 - "workflow-advisor-recommendation.schema.json"
-Cohesion: 0.17
-Nodes (11): additionalProperties, description, $id, required, $schema, title, type, narrative (+3 more)
+Cohesion: 0.11
+Nodes (18): additionalProperties, description, $id, maxLength, minLength, type, properties, narrative (+10 more)
 
 ### Community 33 - "GovernanceDeepDive.tsx"
 Cohesion: 0.22
 Nodes (7): awsPractices, googleCapabilities, GovernanceDeepDive(), identities, lifecycle, pillars, toolkit
 
-### Community 34 - "saved-keys/route.ts"
-Cohesion: 0.20
-Nodes (17): ref_server_only, GET(), runtime, savedKeys(), connection(), PUT(), requestSchema, runtime (+9 more)
+### Community 34 - "getDecisionModelConfig"
+Cohesion: 0.18
+Nodes (14): bodySchema, handlePost(), POST, postRequest(), runtime, bodySchema, group, handlePost() (+6 more)
 
 ### Community 35 - "devDependencies"
 Cohesion: 0.06
 Nodes (32): eslint, eslint-config-next, jiti, devDependencies, eslint, eslint-config-next, jiti, tailwindcss (+24 more)
 
 ### Community 36 - "provider-config.ts"
-Cohesion: 0.15
-Nodes (28): ref_node_child_process, ref_node_os, ref_node_path, GET(), handlePost(), handlePost(), POST, postRequest() (+20 more)
+Cohesion: 0.17
+Nodes (24): dynamic, GET(), runtime, handlePost(), ChatEnvironment, ChatProvider, resolveChatProvider(), DECISION_PROVIDERS (+16 more)
 
-### Community 37 - "DarkFactoryControlsStep.tsx"
-Cohesion: 0.12
-Nodes (17): ArtifactHandoff(), Stage, stageNames, DarkFactoryCharterStep(), DarkFactoryControlsStep(), guardrailOptions, steps, content (+9 more)
+### Community 37 - "DarkFactoryJourneyStep.tsx"
+Cohesion: 0.18
+Nodes (5): Stage, stageNames, content, DarkFactoryJourneyStep(), steps
 
 ### Community 38 - "required"
-Cohesion: 0.12
-Nodes (16): required, businessValue, dept, discovery, feasibility, headline, investBase, kind (+8 more)
+Cohesion: 0.11
+Nodes (18): required, type, baseUseCase, businessValue, dept, discovery, feasibility, headline (+10 more)
 
-### Community 39 - "model-settings-store.ts"
-Cohesion: 0.25
-Nodes (18): SettingsForm(), CONNECTION_IDS, destinationFields(), enteredSecrets(), rowKey(), applySavedKeys(), createSettingsDraft(), draftWithSavedKeys() (+10 more)
-
-### Community 40 - "AdvisorRequest"
-Cohesion: 0.43
-Nodes (3): AdvisorApiService, AdvisorRequest, AdvisorResponse
-
-### Community 41 - "$defs"
-Cohesion: 0.22
-Nodes (9): type, allOf, unevaluatedProperties, $defs, baseUseCase, costUseCase, revenueUseCase, allOf (+1 more)
+### Community 39 - "pod-run/route.ts"
+Cohesion: 0.19
+Nodes (13): ref_node_child_process, ref_node_os, ref_node_path, runAgent(), handlePost(), POST, postRequest(), requestSchema (+5 more)
 
 ### Community 42 - "enum"
 Cohesion: 0.33
 Nodes (6): priorityRating, enum, type, High, Low, Medium
 
 ### Community 44 - "decision-model.ts"
-Cohesion: 0.19
-Nodes (17): createDecisionModel(), destination(), DECISION_PROVIDERS, DecisionModelConfig, defaultDecisionProvider(), Env, fromOpenAiDecisions(), isDecisionModelId() (+9 more)
+Cohesion: 0.21
+Nodes (14): createDecisionModel(), destination(), DecisionModelConfig, Env, fromOpenAiDecisions(), OpenAiAnswer, Question, resolveDecisionConfig() (+6 more)
 
 ### Community 45 - "journey-state.ts"
-Cohesion: 0.16
-Nodes (23): JourneyPersistence(), decodeJourneyPersistence(), encodeJourneyPersistence(), JOURNEY_STEPS, JOURNEY_STORAGE_KEY, JourneyPersistence, journeyStepToTab(), nextJourneyStep() (+15 more)
+Cohesion: 0.17
+Nodes (23): ref_node_test, JourneyPersistence(), decodeJourneyPersistence(), encodeJourneyPersistence(), JOURNEY_STEPS, JOURNEY_STORAGE_KEY, JourneyPersistence, journeyStepToTab() (+15 more)
 
-### Community 46 - "ModelSettingsPanel.tsx"
-Cohesion: 0.09
-Nodes (30): KeyStorageSection(), label(), Props, Credential, graphLabels, IntegrationKey, integrations, providerLabels (+22 more)
+### Community 46 - "saved-keys.ts"
+Cohesion: 0.06
+Nodes (79): GET(), runtime, savedKeys(), connection(), PUT(), requestSchema, runtime, value() (+71 more)
 
-### Community 47 - "assumptionNotes"
-Cohesion: 0.13
-Nodes (15): maxItems, minItems, type, uniqueItems, properties, enum, type, assumptionNotes (+7 more)
+### Community 47 - "properties"
+Cohesion: 0.14
+Nodes (14): properties, enum, type, maxItems, type, uniqueItems, origin, priorityMatches (+6 more)
 
 ### Community 48 - "vercel.json"
 Cohesion: 0.50
 Nodes (3): buildCommand, framework, $schema
 
-### Community 49 - "StackDetail.tsx"
-Cohesion: 0.13
-Nodes (12): CELL_MAP, EfficiencyFramework(), FrameworkCell, getVendorClass(), PILLAR_LABELS, TIER_LABELS, VENDOR_COLORS, RING_CONFIG (+4 more)
-
 ### Community 50 - "ADRWorkspace.tsx"
-Cohesion: 0.12
-Nodes (16): AdrApproval(), find(), parameters, ADRDetail(), EFFORT_CONFIG, IMPACT_CONFIG, ADRWorkspace(), IMPACT_STYLE (+8 more)
+Cohesion: 0.13
+Nodes (15): AdrApproval(), find(), parameters, ADRDetail(), EFFORT_CONFIG, IMPACT_CONFIG, ADRWorkspace(), IMPACT_STYLE (+7 more)
 
 ### Community 51 - "auth0"
 Cohesion: 0.50
@@ -353,93 +336,85 @@ Nodes (3): npx, auth0, @auth0/auth0-mcp-server
 Cohesion: 0.13
 Nodes (14): patterns, actions, minor-and-patch, dependency-name, update-types, update-types, interval, updates (+6 more)
 
-### Community 55 - "priorityMatches"
-Cohesion: 0.25
-Nodes (11): items, maxLength, minLength, type, items, maxItems, type, uniqueItems (+3 more)
+### Community 55 - "steps"
+Cohesion: 0.23
+Nodes (12): items, maxLength, minLength, type, items, steps, items, maxItems (+4 more)
 
 ### Community 57 - "discovery"
 Cohesion: 0.25
 Nodes (8): discovery, additionalProperties, required, type, assumptionNotes, origin, priorityMatches, rationale
 
-### Community 58 - "saved-keys.ts"
-Cohesion: 0.22
-Nodes (16): headerNames(), isConnectionId(), runAsDemo(), context(), decrypt(), encrypt(), fillSavedKeys(), load() (+8 more)
+### Community 58 - "advisor-memory.ts"
+Cohesion: 0.16
+Nodes (24): GET, getRequest(), POST, postRequest(), PUT, putRequest(), runtime, GET (+16 more)
 
 ### Community 62 - "Vedcraft Agentic AI Advisor"
 Cohesion: 0.17
 Nodes (11): Colors, Components, Do's and Don'ts, Elevation & Depth, Layout, Motion & Micro-interaction, Overview, Shapes (+3 more)
 
-### Community 63 - "enum"
-Cohesion: 0.25
-Nodes (8): valueArea, enum, type, Business growth, Customer experience, Marketing, Productivity, Security
+### Community 63 - "$defs"
+Cohesion: 0.13
+Nodes (15): allOf, unevaluatedProperties, $defs, costUseCase, revenueUseCase, valueArea, allOf, unevaluatedProperties (+7 more)
 
-### Community 64 - "getDecisionModelConfig"
-Cohesion: 0.22
-Nodes (12): bodySchema, handlePost(), POST, postRequest(), runtime, bodySchema, handlePost(), POST (+4 more)
+### Community 64 - "assumptionNotes"
+Cohesion: 0.40
+Nodes (5): maxItems, minItems, type, uniqueItems, assumptionNotes
 
 ### Community 65 - "suggestedPlan"
 Cohesion: 0.29
 Nodes (7): const, suggestedPlan, contains, maxItems, minContains, minItems, type
 
-### Community 66 - "properties"
-Cohesion: 0.15
-Nodes (13): oneOf, maxLength, minLength, type, properties, narrative, schemaVersion, useCases (+5 more)
-
-### Community 67 - "record-demo.mjs"
-Cohesion: 0.13
-Nodes (12): ref_node_fs, directory, parsed, url, chat, context, jiti, LAYER_NAMES (+4 more)
+### Community 66 - "useCases"
+Cohesion: 0.33
+Nodes (6): oneOf, useCases, items, maxItems, minItems, type
 
 ### Community 69 - "Security Policy"
 Cohesion: 0.40
 Nodes (4): Reporting a Vulnerability, Security Policy, Supported Versions, What to expect
 
 ### Community 70 - "recommend/route.ts"
-Cohesion: 0.19
-Nodes (11): areas, fraction(), investment(), normalize(), POST, postRequest(), rating(), ratings (+3 more)
+Cohesion: 0.21
+Nodes (10): areas, fraction(), investment(), normalize(), POST, postRequest(), rating(), ratings (+2 more)
 
 ### Community 71 - "chat-budget.test.ts"
-Cohesion: 0.27
-Nodes (7): ref_node_test, boundedHistory(), COMMON, cut(), relevantDecisions(), size(), textOf()
-
-### Community 73 - "web-search.ts"
-Cohesion: 0.22
-Nodes (7): dynamic, runtime, Adapter, ADAPTERS, Hit, WEB_SEARCH_PROVIDERS, WebPage
+Cohesion: 0.29
+Nodes (7): boundedHistory(), COMMON, cut(), fitContext(), relevantDecisions(), size(), textOf()
 
 ### Community 75 - "DarkFactoryCharterStep.tsx"
-Cohesion: 0.22
-Nodes (6): AutonomyLevel, autonomyOptions, constraintOptions, scopeOptions, APP_BASE_PATH, appPath()
+Cohesion: 0.14
+Nodes (20): ArtifactHandoff(), AutonomyLevel, autonomyOptions, constraintOptions, DarkFactoryCharterStep(), scopeOptions, DarkFactoryControlsStep(), guardrailOptions (+12 more)
 
 ### Community 76 - "TypeSafeDecisionTrace.tsx"
-Cohesion: 0.29
-Nodes (7): DecisionTrace(), formatCost(), formatLatency(), percent(), providerLabel(), whole, DecisionTrace
+Cohesion: 0.27
+Nodes (8): DecisionTrace(), formatCost(), formatLatency(), percent(), providerLabel(), whole, isDecisionModelId(), DecisionTrace
 
-### Community 78 - "intake-normalize/route.ts"
-Cohesion: 0.29
-Nodes (7): bodySchema, group, handlePost(), option, POST, postRequest(), runtime
+### Community 78 - "EfficiencyFramework.tsx"
+Cohesion: 0.32
+Nodes (7): CELL_MAP, EfficiencyFramework(), FrameworkCell, getVendorClass(), PILLAR_LABELS, TIER_LABELS, VENDOR_COLORS
 
-### Community 100 - "steps"
-Cohesion: 0.40
-Nodes (5): steps, maxItems, minItems, type, uniqueItems
+### Community 83 - "architecture-fit/route.ts"
+Cohesion: 0.38
+Nodes (6): bodySchema, handlePost(), POST, postRequest(), runtime, evaluateArchitectureFit()
 
 ## Knowledge Gaps
-- **602 isolated node(s):** `npx`, `@auth0/auth0-mcp-server`, `$schema`, `style`, `rsc` (+597 more)
+- **604 isolated node(s):** `npx`, `@auth0/auth0-mcp-server`, `$schema`, `style`, `rsc` (+599 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `dependencies` connect `dependencies` to `PrioritizationMatrix.tsx`, `devDependencies`, `@ai-sdk/azure`, `@opentelemetry/api`, `react-dom`, `zustand`, `@ai-sdk/openai`, `@copilotkit/react-core`, `@opentelemetry/exporter-trace-otlp-http`, `ai`, `@langfuse/tracing`, `@auth0/nextjs-auth0`, `class-variance-authority`, `clsx`, `@neondatabase/serverless`, `next`, `react-markdown`, `recharts`, `remark-gfm`, `tailwind-merge`, `@typesafe-ai/sdk`, `mem0ai`, `@ai-sdk/amazon-bedrock`, `@modelcontextprotocol/sdk`, `neo4j-driver`, `@opentelemetry/sdk-trace-base`, `zod`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
-- **Why does `queryEnterpriseContextGraph()` connect `enterprise-context-graph.ts` to `advisor/chat/route.ts`, `dependencies`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **Why does `dependencies` connect `dependencies` to `PrioritizationMatrix.tsx`, `devDependencies`, `@ag-ui/client`, `@opentelemetry/api`, `react-dom`, `zustand`, `@copilotkit/react-core`, `@opentelemetry/exporter-trace-otlp-http`, `ai`, `@langfuse/tracing`, `@auth0/nextjs-auth0`, `class-variance-authority`, `@neondatabase/serverless`, `next`, `react-markdown`, `recharts`, `remark-gfm`, `@typesafe-ai/sdk`, `mem0ai`, `@ai-sdk/amazon-bedrock`, `@modelcontextprotocol/sdk`, `neo4j-driver`, `@opentelemetry/sdk-trace-base`, `zod`, `@ai-sdk/azure`, `@ai-sdk/openai`, `clsx`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Why does `queryEnterpriseContextGraph()` connect `enterprise-context-graph.ts` to `advisor/chat/route.ts`, `dependencies`, `provider-config.ts`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Why does `falkordb` connect `dependencies` to `enterprise-context-graph.ts`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **What connects `npx`, `@auth0/auth0-mcp-server`, `$schema` to the rest of the system?**
-  _602 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _604 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `enterprise-context-graph.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.13793103448275862 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07781649245063879 - nodes in this community are weakly interconnected._
 - **Should `mock.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.05997778600518327 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05740740740740741 - nodes in this community are weakly interconnected._
 - **Should `env` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._

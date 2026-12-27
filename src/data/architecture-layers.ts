@@ -5,6 +5,7 @@ import type { ArchLayer } from '../types/architecture';
  * Vendor-neutral options only. No brand names.
  * 
  * Each layer maps to 1+ capability maturity layers (maturityRefs).
+ * adrRefs lists the ADRs shown for the layer in the generated diagram, most relevant first.
  * Options carry impliedLevel (1-5) = maturity required to implement.
  */
 
@@ -14,6 +15,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Data Sources & Ingestion',
     purpose: 'Where data enters the system',
     maturityRefs: ['06', '08'],
+    adrRefs: ['06'],
     options: [
       {
         id: 'api-first',
@@ -50,6 +52,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Unified Data Platform',
     purpose: 'Central system of context and reference',
     maturityRefs: ['08'],
+    adrRefs: ['36', '30'],
     options: [
       {
         id: 'data-warehouse',
@@ -72,6 +75,13 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         impliedLevel: 4,
         tradeoffs: ['Best of both worlds', 'Platform complexity', 'Higher cost'],
       },
+      {
+        id: 'live-state-store',
+        label: 'Live State Store',
+        description: 'Current state of key business entities, updated by events',
+        impliedLevel: 4,
+        tradeoffs: ['Near-real-time', 'Needs event backbone', 'Another governed copy'],
+      },
     ],
   },
   {
@@ -79,6 +89,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Identity & Unification',
     purpose: 'Resolve entities across sources',
     maturityRefs: ['07', '08'],
+    adrRefs: ['29', '38'],
     options: [
       {
         id: 'deterministic',
@@ -108,6 +119,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Knowledge Layer',
     purpose: 'Structured understanding of data',
     maturityRefs: ['04', '07'],
+    adrRefs: ['29', '35', '27'],
     options: [
       {
         id: 'keyword-search',
@@ -130,6 +142,27 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         impliedLevel: 4,
         tradeoffs: ['Explainability', 'Graph query complexity', 'Maintenance'],
       },
+      {
+        id: 'semantic-layer',
+        label: 'Semantic Layer',
+        description: 'Shared metric and business-term definitions for agents and reports',
+        impliedLevel: 3,
+        tradeoffs: ['Consistent answers', 'Needs business owners', 'Upfront modelling'],
+      },
+      {
+        id: 'ontology',
+        label: 'Business Ontology',
+        description: 'Owned model of entities, relationships and rules',
+        impliedLevel: 4,
+        tradeoffs: ['Shared meaning', 'Cross-domain agreement', 'Ongoing stewardship'],
+      },
+      {
+        id: 'agent-memory',
+        label: 'Governed Interaction Memory',
+        description: 'Past interactions and decisions, with retention and access rules',
+        impliedLevel: 4,
+        tradeoffs: ['Continuity across sessions', 'Privacy obligations', 'Stale memories'],
+      },
     ],
   },
   {
@@ -137,6 +170,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Process & Enrich',
     purpose: 'Transform raw data into structured insights',
     maturityRefs: ['08'],
+    adrRefs: ['37', '31'],
     options: [
       {
         id: 'document-ai',
@@ -159,6 +193,13 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         impliedLevel: 4,
         tradeoffs: ['Rich metadata', 'Model cost', 'Latency'],
       },
+      {
+        id: 'expert-knowledge-capture',
+        label: 'Expert Knowledge Capture',
+        description: 'Unwritten know-how recorded from experts and corrections, then reviewed',
+        impliedLevel: 3,
+        tradeoffs: ['Handles real exceptions', 'Expert time', 'Needs review and expiry'],
+      },
     ],
   },
   {
@@ -166,6 +207,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Governance & Security',
     purpose: 'Control access, classify data, ensure compliance',
     maturityRefs: ['09'],
+    adrRefs: ['02'],
     options: [
       {
         id: 'tag-based-acl',
@@ -195,6 +237,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'AI Models & Analytics',
     purpose: 'Generate predictions, insights, inferences',
     maturityRefs: ['03'],
+    adrRefs: ['10'],
     options: [
       {
         id: 'generative-ai',
@@ -224,6 +267,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Agentic Reasoning Engine',
     purpose: 'Orchestrate agent behavior and decision-making',
     maturityRefs: ['03', '05'],
+    adrRefs: ['32', '39', '18'],
     options: [
       {
         id: 'deterministic-workflows',
@@ -246,6 +290,13 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         impliedLevel: 3,
         tradeoffs: ['Balanced', 'Dual maintenance', 'Good debuggability'],
       },
+      {
+        id: 'intent-context-assembly',
+        label: 'Intent-Driven Context Assembly',
+        description: 'Select sources, memory and live state for each task within a token budget',
+        impliedLevel: 4,
+        tradeoffs: ['Relevant context', 'Intent errors', 'Per-intent testing'],
+      },
     ],
   },
   {
@@ -253,6 +304,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Agent Types & Registry',
     purpose: 'Define agent capabilities and lifecycle',
     maturityRefs: ['05', '06'],
+    adrRefs: ['17'],
     options: [
       {
         id: 'autonomous-agents',
@@ -282,6 +334,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Model Gateway & Providers',
     purpose: 'Route LLM requests to providers',
     maturityRefs: ['02'],
+    adrRefs: ['07'],
     options: [
       {
         id: 'single-provider',
@@ -311,6 +364,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Security & Trust Layer',
     purpose: 'Defend against AI-specific attacks',
     maturityRefs: ['09'],
+    adrRefs: ['15'],
     options: [
       {
         id: 'input-sanitization',
@@ -340,6 +394,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Integration & Actions',
     purpose: 'Connect agents to external systems',
     maturityRefs: ['06'],
+    adrRefs: ['19'],
     options: [
       {
         id: 'webhooks',
@@ -369,6 +424,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Headless Client Experiences',
     purpose: 'Where users interact with the system',
     maturityRefs: ['01'],
+    adrRefs: ['33'],
     options: [
       {
         id: 'chat-interfaces',
@@ -391,6 +447,13 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         impliedLevel: 4,
         tradeoffs: ['Full control', 'Development cost', 'Maintenance burden'],
       },
+      {
+        id: 'embedded-assistants',
+        label: 'Embedded in Existing Tools',
+        description: 'Agents and approvals inside the applications people already use',
+        impliedLevel: 3,
+        tradeoffs: ['Fast adoption', 'Host app limits', 'Varied experience'],
+      },
     ],
   },
   {
@@ -398,6 +461,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Observability & Testing',
     purpose: 'Monitor, debug, and improve agents',
     maturityRefs: ['10', '11'],
+    adrRefs: ['34', '28'],
     options: [
       {
         id: 'agent-analytics',
@@ -420,6 +484,22 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         impliedLevel: 4,
         tradeoffs: ['Quality assurance', 'Test maintenance', 'Complexity'],
       },
+      {
+        id: 'outcome-scorecards',
+        label: 'Business Outcome Scorecards',
+        description: 'Baseline, target, owner and unit cost for each use case',
+        impliedLevel: 3,
+        tradeoffs: ['Proves value', 'Needs a baseline', 'Attribution effort'],
+      },
     ],
   },
 ];
+
+/** Planes that group the layers in the generated reference architecture. */
+export const ARCHITECTURE_PLANES = [
+  { num: '1', title: 'Intent & Governance', label: ['Intent &', 'Governance'], subtitle: 'Guardrails, policy and trust by design', layers: ['06', '11'], color: 'var(--color-primary)' },
+  { num: '2', title: 'Enterprise Factory Control Plane', label: ['Factory Control', 'Plane'], subtitle: 'Model routing, intelligence and observability', layers: ['10', '07', '14'], color: 'var(--color-success)' },
+  { num: '3', title: 'Agent & Deterministic Service Mesh', label: ['Agent & Service', 'Mesh'], subtitle: 'Coordinate agents, services and actions', layers: ['08', '09', '12'], color: '#6b60bd' },
+  { num: '4', title: 'Context & Memory Plane', label: ['Context &', 'Memory Plane'], subtitle: 'Shared meaning, live state and durable memory', layers: ['01', '02', '03', '04', '05'], color: '#1686a7' },
+  { num: '5', title: 'Interaction & Outcomes Plane', label: ['Interaction &', 'Outcomes'], subtitle: 'Oversight and proven results', layers: ['13'], color: 'var(--color-warning)' },
+] as const;

@@ -304,7 +304,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Agent Types & Registry',
     purpose: 'Define agent capabilities and lifecycle',
     maturityRefs: ['05', '06'],
-    adrRefs: ['17'],
+    adrRefs: ['17', '41'],
     options: [
       {
         id: 'autonomous-agents',
@@ -364,7 +364,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
     name: 'Security & Trust Layer',
     purpose: 'Defend against AI-specific attacks',
     maturityRefs: ['09'],
-    adrRefs: ['15'],
+    adrRefs: ['15', '40'],
     options: [
       {
         id: 'input-sanitization',

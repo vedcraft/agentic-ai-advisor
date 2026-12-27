@@ -4,6 +4,7 @@ import { neon } from '@neondatabase/serverless';
 import { MemoryClient } from 'mem0ai';
 import { scopedId } from '@/lib/scoped-id';
 import { database } from './workspace-snapshots';
+import { isDemoSession } from './demo/session';
 
 type Sql = ReturnType<typeof neon<false, false>>;
 const APP_DATABASE = 'Application database';
@@ -66,7 +67,8 @@ async function deleteMemory(subject: string, options: DataRequestOptions): Promi
   const store = 'Mem0 memory';
   try {
     const { scopes, keyIds } = await memoryScopes(subject, options.clientIds);
-    const clients = memoryClients(options.mem0ApiKey);
+    // A demo account records no Mem0 identity, so Mem0 is only called for one used before it became a demo.
+    const clients = !keyIds.length && await isDemoSession() ? [] : memoryClients(options.mem0ApiKey);
     const sql = await database();
     for (const { id, mem0 } of clients) {
       // Never call deleteAll without a userId: an unfiltered call targets other people's memories.
@@ -153,7 +155,8 @@ async function exportMemory(subject: string, options: DataRequestOptions) {
   const warnings: string[] = [];
   try {
     const { scopes, keyIds } = await memoryScopes(subject, options.clientIds);
-    const clients = memoryClients(options.mem0ApiKey);
+    // A demo account records no Mem0 identity, so Mem0 is only called for one used before it became a demo.
+    const clients = !keyIds.length && await isDemoSession() ? [] : memoryClients(options.mem0ApiKey);
     if (keyIds.some((keyId) => !clients.some((client) => client.id === keyId))) warnings.push('Memory saved with your own Mem0 key is missing. Enter that key in Settings and download again.');
     for (const { mem0 } of clients) {
       for (const userId of scopes) {

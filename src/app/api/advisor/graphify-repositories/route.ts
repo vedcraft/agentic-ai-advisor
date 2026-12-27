@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { graphConfig, listGraphifyRepositories } from '@/services/enterprise-context-graph';
 import { withSavedKeys } from '@/services/saved-keys';
+import { isDemo } from '@/services/demo/context';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function getRequest(request: NextRequest) {
+  if (isDemo()) return NextResponse.json({ repositories: [] });
   const config = graphConfig(process.env, {
     provider: 'graphify',
     mcpUrl: request.headers.get('x-ecg-mcp-url') || undefined,

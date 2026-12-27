@@ -1,10 +1,13 @@
 import 'server-only';
 import { TypeSafeClient } from '@typesafe-ai/sdk';
+import { isDemo } from './demo/context';
+import { DEMO_DECISION_MODEL, mockDecision } from './demo/mock';
 import { DECISION_PROVIDERS, fromOpenAiDecisions, resolveDecisionConfig, toOpenAiDecisions, type DecisionModelConfig, type SystemOneInput, type SystemOneResult } from './decision-providers';
 
 export type { DecisionModelConfig, DecisionModelId } from './decision-providers';
 
 export function getDecisionModelConfig(headers: Headers): DecisionModelConfig {
+  if (isDemo()) return { provider: 'jev', apiKey: 'demo', model: DEMO_DECISION_MODEL };
   return resolveDecisionConfig(headers, process.env);
 }
 
@@ -24,6 +27,7 @@ function destination(config: DecisionModelConfig): { url: string; headers: Recor
 }
 
 export function createDecisionModel(config: DecisionModelConfig): { systemOne(input: SystemOneInput): Promise<SystemOneResult> } {
+  if (isDemo()) return { systemOne: async (input) => mockDecision(input) };
   if (config.provider === 'jev') {
     const client = new TypeSafeClient({ logLevel: 'warn', apiKey: config.apiKey });
     return { systemOne: (input) => client.systemOne(input as Parameters<TypeSafeClient['systemOne']>[0]) as unknown as Promise<SystemOneResult> };

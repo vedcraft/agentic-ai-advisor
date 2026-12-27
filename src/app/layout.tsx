@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import './globals.css';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { auth0 } from '@/lib/auth0';
+import { isDemoSession } from '@/services/demo/session';
 import { ConsentGate } from '@/components/legal/ConsentGate';
 import { CONSENT_COOKIE, hasAcceptedTerms } from '@/lib/consent';
 
@@ -67,11 +68,12 @@ export default async function RootLayout({
 }>) {
   const session = await auth0.getSession();
   const accepted = !session || await hasAcceptedTerms(session.user.sub, (await cookies()).get(CONSENT_COOKIE)?.value);
+  const demo = Boolean(session) && await isDemoSession();
   return (
     // Font variables go on <html>: the theme tokens in globals.css resolve them at :root.
     <html lang="en" data-account={session?.user.sub} className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="antialiased">
-        {session?.user && <AppHeader account={session.user.name || session.user.email} />}
+        {session?.user && <AppHeader account={session.user.name || session.user.email} demo={demo} />}
         <ConsentGate accepted={accepted}>{children}</ConsentGate>
       </body>
     </html>

@@ -404,25 +404,25 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
 
         {!isStepOne && <SharedKeyNotice className="mt-5" />}
         {generationError && <p role="alert" className="mt-5 rounded-lg bg-[var(--color-primary-bg)] px-4 py-3 text-xs text-[var(--color-primary)]">{generationError}</p>}
-        <div className="mt-[38px] flex flex-col gap-4 border-t border-[var(--color-border-light)] pt-[22px] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-[38px] flex flex-col gap-4 border-t border-[var(--color-border-light)] pt-[22px] max-sm:pb-16 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-xs text-[var(--color-text-muted)]">{footerNote}</div>
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             {isStepOne ? (
               <button
                 type="button"
                 onClick={() => setIntakeStep(1)}
                 className="rounded-full border-0 bg-[var(--color-primary)] px-[30px] py-3 font-[family-name:var(--font-heading)] text-sm font-semibold text-white shadow-[0_6px_18px_rgba(var(--color-signal-rgb),0.28)] transition-colors hover:bg-[var(--color-signal-dark)]"
               >
-                Continue
+                Next step →
               </button>
             ) : (
               <>
                 <button
                   type="button"
                   onClick={() => setIntakeStep(0)}
-                  className="rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-[26px] py-3 font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-alt)]"
+                  className="rounded-full border border-[var(--color-border)] bg-[var(--color-card)] max-sm:order-last px-[26px] py-3 font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-alt)]"
                 >
-                  Back
+                  ← Back
                 </button>
                 <button
                   type="button"
@@ -437,7 +437,7 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
                   onClick={onComplete ?? buildAdvisor}
                   className="rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-7 py-3 font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-text-primary)]"
                 >
-                  Continue with reference cases
+                  Next step with reference cases
                 </button>
               </>
             )}

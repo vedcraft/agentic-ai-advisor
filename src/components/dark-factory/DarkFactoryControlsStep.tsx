@@ -71,7 +71,7 @@ export function DarkFactoryControlsStep() {
         <ArtifactHandoff stage={3} />
         <div className="mt-7 flex flex-col gap-3 border-t border-[var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
           <Link href="/dark-factory/pilots" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold">← Back to design</Link>
-          <div className="flex flex-col gap-2 sm:items-end"><span className="text-[10px] text-[var(--color-text-muted)]">Save status: {persistenceStatus}</span><button type="button" onClick={() => void continueToArchitecture()} disabled={persistenceStatus === 'saving' || !buildPlan.trim() || !plannedFiles.trim() || !proofTests.trim()} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Accept plan and continue →</button></div>
+          <div className="flex flex-col gap-2 sm:items-end"><span className="text-[10px] text-[var(--color-text-muted)]">Save status: {persistenceStatus}</span><button type="button" onClick={() => void continueToArchitecture()} disabled={persistenceStatus === 'saving' || !buildPlan.trim() || !plannedFiles.trim() || !proofTests.trim()} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Accept plan · Next step →</button></div>
         </div>
       </section>
       <DarkFactoryCopilot />

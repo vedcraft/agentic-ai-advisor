@@ -44,6 +44,7 @@ Route handlers under `src/app/api` handle HTTP concerns: validate and bound inpu
 | `/api/advisor/graphify-repositories` | List configured Graphify repositories |
 | `/api/advisor/provider-config` and `/api/advisor/integration-status` | Report safe provider readiness metadata |
 | `/api/dark-factory/*` | Evaluate charters, use memory, and run software-factory POD operations |
+| `/api/workspaces` | List the account's saved advisor workspaces |
 | `/api/workspaces/[workspaceId]` | Load or save account-scoped advisor/factory snapshots |
 
 The concrete route files are under `src/app/api`; API details may change with the implementation.

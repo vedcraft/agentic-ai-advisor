@@ -25,7 +25,22 @@ export async function readWorkspace(clientId: string, kind: WorkspaceKind, overr
   const sql = await database(overrideUrl);
   if (!sql) return null;
   const rows = await sql.query('SELECT snapshot FROM workspaces WHERE id=$1::uuid AND owner_user_id=$2::uuid', [id, owner]);
-  return (rows[0]?.snapshot as Record<string, unknown> | undefined) ?? null;
+  const snapshot = (rows[0]?.snapshot as Record<string, unknown> | undefined) ?? null;
+  // Workspaces saved before the dashboard listed them have no clientId. Add it when one is opened.
+  if (snapshot && kind === 'advisor' && !snapshot.clientId) {
+    await sql.query("UPDATE workspaces SET snapshot=snapshot||jsonb_build_object('clientId',$3::text) WHERE id=$1::uuid AND owner_user_id=$2::uuid", [id, owner, clientId.toLowerCase()]).catch(() => undefined);
+  }
+  return snapshot;
+}
+
+/** List the account's advisor workspaces. The row ID is a one-way hash, so only those that store their clientId can be opened. */
+export async function listWorkspaces(overrideUrl?: string): Promise<{ id: string; name: string; industry: string }[]> {
+  const { owner } = await accountScope('advisor', '');
+  const sql = await database(overrideUrl);
+  if (!sql) return [];
+  const rows = await sql.query(`SELECT snapshot->>'clientId' AS id, snapshot->'advisor'->>'orgName' AS name, snapshot->'advisor'->>'industry' AS industry
+    FROM workspaces WHERE owner_user_id=$1::uuid AND kind='advisor' AND snapshot->>'clientId' IS NOT NULL ORDER BY updated_at DESC LIMIT 100`, [owner]);
+  return rows.map((row) => ({ id: row.id, name: row.name || 'Untitled workspace', industry: row.industry || 'Generic' }));
 }
 
 /** The journey step and any finished AI run that a snapshot shows, for the event history. */
@@ -45,7 +60,7 @@ export async function writeWorkspace(clientId: string, kind: WorkspaceKind, snap
   const { id, owner, subject } = await accountScope(kind, clientId.toLowerCase());
   const sql = await database(overrideUrl);
   if (!sql) throw new Error('Database is not configured.');
-  const data = JSON.stringify(snapshot);
+  const data = JSON.stringify(kind === 'advisor' ? { ...snapshot, clientId: clientId.toLowerCase() } : snapshot);
   const { step, run } = snapshotEvents(kind, snapshot);
   const queries = [
     sql.query('INSERT INTO users(id,auth_subject) VALUES ($1::uuid,$2) ON CONFLICT (id) DO NOTHING', [owner, subject]),

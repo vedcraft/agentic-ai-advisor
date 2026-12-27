@@ -240,6 +240,7 @@ Users can opt in to saving keys. `connections.ts` defines what can be saved and 
 | `/api/advisor/provider-config` | Return safe provider readiness metadata | `provider-config` |
 | `/api/advisor/saved-keys` | Save or remove the user's encrypted keys; never returns one | `saved-keys` |
 | `/api/advisor/integration-status` | Return non-secret integration status | provider and graph configuration |
+| `/api/workspaces` | List the account's saved advisor workspaces | `workspace-snapshots` |
 | `/api/workspaces/[workspaceId]` | Load and save advisor or factory snapshots | `workspace-snapshots` |
 | `/api/workspaces/[workspaceId]/chat` | Load and save chat histories | `conversation-history` and `workspace-snapshots` |
 | `/api/dark-factory/*` | Run factory charter, memory, and POD operations | dark factory services |

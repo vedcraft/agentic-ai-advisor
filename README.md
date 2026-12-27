@@ -118,54 +118,21 @@ A dedicated target operating architecture view for discovering, governing, and i
 
 ## Getting Started
 
-### Setup Env Vars
+### Set up environment variables
 
-Use Node.js 24.x and Yarn Classic. Copy the example file, then set the values below:
+Use Node.js 24.x and Yarn Classic.
 
 ```bash
 cp .env.example .env
 ```
 
-At minimum, configure Auth0 so the app can authenticate locally:
+- **Sign-in (required):** `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`
+- **AI chat and recommendations:** `AI_PROVIDER` (defaults to OpenAI) and that provider's key, for example `OPENAI_API_KEY`
+- **Saved workspaces:** `DATABASE_URL`, then run `yarn db:migrate` (otherwise browser local storage is used)
 
-| Variable | Local value |
-| :--- | :--- |
-| `APP_BASE_URL` | `http://localhost:3000` |
-| `AUTH0_DOMAIN` | Your Auth0 tenant domain, for example `your-tenant.us.auth0.com` |
-| `AUTH0_CLIENT_ID` | Client ID for an Auth0 Regular Web Application |
-| `AUTH0_CLIENT_SECRET` | Client secret for that application |
-| `AUTH0_SECRET` | A long random value used to encrypt the session cookie |
+In your Auth0 Regular Web Application, allow `http://localhost:3000/auth/callback` as a callback URL, and `http://localhost:3000` as a logout URL and web origin.
 
-In the Auth0 application settings, allow `http://localhost:3000/auth/callback` as a callback URL and `http://localhost:3000` as a logout URL and web origin. Keep these credentials in `.env`; do not commit the file.
-
-To use AI chat and generated recommendations, configure one model provider. The app defaults to OpenAI when `AI_PROVIDER` is blank:
-
-```dotenv
-AI_PROVIDER=openai
-OPENAI_API_KEY=your-openai-api-key
-# Optional; defaults to gpt-4.1-mini
-OPENAI_MODEL_ID=gpt-4.1-mini
-```
-
-Alternatively, set `AI_PROVIDER` to `gemini`, `azure-openai`, or `bedrock` and provide the matching credentials in `.env.example`. Azure OpenAI needs `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, and `AZURE_OPENAI_DEPLOYMENT`. Gemini needs `GOOGLE_GENERATIVE_AI_API_KEY`. Bedrock needs a model ID, AWS credentials, and `AWS_REGION` (or `AWS_DEFAULT_REGION`). You can also enter provider credentials in the app's AI settings.
-
-`groq` and `openrouter` are also supported through `GROQ_API_KEY` and `OPENROUTER_API_KEY`; with `AI_PROVIDER` blank, one of them is used when no OpenAI, Azure OpenAI or Gemini key is set. A server key for either is shared by all signed-in users: the app labels it experimental, free and limited, encourages users to add their own key, and fixes the model to `GROQ_MODEL_ID` (default `openai/gpt-oss-120b`) or `OPENROUTER_MODEL_ID` (default `openai/gpt-4.1-mini`). The app does not meter usage itself, so set spend or rate limits in the provider's console. Users who add their own key can choose from a short model list in Settings.
-
-Decision models power ranking and contextual guidance. Choose one with `DECISION_PROVIDER` or in Settings: `jev` (`TYPESAFE_API_KEY`), `microsoft-decision-1`, `openrouter` (`OPENROUTER_API_KEY`, default model `perplexity/pplx-decider-v1.3:free`), `openai` (`gpt-6-luna`), `perplexity` (`PERPLEXITY_API_KEY`), `cloudflare` (Clef; `CLOUDFLARE_AI_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`) or `vercel` (`liquid/d1`; `AI_GATEWAY_API_KEY`). OpenRouter's `:free` endpoints have daily request caps and are not meant for heavy production traffic.
-
-All other variables in `.env.example` enable optional features: database-backed workspace persistence (`DATABASE_URL`), Mem0 memory, Tavily research, decision models, context graph integrations, and observability. Without `DATABASE_URL`, workspaces use browser local storage.
-
-### User API keys
-
-Keys that users enter in Settings stay in their browser session by default and are cleared on reload. To let users also save keys to their account, set both `DATABASE_URL` and `API_KEY_ENCRYPTION_KEY`, then run `yarn db:migrate`:
-
-```bash
-openssl rand -base64 32
-```
-
-Users opt in from Settings after reading a security notice. Keys are encrypted with AES-256-GCM, under a key derived for each user, and stored in `user_api_keys`. They are never returned to the browser: the server fills them in when a request needs them, always with the provider and endpoint they were saved for. Neon connection URLs are never saved. Users can remove saved keys in Settings, and deleting account data removes them too.
-
-Keep `API_KEY_ENCRYPTION_KEY` in your host's secret store, not beside the database backups: whoever holds both can read every saved key. If it is lost, users must enter their keys again. To rotate it, put the new key first and keep the old one after a comma; a saved key moves to the new one the next time its user saves Settings.
+Everything else is optional. See [Configuration](docs/wiki/Configuration.md) for model and decision providers, saved user API keys, memory, context graphs and observability.
 
 ### Terms, privacy and data deletion
 

@@ -2,6 +2,8 @@ import 'server-only';
 import { accountScope } from '@/lib/account-scope';
 import { MemoryClient } from 'mem0ai';
 import { recordMemoryScope } from './account-data';
+import { isDemo } from './demo/context';
+import { demoRecall, demoRemember } from './demo/memory';
 import type { RetrievedMemoryInsight } from '@/types';
 
 const APP_ID = 'agentic-ai-advisor';
@@ -27,6 +29,7 @@ async function memoryUserId(scope: string, overrideKey: string | undefined, requ
 
 const projectChecks = new Map<string, Promise<MemoryRecallResult['status']>>();
 async function projectStatus(overrideKey?: string, overrideProjectId?: string): Promise<MemoryRecallResult['status']> {
+  if (isDemo()) return 'ready';
   const apiKey = overrideKey?.trim() || process.env.MEM0_API_KEY?.trim();
   if (!apiKey) return 'disabled';
   const expected = overrideProjectId?.trim() || process.env.MEM0_PROJECT_ID?.trim();
@@ -61,6 +64,7 @@ function normalize(response: { results?: Array<{ id: string; memory?: string; da
 }
 
 export async function listWorkspaceMemory(scope: string, overrideKey?: string, overrideProjectId?: string): Promise<MemoryRecallResult> {
+  if (isDemo()) return { status: 'ready', insights: await demoRecall(scope) };
   const status = await projectStatus(overrideKey, overrideProjectId);
   if (status !== 'ready') return { status, insights: [] };
   const mem0 = client(overrideKey);
@@ -76,6 +80,7 @@ export async function listWorkspaceMemory(scope: string, overrideKey?: string, o
 }
 
 export async function recallMemory(scope: string, query: string, overrideKey?: string, overrideProjectId?: string, fallbackToRecent = true): Promise<RetrievedMemoryInsight[]> {
+  if (isDemo()) return demoRecall(scope);
   if (await projectStatus(overrideKey, overrideProjectId) !== 'ready') return [];
   const mem0 = client(overrideKey);
   if (!mem0 || !scope || !query) return [];
@@ -95,6 +100,7 @@ export async function recallMemory(scope: string, query: string, overrideKey?: s
 }
 
 export async function rememberMemory(scope: string, content: string, agentId = 'advisor', overrideKey?: string, overrideProjectId?: string, infer = true): Promise<boolean> {
+  if (isDemo()) return demoRemember(scope, content);
   if (await projectStatus(overrideKey, overrideProjectId) !== 'ready') return false;
   const mem0 = client(overrideKey);
   if (!mem0 || !scope || !content) return false;

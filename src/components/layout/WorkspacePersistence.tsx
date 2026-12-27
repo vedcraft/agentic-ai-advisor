@@ -51,7 +51,8 @@ async function saveRemote(id: string, data: string) {
   } catch { /* Retry from the local copy on the next visit. */ }
 }
 
-export function WorkspacePersistence({ startUseCaseJourney = false }: { startUseCaseJourney?: boolean }) {
+/** `readOnly` loads the saved workspace into the store without ever writing one. */
+export function WorkspacePersistence({ startUseCaseJourney = false, readOnly = false }: { startUseCaseJourney?: boolean; readOnly?: boolean }) {
   const remoteChecked = useRef(false);
   useEffect(() => {
     remoteChecked.current = false;
@@ -75,11 +76,12 @@ export function WorkspacePersistence({ startUseCaseJourney = false }: { startUse
         const response = await fetch('/api/workspaces/' + id + '?kind=advisor', { headers: sessionAiKeyHeaders('storage') });
         if (!active) return;
         if (!response.ok && response.status !== 404) return;
-        const body = response.ok ? await response.json() as { snapshot?: SavedWorkspace } : {};
+        const body = response.ok ? await response.json() as { snapshot?: SavedWorkspace; seeded?: boolean } : {};
         if (!active) return;
         remoteChecked.current = true;
-        if (response.status === 404 || hasPendingSave(id)) {
-          void saveRemote(id, JSON.stringify(snapshot()));
+        // A seeded demo scenario replaces the defaults, even if the page already marked them as unsaved.
+        if (!body.seeded && (response.status === 404 || hasPendingSave(id))) {
+          if (!readOnly) void saveRemote(id, JSON.stringify(snapshot()));
           return;
         }
         if (body.snapshot?.advisor) hydrate(id, body.snapshot.advisor);
@@ -88,9 +90,10 @@ export function WorkspacePersistence({ startUseCaseJourney = false }: { startUse
     };
     void load();
     return () => { active = false; };
-  }, [startUseCaseJourney]);
+  }, [startUseCaseJourney, readOnly]);
 
   useEffect(() => {
+    if (readOnly) return;
     let last = '';
     let timer: ReturnType<typeof setTimeout> | undefined;
     const persist = (edited = true) => {
@@ -119,6 +122,6 @@ export function WorkspacePersistence({ startUseCaseJourney = false }: { startUse
     });
     persist(false);
     return () => { clearTimeout(timer); unsubscribeAdvisor(); unsubscribeArchitecture(); unsubscribeSettings(); };
-  }, []);
+  }, [readOnly]);
   return null;
 }

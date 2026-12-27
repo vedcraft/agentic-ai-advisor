@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { DarkFactoryPersistence, saveDarkFactoryWorkspace } from './DarkFactoryPersistence';
 import { darkFactorySnapshot, useDarkFactoryStore } from '@/store/dark-factory-store';
 import { useAdvisorStore } from '@/store/advisor-store';
+import { WorkspacePersistence } from '@/components/layout/WorkspacePersistence';
 import { useScreenFields } from '@/store/screen-fields-store';
 import { toggleTo } from '@/services/screen-fields';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
@@ -86,6 +87,8 @@ export function DarkFactoryCharterStep() {
   return (
     <main className="min-h-screen bg-[var(--color-surface)] text-[var(--color-text-primary)]">
       <DarkFactoryPersistence />
+      {/* Loads the advisor's use cases when this page is opened directly. */}
+      <WorkspacePersistence readOnly />
       <header className="border-b border-[#2A2A2A] bg-black px-5 py-4 text-white sm:px-8">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4">
           <div>

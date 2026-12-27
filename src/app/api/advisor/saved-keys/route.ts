@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth0 } from '@/lib/auth0';
 import { CONNECTION_IDS, isConnectionId, rowConnection, secretFields, settingFields, type ConnectionId, type ConnectionValues } from '@/services/connections';
+import { isDemoSession } from '@/services/demo/session';
 import { SavedKeyError, listSavedKeys, savedKeysAvailable, updateSavedKeys } from '@/services/saved-keys';
 
 export const runtime = 'nodejs';
@@ -24,6 +25,8 @@ export async function PUT(request: NextRequest) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   // The validation details could repeat a key, so they are not returned.
   if (!parsed.success) return NextResponse.json({ error: 'A key or setting is too long or has unsupported characters.' }, { status: 400 });
+  // Removing stays possible, so a key saved before demo mode is not stuck.
+  if (Object.values(parsed.data.save).some(Boolean) && await isDemoSession()) return NextResponse.json({ error: 'Saving keys is off in demo mode.' }, { status: 403 });
   try {
     await updateSavedKeys(session.user.sub, parsed.data.save as Partial<Record<ConnectionId, ConnectionValues>>, parsed.data.remove);
     return NextResponse.json(await listSavedKeys(session.user.sub), { headers: { 'Cache-Control': 'no-store' } });

@@ -10,6 +10,8 @@ import { openProgress } from '@/services/chat-progress';
 import { finishAnswer, safeLength } from '@/services/answer-stream';
 import { boundedHistory, fitContext, relevantDecisions } from '@/services/chat-budget';
 import { resolveChatProvider } from '@/services/chat-provider';
+import { isDemo } from '@/services/demo/context';
+import { demoChat } from '@/services/demo/chat';
 import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
 import { graphConfig, graphConfigured, knowledgeBaseConfig, queryEnterpriseContextGraph, type GraphProvider } from '@/services/enterprise-context-graph';
 import { observe, observeRequest } from '@/services/observability';
@@ -90,6 +92,11 @@ async function handlePost(request: NextRequest, body: ChatBody, respond: (respon
   if (!question) { respond(NextResponse.json({ error: 'Enter a question.' }, { status: 400 })); return ''; }
   const scope = read(body?.scope, 100);
   if (!scope) { respond(NextResponse.json({ error: 'Open a workspace before chatting.' }, { status: 400 })); return ''; }
+  if (isDemo()) {
+    const turn = await demoChat({ threadId: read(body?.threadId, 100) || scope, runId: read(body?.runId, 100) || crypto.randomUUID(), question, scope, knowledgeBase: body?.knowledgeBase === true, webSearch: body?.webSearch === true, factory: body?.experience === 'factory' }, openStream(scope));
+    respond(turn.response);
+    return turn.answer;
+  }
   // Groq's on-demand tier allows few tokens a minute (8,000 for gpt-oss-120b), so it gets a smaller request.
   let tight = false;
   try {

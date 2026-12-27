@@ -4,6 +4,8 @@ import { neon } from '@neondatabase/serverless';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { scopedId } from '@/lib/scoped-id';
+import { runAsDemo } from './demo/context';
+import { isDemoSession } from './demo/session';
 import { WEB_SEARCH_IDS, type WebSearchProvider } from './web-search';
 import { SAVED_KEYS_HEADER, connectionHeaders, destinationFields, enteredSecrets, headerNames, isConnectionId, rowConnection, rowKey, secretFields, settingFields, variantField, type ConnectionId, type ConnectionValues, type SavedKeys } from './connections';
 
@@ -178,9 +180,21 @@ async function fillSavedKeys(request: NextRequest, references: string): Promise<
   return new NextRequest(request.url, { method: request.method, headers, body, signal: request.signal });
 }
 
+/** The request without any key, endpoint or tracing header the browser sent. */
+async function withoutKeys(request: NextRequest): Promise<NextRequest> {
+  const headers = new Headers(request.headers);
+  for (const name of [...headers.keys()]) if (name.startsWith('x-') && !name.startsWith('x-forwarded')) headers.delete(name);
+  headers.set('x-observability-provider', 'none');
+  headers.delete('content-length');
+  const body = request.method === 'GET' ? undefined : await request.text();
+  return new NextRequest(request.url, { method: request.method, headers, body, signal: request.signal });
+}
+
 /** Let a route use the caller's saved keys. The handler sees them as if the browser had sent them. */
 export function withSavedKeys(handler: (request: NextRequest) => Promise<Response>) {
   return async (request: NextRequest): Promise<Response> => {
+    // Every AI route passes through here. A demo account's keys are dropped and paid calls are simulated.
+    if (await isDemoSession()) return runAsDemo(async () => handler(await withoutKeys(request)));
     const references = request.headers.get(SAVED_KEYS_HEADER);
     if (!references) return handler(request);
     let filled: NextRequest;

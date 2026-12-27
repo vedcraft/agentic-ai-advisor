@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { publicProviderConfig, type PublicProviderConfig } from '@/services/provider-config';
 import { listSavedKeys, savedKeysAvailable } from '@/services/saved-keys';
+import { isDemoSession } from '@/services/demo/session';
+import { DEMO_MODEL } from '@/services/demo/mock';
 
 export const runtime = 'nodejs';
 
@@ -18,5 +20,9 @@ async function savedKeys(): Promise<PublicProviderConfig['savedKeys']> {
 }
 
 export async function GET() {
+  if (await isDemoSession()) {
+    const demo: PublicProviderConfig = { configured: true, provider: 'openai', modelId: DEMO_MODEL, serverProviders: { openai: { modelId: DEMO_MODEL } }, decisionServerKeys: ['jev'], decisionDefault: 'jev', integrations: { tavily: true, exa: false, parallel: false, firecrawl: false, typesafe: true, mem0: true, neon: true, decision: true, neo4j: false, falkordb: false, graphify: false }, savedKeys: await savedKeys(), observability: { provider: 'none', langfuse: false, braintrust: false, captureContent: false } };
+    return NextResponse.json(demo, { headers: { 'Cache-Control': 'no-store' } });
+  }
   return NextResponse.json({ ...publicProviderConfig(process.env), savedKeys: await savedKeys() }, { headers: { 'Cache-Control': 'no-store' } });
 }

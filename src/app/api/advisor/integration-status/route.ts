@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { DECISION_PROVIDERS, defaultDecisionProvider } from '@/services/decision-providers';
 import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, publicProviderConfig } from '@/services/provider-config';
 import { graphConfig, graphConfigured } from '@/services/enterprise-context-graph';
+import { isDemoSession } from '@/services/demo/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,6 +11,10 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   if (process.env.NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS !== 'true') {
     return NextResponse.json({ error: 'Technical details are disabled.' }, { status: 404 });
+  }
+  if (await isDemoSession()) {
+    const configured = [['model', 'Demo model', 'Simulated'], ['jev', 'Demo decision model', 'Simulated'], ['mem0', 'Demo memory', 'Stored in Postgres'], ['postgres', 'Postgres', 'Workspace snapshots'], ['tavily', 'Demo web search', 'Simulated']].map(([id, label, detail]) => ({ id, label, detail }));
+    return NextResponse.json({ configured }, { headers: { 'Cache-Control': 'no-store' } });
   }
   const provider = publicProviderConfig(process.env);
   const graph = graphConfig(process.env);

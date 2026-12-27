@@ -2,6 +2,8 @@ import { createAmazonBedrock } from '@ai-sdk/amazon-bedrock';
 import { generateText } from 'ai';
 import { resolveChatProvider } from '@/services/chat-provider';
 import { observeUsage } from '@/services/observability';
+import { isDemo } from '@/services/demo/context';
+import { mockText } from '@/services/demo/mock';
 import { DEFAULT_MODEL_IDS, isSharedKeyProvider, sharedProviderModel, publicProviderConfig, type PortfolioProvider } from '@/services/provider-config';
 
 export type Execution = { provider?: PortfolioProvider; modelId?: string; credential?: string; endpoint?: string; region?: string; apiVersion?: string };
@@ -30,6 +32,7 @@ async function completeChat(url: string, headers: Record<string, string>, payloa
 
 /** One-shot text generation with whichever provider the request selects. */
 export async function generateModelText(prompt: string, settings: Execution = {}, { json = false } = {}): Promise<string> {
+  if (isDemo()) return mockText(prompt);
   const provider = settings.provider ?? publicProviderConfig(process.env).provider;
   const model = modelNameFor(settings);
   if (isSharedKeyProvider(provider)) {

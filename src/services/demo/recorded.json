@@ -1,0 +1,169 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-12-27",
+  "chat": {
+    "starter": "### Enterprise Agentic Architecture & ADRs\n\n| Component | Architecture Design | Key ADR Recommendation |\n| :--- | :--- | :--- |\n| **Gateway** | Centralized proxy for LLM routing, token budgeting, and prompt caching. | Enforce schema validation on all inputs/outputs to prevent prompt injection. |\n| **Reasoning** | Modular agent loops with deterministic planning steps. | Mandate human approval gates for account updates and money movement. |\n| **Context & Graph** | Unified vector index combined with an entity-relationship knowledge graph. | Isolate client PII using multi-tenant namespace partitioning. |\n| **Integration** | Unified API mediation layer connecting 20+ disparate wealth systems. | Standardize asynchronous webhook patterns for long-running tool calls. |\n\n---\n\n### Maturity Roadmap (0–4 Scale)\n\n| Capability Layer | Baseline | Target (Phase 1) | Target (Phase 2) |\n| :--- | :---: | :---: | :---: |\n| Entry and Triggers | 1 | 2 | 4 |\n| LLM Gateway and Control Plane | 1 | 3 | 4 |\n| Agent Reasoning | 2 | 3 | 4 |\n| Context, Retrieval and Memory | 1 | 3 | 4 |\n| Orchestration | 1 | 3 | 4 |\n| Tools and Integration | 1 | 2 | 4 |\n| Enterprise Context Graph | 0 | 2 | 4 |\n| Data Platform | 2 | 3 | 4 |\n| Security and Guardrails | 1 | 3 | 4 |\n| Observability and Evals | 0 | 3 | 4 |\n| Execution Fabric | 2 | 3 | 4 |\n\n---\n\n### 6-Stage AI SDLC Plan\n\n1. **Intake & Scoping**: Define use case boundaries, target personas, and initial risk tiers.\n2. **Data & Context Prep**: Ingest enterprise data sources, build embeddings, and map entity relationships.\n3. **Prompt & Agent Design**: Author core system prompts, configure reasoning loops, and select model tiers.\n4. **Guardrail & Compliance Integration**: Implement pre- and post-execution checks for PII, supervision, and recordkeeping.\n5. **Evaluation & Stress Testing**: Run automated test suites for hallucination, bias, and deterministic tool usage.\n6. **Deployment & Continuous Monitoring**: Launch to production with real-time observability, audit logging, and drift detection.\n\n---\n\n### Compliance Team Confirmations\n\nTo clear the architecture backlog and accelerate the 10+ use-case catalog, the compliance team must formally confirm:\n* **Supervision**: Approval workflows and monitoring parameters for advisor-facing and client-facing outputs.\n* **Recordkeeping**: Retention policies and immutable audit trails for all agent reasoning steps, prompts, and tool payloads.\n* **PII Protection**: Data masking, residency, and tokenization rules applied across the context graph and vector stores.",
+    "architecture": "### Enterprise Agentic Platform Architecture\n\nTo resolve Acme Wealth Partners' siloed deployments and accelerate the ten-use-case catalog, we recommend standardising on a single, governed agentic platform. \n\n### Core Architecture Decisions\n\n| Capability Layer | Baseline | Target | Recommended Architectural Decision |\n| :--- | :---: | :---: | :--- |\n| **Entry and Triggers** | 1 | 3 | Centralise asynchronous webhook triggers and event-driven APIs via the unified advisor workspace. |\n| **LLM Gateway & Control Plane** | 1 | 4 | Deploy a routing gateway to abstract model endpoints, enforce prompt firewalls, and maintain an immutable registry of all unapproved LLM use. |\n| **Agent Reasoning** | 2 | 3 | Adopt a deterministic planning framework enforcing bounded loops for multi-step advisor tasks. |\n| **Context, Retrieval & Memory** | 1 | 3 | Build a shared vector retrieval service with semantic caching to eliminate duplicated squad-level RAG builds. |\n| **Orchestration** | 1 | 3 | Implement stateful workflow engines to manage complex multi-system handoffs across 20+ applications. |\n| **Tools and Integration** | 1 | 3 | Establish an API abstraction layer and connector software factory to accelerate tool integration. |\n| **Enterprise Context Graph** | 0 | 3 | Deploy a graph database mapping client households, portfolios, and advisor permissions to ground agent context. |\n| **Data Platform** | 2 | 3 | Unify client and market data pipelines with real-time streaming to feed the context graph. |\n| **Security and Guardrails** | 1 | 4 | Enforce runtime PII masking, token-level access controls, and explicit human-in-the-loop approval gates for client-facing actions. |\n| **Observability and Evals** | 0 | 3 | Implement continuous evaluation pipelines for hallucination tracking, prompt drift, and audit logging. |\n| **Execution Fabric** | 2 | 3 | Containerise agent runtimes on scalable microservices infrastructure with isolated tenant sandboxes. |\n\n---\n\n### Compliance Confirmations Required\n\nThe compliance team must formally confirm the following before production deployment:\n\n* **Supervision:** Verification that human-in-the-loop review gates cannot be bypassed for client-facing communications or money-moving actions.\n* **Recordkeeping:** Validation that the observability and evaluation layer captures immutable, searchable audit trails of all agent reasoning steps, prompts, and outputs.\n* **Data Privacy & Confidentiality:** Approval of PII masking rules and semantic access boundaries enforced within the enterprise context graph and LLM gateway.",
+    "roadmap": "### Enterprise Agentic Assessment\n\nAcme Wealth Partners operates with a fragmented AI stack, resulting in prolonged delivery cycles for advisor tooling. To scale safely across the ten-use-case catalog, the organization must elevate foundational capabilities from ad-hoc setups to enterprise-grade maturity.\n\n### Biggest Capability Gaps\n\n| Capability Layer | Current Maturity | Target Maturity | Core Deficiency |\n| :--- | :---: | :---: | :--- |\n| **Enterprise Context Graph** | Level 0 | Level 3 | Lacks a unified entity model across 20+ disconnected advisor systems. |\n| **Observability and Evals** | Level 0 | Level 3 | No centralized registry, drift detection, or automated tracking for LLM outputs. |\n| **Context, Retrieval and Memory** | Level 1 | Level 3 | Squads rebuild RAG pipelines independently per tool. |\n| **Security and Guardrails** | Level 1 | Level 3 | Vulnerable to unapproved LLM usage and PII exposure without centralized policy enforcement. |\n| **Orchestration** | Level 1 | Level 3 | Manual architecture sign-offs stall multi-step agent workflows. |\n\n### Maturity Roadmap\n\n| Phase | Focus Capability Layers | Target Actions |\n| :--- | :--- | :--- |\n| **Phase 1: Foundation** (Use Case #1) | Security and Guardrails, LLM Gateway and Control Plane, Context, Retrieval and Memory | Centralize model routing, enforce automated PII masking, and establish a shared RAG repository to secure client onboarding. |\n| **Phase 2: Scale** (Use Cases #2–5) | Enterprise Context Graph, Observability and Evals, Tools and Integration | Deploy the unified entity graph, activate real-time audit logging, and standardize connector factories for the advisor workspace. |\n| **Phase 3: Autonomy** (Use Cases #6–10) | Agent Reasoning, Orchestration, Execution Fabric | Implement multi-agent workflows with human-in-the-loop gates for money movement and communications surveillance. |\n\n### Compliance Team Confirmations\n\nThe compliance team must formally confirm the following controls before deployment:\n* **Recordkeeping:** Complete capture of all agent reasoning steps, prompts, and tool outputs for auditability.\n* **Supervision:** Automated gating mechanisms ensuring human advisor approval prior to any client-facing communication or money-moving action.\n* **Data Privacy:** Strict enforcement of PII protection boundaries across shared context retrieval and third-party model inference.",
+    "governance": "### Regulatory Control Framework\n\nTo support Acme Wealth Partners across its 10-use-case catalog, the agentic platform must embed automated controls directly into its architecture. These mechanisms address SEC and FINRA obligations without slowing velocity.\n\n| Obligation | Risk Area | Platform Control Mechanism |\n| :--- | :--- | :--- |\n| **Supervision** | Unsupervised advisor use and rogue agent actions | Mandatory human-in-the-loop gates before client-facing outputs or money movement; role-based agent permissions. |\n| **Recordkeeping** | Inability to audit autonomous multi-step agent reasoning | Immutable audit trails capturing prompt payloads, context retrieved, model outputs, and human approvals in the execution fabric. |\n| **Suitability & Best Interest** | Generic portfolio or product recommendations | Context grounding via the enterprise context graph and validated retrieval to ensure advice aligns with client profiles. |\n| **Privacy & PII Protection** | Data leakage during LLM inference | Automated PII redaction and tokenization at the gateway before external model calls. |\n| **Communications Standards** | Unapproved or misleading advisor-client messaging | Automated surveillance and policy guardrails on all generated client correspondence and reports. |\n\n### Capability Maturity Baseline\n\nThe assessment below reflects Acme's current baseline (0–4 scale) across the 11 platform layers required to enforce these controls at scale.\n\n| Capability Layer | Current Maturity | Target State |\n| :--- | :---: | :---: |\n| Entry and Triggers | 1 | 3 |\n| LLM Gateway and Control Plane | 1 | 4 |\n| Agent Reasoning | 2 | 3 |\n| Context, Retrieval and Memory | 1 | 4 |\n| Orchestration | 1 | 3 |\n| Tools and Integration | 1 | 3 |\n| Enterprise Context Graph | 0 | 3 |\n| Data Platform | 2 | 3 |\n| Security and Guardrails | 1 | 4 |\n| Observability and Evals | 0 | 4 |\n| Execution Fabric | 2 | 3 |\n\n### Compliance Team Verification Requirements\n\nBefore deploying Use Case #1 (Client Onboarding) and scaling to the remaining backlog, Acme's compliance team must formally confirm the following operational capabilities:\n\n* **Model Routing & Guardrail Integrity:** The LLM gateway consistently blocks unapproved models and enforces pre-execution PII redaction.\n* **Audit Trail Completeness:** The observability layer captures end-to-end lineage—including user intent, retrieval sources, reasoning steps, and approval timestamps—for every agentic action.\n* **Escalation Workflows:** Human-in-the-loop review queues halt execution reliably before any high-risk action (such as client communication or portfolio changes) occurs.\n* **Evaluation Metrics:** Automated evaluation pipelines continuously test agent outputs against hallucination, bias, and regulatory drift thresholds.",
+    "sdlc": "### Enterprise Agentic AI SDLC Plan\n\n| Stage | Focus & Actions | Evidence Gate |\n| :--- | :--- | :--- |\n| **1. Discovery & Scope** | Align use cases (onboarding, meeting prep, workspace) to capability layers. Map data flows across 20+ systems. | Architecture blueprint sign-off; risk classification. |\n| **2. Foundation Build** | Establish core layers (LLM gateway, data platform, security, execution fabric) to eliminate duplicated RAG and prompt engineering. | Automated security scan; PII masking validation. |\n| **3. Integration & Graph** | Connect tools and build the enterprise context graph for unified advisor views and low-latency retrieval. | API integration test; data provenance verification. |\n| **4. Agent Assembly** | Configure reasoning loops, orchestration, and memory for multi-step advisor tasks. Enforce human approval gates for money movement. | Deterministic guardrail pass; human-in-the-loop workflow test. |\n| **5. Validation & Evals** | Implement observability, evaluation metrics, and supervisory logging across the catalog. | Evaluation benchmark report; compliance review sign-off. |\n| **6. Scale & Software Factory** | Deploy unified workspace and tooling factory to rapidly ship remaining use cases in weeks. | Production readiness review; audit trail verification. |\n\n---\n\n### Compliance Team Verification Checklist\n\nThe compliance team must confirm:\n* **Supervision:** Automated monitoring covers all advisor-facing outputs and conversational reporting.\n* **Recordkeeping:** Complete, immutable audit trails exist for every agent decision and human approval.\n* **PII Protection:** Strict data segregation and masking prevent unauthorized exposure across high-net-worth households.",
+    "first": "### Primary Use Case Recommendation\n\n| Attribute | Selection |\n| :--- | :--- |\n| **Recommended Use Case** | **Client Onboarding** |\n| **Business Impact** | High volume, high friction, and heavy document processing across disparate systems. |\n| **Compliance Anchor** | Suitability, Know-Your-Customer obligations, and PII protection. |\n\n---\n\n### Strategic Rationale\n\nClient Onboarding establishes the foundational architecture required for Acme Wealth Partners' entire ten-use-case catalog. By solving this complex workflow first, engineering eliminates redundant RAG, prompt management, and guardrail builds. \n\n* **System Unification:** Connects disparate account opening platforms into a single workflow.\n* **Risk Mitigation:** Enforces strict human approval gates before executing client-facing or money-moving actions.\n* **Reusability:** Proves core patterns for data extraction, document parsing, and audit trails that subsequent wealth management workflows consume instantly.\n\n---\n\n### Platform Capability Maturity & Gaps\n\n| Capability Layer | Current Maturity (0–4) | Target Maturity for Launch | Required Remediation |\n| :--- | :---: | :---: | :--- |\n| **Entry and Triggers** | 1 | 3 | Standardize secure API triggers for intake forms. |\n| **LLM Gateway and Control Plane** | 1 | 3 | Route all requests through a central gateway with automated prompt firewalls. |\n| **Agent Reasoning** | 2 | 3 | Refine multi-step planning for document validation. |\n| **Context, Retrieval and Memory** | 1 | 3 | Implement centralized vector databases to stop RAG rebuilding. |\n| **Orchestration** | 1 | 3 | Deploy robust state management for long-running workflows. |\n| **Tools and Integration** | 1 | 3 | Build reusable API connectors for core custody and CRM systems. |\n| **Enterprise Context Graph** | 0 | 3 | Map client relationships and household data to unify the 20+ silos. |\n| **Data Platform** | 2 | 3 | Ensure encrypted, low-latency access to client records. |\n| **Security and Guardrails** | 1 | 3 | Enforce strict PII redaction and deterministic output checks. |\n| **Observability and Evals** | 0 | 3 | Deploy continuous logging for drift detection and audit readiness. |\n| **Execution Fabric** | 2 | 3 | Scale containerized runtimes for secure multi-tenant execution. |\n\n---\n\n### Compliance Team Sign-Off Requirements\n\nBefore deployment, the compliance team must confirm:\n\n* **Supervision:** Automated monitoring and logging capture every agent decision and data access event.\n* **Recordkeeping:** Complete, immutable audit trails store all prompts, retrieved contexts, and outputs for regulatory review.\n* **Privacy:** PII protection protocols successfully mask sensitive client data across the entire processing lifecycle."
+  },
+  "portfolio": {
+    "useCases": [
+      {
+        "title": "Client onboarding",
+        "headline": "Streamline intake and profile creation",
+        "problem": "Fragmented intake across disconnected systems delays account opening.",
+        "signal": "New client document submissions and identity verification requests.",
+        "opportunity": "Automate document ingestion and profile assembly while preserving review controls.",
+        "steps": [
+          "Ingest client documents securely",
+          "Extract and validate PII safely",
+          "Assemble initial profile draft",
+          "Submit for advisor sign-off"
+        ]
+      },
+      {
+        "title": "Advisor servicing",
+        "headline": "Accelerate portfolio and account support",
+        "problem": "Advisors toggle across numerous tools to answer routine client queries.",
+        "signal": "Incoming advisor support tickets regarding account status and policies.",
+        "opportunity": "Synthesize internal data sources to deliver precise answers instantly.",
+        "steps": [
+          "Receive advisor inquiry",
+          "Retrieve client account data",
+          "Generate accurate synthesis",
+          "Route to advisor for validation"
+        ]
+      },
+      {
+        "title": "Conversational advisor reporting",
+        "headline": "Instant portfolio and performance insights",
+        "problem": "Manual report generation creates bottlenecks during client reviews.",
+        "signal": "Advisors requesting performance metrics and portfolio summaries.",
+        "opportunity": "Provide natural language access to complex data platforms safely.",
+        "steps": [
+          "Parse natural language query",
+          "Fetch verified metrics",
+          "Format executive report",
+          "Log interaction for audit"
+        ]
+      },
+      {
+        "title": "Advisor meeting preparation",
+        "headline": "Automated pre-meeting briefings",
+        "problem": "Advisors spend hours gathering data prior to client touchpoints.",
+        "signal": "Upcoming calendar events with high-net-worth households.",
+        "opportunity": "Compile holistic client dossiers from disparate systems automatically.",
+        "steps": [
+          "Detect calendar triggers",
+          "Aggregate portfolio and CRM data",
+          "Draft comprehensive briefing",
+          "Deliver to unified workspace"
+        ]
+      },
+      {
+        "title": "Unified advisor workspace",
+        "headline": "Single pane of glass for daily tasks",
+        "problem": "Data silos force advisors to swivel-chair across multiple applications.",
+        "signal": "Advisors navigating multiple disconnected software systems daily.",
+        "opportunity": "Integrate workflows into a cohesive, governed interface.",
+        "steps": [
+          "Connect disparate systems",
+          "Standardize data display",
+          "Execute permitted actions",
+          "Record complete audit trail"
+        ]
+      },
+      {
+        "title": "Communications surveillance (illustrative)",
+        "headline": "Proactive regulatory oversight",
+        "problem": "Manual monitoring of communications struggles to scale with volume.",
+        "signal": "Incoming and outgoing advisor communications streams.",
+        "opportunity": "Automate preliminary reviews to ensure adherence to supervision obligations.",
+        "steps": [
+          "Monitor communications streams",
+          "Evaluate against policy rules",
+          "Flag potential infractions",
+          "Escalate for compliance review"
+        ]
+      },
+      {
+        "title": "Research summarisation (illustrative)",
+        "headline": "Rapid synthesis of market insights",
+        "problem": "Advisors drown in unstructured research reports and market commentary.",
+        "signal": "New research publications entering the firm repositories.",
+        "opportunity": "Extract key insights instantly without introducing unverified hallucinations.",
+        "steps": [
+          "Ingest research documents",
+          "Summarize core findings",
+          "Tag relevant portfolio exposures",
+          "Publish to knowledge base"
+        ]
+      },
+      {
+        "title": "Money movement exceptions (illustrative)",
+        "headline": "Secure exception handling for fund transfers",
+        "problem": "Manual checks on transfer anomalies create operational friction.",
+        "signal": "Flagged money movement requests requiring intervention.",
+        "opportunity": "Assist operations staff while enforcing strict human approval mandates.",
+        "steps": [
+          "Detect exception trigger",
+          "Analyze transfer parameters",
+          "Draft resolution recommendation",
+          "Require human sign-off"
+        ]
+      },
+      {
+        "title": "Prospect research (illustrative)",
+        "headline": "Automated target profiling for growth",
+        "problem": "Prospecting requires tedious manual data gathering from external sources.",
+        "signal": "New target lists added to the business development pipeline.",
+        "opportunity": "Assemble comprehensive dossiers while strictly protecting consumer privacy.",
+        "steps": [
+          "Gather public prospect data",
+          "Synthesize growth opportunities",
+          "Draft outreach strategy",
+          "Store in CRM safely"
+        ]
+      },
+      {
+        "title": "Software factory for connectors (illustrative)",
+        "headline": "Rapid integration of enterprise systems",
+        "problem": "Building custom connectors takes months and duplicates engineering effort.",
+        "signal": "New system integration requests from the engineering backlog.",
+        "opportunity": "Standardize connector development to accelerate downstream use cases.",
+        "steps": [
+          "Define integration schema",
+          "Generate connector code",
+          "Run security validations",
+          "Deploy to execution fabric"
+        ]
+      }
+    ],
+    "narrative": "Acme Wealth Partners must prioritize hardening foundational layers such as the LLM gateway, security guardrails, and observability before scaling the ten use cases. Compliance teams must confirm that supervision, recordkeeping, and PII protection controls are fully enforced across every automated workflow. Addressing these architectural prerequisites eliminates redundant squad efforts and ensures safe, rapid expansion across the catalog."
+  },
+  "sources": [
+    {
+      "title": "How do you govern AI agents in wealth management and financial advice? | Opencontroller",
+      "url": "https://opencontroller.lyzr.com/blog/govern-ai-agents-in-wealth-management",
+      "content": "# How do you govern AI agents in wealth management and financial advice?\nGovern advice agents by drawing a hard line between preparing a recommendation and making one. In the US, Regulation Best Interest and the adviser fiduciary duty apply to whatever an agent helps produce, FINRA treats its rules as technology neutral, and recordkeeping rules cover agent-drafted client communications. Give each agent a tier, make a licensed person own every recommendation, and keep records of what the agent produced. [...] \n## Which rules apply to agent-drafted advice?\n| Rule | Who it covers | What it means "
+    },
+    {
+      "title": "AI in Wealth Management: Compliance & Deepfakes (2026)",
+      "url": "https://percepture.com/wealth-management/ai-compliance-deepfakes",
+      "content": "# Generative AI in Wealth Management: Compliance, Deepfakes, and the “Department of Ethics”\n## Why Compliance Becomes the Limiting Factor\nThat is the upside. The AI is extraordinarily capable at reading, synthesizing, and applying regulatory text. But capability without governance is where firms get into trouble. FINRA’s 2026 Regulatory Oversight Report makes this explicit: firms are expected to establish enterprise-level supervisory processes for generative AI, maintain human oversight, and document how AI tools function, what data they use, and how outputs are reviewed before they reach clie"
+    },
+    {
+      "title": "AI Records Retention for Wealth Management Firms | Compliance",
+      "url": "https://time2accelerate.com/blog/ai-records-retention-for-wealth-management-firms-navigating-the-dual-registrant-compliance-challenge",
+      "content": "# FINRA’s 2026 GenAI Section: What It Actually Requires\nThe most significant regulatory development specifically affecting wealth management firms in 2026 is FINRA’s introduction of a dedicated generative AI section in its 2026 Annual Regulatory Oversight Report.3 This is the first time FINRA has explicitly addressed GenAI in its annual guidance, and the obligations apply to every FINRA member firm, including the affiliated broker-dealers of wealth management holding companies. [...] FINRA states directly that GenAI use can implicate rules regarding supervision, communications, recordkeeping, "
+    },
+    {
+      "title": "FINRA GenAI Compliance Checklist for Member Firms | Wald",
+      "url": "https://wald.ai/compliance/finra",
+      "content": "FINRA's rules are technology neutral: using GenAI can implicate rules on supervision, communications, recordkeeping and fair dealing just like any other tool. The 2026 Oversight Report gives GenAI its own section for the first time and expects human oversight, testing and monitoring, including for autonomous AI agents.\n\nTailor WSPs to how your firm uses GenAI, including where GenAI supports supervision itself.\n\nApprove use cases, assign owners and review risks before tools go live."
+    }
+  ]
+}

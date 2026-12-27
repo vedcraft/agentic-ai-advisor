@@ -7,6 +7,7 @@ import { observe, observeRequest, observeUsage } from '@/services/observability'
 import { generateModelText, modelNameFor, type Execution } from '@/services/generate-text';
 import { publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
 import { withSavedKeys } from '@/services/saved-keys';
+import { isDemo } from '@/services/demo/context';
 
 export const runtime = 'nodejs';
 
@@ -80,7 +81,7 @@ async function handlePost(request: NextRequest) {
           observeUsage({ ...result.usage, model: result.model });
           return result;
         });
-        const ranked = applyTypeSafePortfolioRanking(useCases, judgments);
+        const ranked = applyTypeSafePortfolioRanking(useCases, judgments, isDemo() ? 5 : undefined);
         rankedCases = ranked.useCases;
         suggestedPlan = ranked.suggestedPlan;
         const selectedTitles = new Set(ranked.useCases.filter((_, index) => ranked.suggestedPlan[index]).map((item) => item.title));

@@ -133,7 +133,7 @@ export function DarkFactoryCharterStep() {
                 <CardTitle className="mt-2 text-base">Start with a generated use case</CardTitle>
                 <CardDescription className="mt-1">Choose a business opportunity to ground the intent. Its problem, opportunity, and delivery steps travel into the later Markdown artifacts.</CardDescription>
               </div>
-              <Link href="/" className="rounded-full border border-[var(--color-border)] px-3 py-1.5 text-[10px] font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">{recommendationStatus === 'ready' ? 'Refresh in Advisor' : 'Generate use cases in Advisor'} →</Link>
+              <Link href="/" className="shrink-0 whitespace-nowrap rounded-full border border-[var(--color-border)] px-3 py-1.5 text-[10px] font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">{recommendationStatus === 'ready' ? 'Refresh in Advisor' : 'Generate use cases in Advisor'} →</Link>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-3 px-6 py-6 md:grid-cols-2">
               {contextualUseCases.map((useCase) => {
@@ -226,7 +226,7 @@ export function DarkFactoryCharterStep() {
             <Link href="/dark-factory" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-center text-sm font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">← Back to overview</Link>
             <div className="flex flex-col gap-2 sm:items-end">
               <span className="text-[10px] text-[var(--color-text-muted)]">Save status: {persistenceStatus}</span>
-              <button type="submit" disabled={!workspaceId || persistenceStatus === 'saving'} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white shadow-[0_5px_16px_rgba(var(--color-signal-rgb),0.2)] transition hover:bg-[var(--color-signal-dark)] disabled:cursor-not-allowed disabled:opacity-50">Save intent and continue →</button>
+              <button type="submit" disabled={!workspaceId || persistenceStatus === 'saving'} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white shadow-[0_5px_16px_rgba(var(--color-signal-rgb),0.2)] transition hover:bg-[var(--color-signal-dark)] disabled:cursor-not-allowed disabled:opacity-50">Next step →</button>
             </div>
           </div>
           {saved && <div role="status" className="rounded-xl border border-[var(--color-success)]/20 bg-[var(--color-success-bg)] px-4 py-3 text-sm font-medium text-[var(--color-success)]">Intent saved.</div>}

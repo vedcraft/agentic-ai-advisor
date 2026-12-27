@@ -422,7 +422,7 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
                   onClick={() => setIntakeStep(0)}
                   className="rounded-full border border-[var(--color-border)] bg-[var(--color-card)] max-sm:order-last px-[26px] py-3 font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-alt)]"
                 >
-                  Back
+                  ← Back
                 </button>
                 <button
                   type="button"

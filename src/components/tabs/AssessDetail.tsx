@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Capability Assessment tab: rate the maturity of each layer.
 'use client';
 
 import { useEffect, useRef } from 'react';

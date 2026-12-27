@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
 import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, sharedProviderModel, type PortfolioProvider } from './provider-config.ts';
 

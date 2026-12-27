@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Derives database IDs from the signed-in Auth0 subject. Never take an owner ID from the client.
 import 'server-only';
 import { auth0 } from './auth0';
 import { scopedId } from './scoped-id';

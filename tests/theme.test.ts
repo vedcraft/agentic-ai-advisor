@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for the theme preference.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-expect-error Node's native TypeScript runner requires explicit .ts extensions.

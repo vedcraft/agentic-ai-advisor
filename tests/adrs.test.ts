@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for ADR table rows.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildADRDecisionRows } from '../src/services/adrs.ts';

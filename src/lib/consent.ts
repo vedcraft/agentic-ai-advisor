@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Imported by src/proxy.ts, so this module must not depend on next/headers.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';

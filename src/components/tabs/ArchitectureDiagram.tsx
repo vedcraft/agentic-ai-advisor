@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Picker for the 14 architecture layers, with optional decision model advice.
 'use client';
 
 import { useEffect, useRef, useState } from 'react';

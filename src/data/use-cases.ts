@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Reference use cases shown before any are generated.
 import type { UseCase } from '../types';
 
 export const REFERENCE_USE_CASES: UseCase[] = [

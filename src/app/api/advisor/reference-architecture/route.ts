@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/reference-architecture: decision model advice for the 14-layer architecture.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recommendReferenceArchitecture } from '@/services/typesafe-opportunities';

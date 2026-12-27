@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/dark-factory/charter-evaluate: assesses a factory charter, falling back to a fixed checklist without a decision model.
 import { NextRequest, NextResponse } from 'next/server';
 import type { DarkFactorySnapshot, FactoryCharterAssessment } from '@/types/dark-factory';
 import { evaluateDarkFactoryCharter } from '@/services/typesafe-dark-factory';

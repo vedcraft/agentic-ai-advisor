@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Compares architecture choices with maturity levels. Pure functions.
 import type { ArchGap, ArchLayer, ArchSelection, GapStatus } from '../types/architecture';
 import { ARCHITECTURE_LAYERS } from '../data/architecture-layers';
 

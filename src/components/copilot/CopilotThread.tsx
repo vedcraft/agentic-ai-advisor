@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// The chat conversation (CopilotKit), shared by the advisor and factory assistants. Loaded lazily.
 'use client';
 
 import '@copilotkit/react-core/v2/styles.css';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/workspaces/[workspaceId]: loads and saves one advisor or factory snapshot.
 import { isDeepStrictEqual } from 'node:util';
 import { NextRequest, NextResponse } from 'next/server';
 import { useAdvisorStore } from '@/store/advisor-store';
@@ -10,6 +12,7 @@ export const runtime = 'nodejs';
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const kind = (value: string | null): WorkspaceKind | null => value === 'advisor' || value === 'factory' ? value : null;
 
+// Fields a user can edit. They decide whether a saved workspace is still at its defaults.
 const ADVISOR_FIELDS = ['orgName', 'organizationContext', 'industry', 'goalsText', 'automateText', 'constraintText', 'assumptions', 'maturityLevels', 'stackChoices', 'adrChoices', 'useCases', 'planIncluded', 'recommendationStatus'] as const;
 const FACTORY_FIELDS = ['organizationName', 'outcome', 'sponsor', 'scope', 'autonomy', 'constraints', 'successMeasure', 'selectedUseCase'] as const;
 

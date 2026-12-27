@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Signed-in header with navigation and the settings panel.
 'use client';
 
 import Link from 'next/link';

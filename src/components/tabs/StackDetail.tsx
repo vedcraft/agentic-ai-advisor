@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tech stack tab: choose an option for each capability layer.
 'use client';
 
 import { useState } from 'react';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Printable list of the selected architecture options.
 'use client';
 
 import { useArchitectureStore } from '@/store/architecture-store';

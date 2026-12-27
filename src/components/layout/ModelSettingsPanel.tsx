@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Settings panel for model, decision, search, memory, graph and tracing connections.
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';

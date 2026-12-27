@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // The demo account's scenario: a fictitious wealth management firm. Data only; no feature depends on it.
 import { DEFAULT_DARK_FACTORY_SNAPSHOT } from '@/store/dark-factory-store';
 import type { DarkFactorySnapshot } from '@/types/dark-factory';

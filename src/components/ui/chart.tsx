@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Recharts wrapper and tooltip primitives (shadcn/ui style).
 'use client';
 
 import * as React from 'react';

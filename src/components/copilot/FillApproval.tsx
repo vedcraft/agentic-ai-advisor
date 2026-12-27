@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Lets the assistant propose form values, applied only after the user approves.
 'use client';
 
 import { useAgentContext, useHumanInTheLoop } from '@copilotkit/react-core/v2';

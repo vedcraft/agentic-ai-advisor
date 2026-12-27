@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Route "/login": sign-in page. `returnTo` is restricted to same-origin paths.
 import Link from 'next/link';
 import { VedcraftBrand } from '@/components/layout/VedcraftBrand';
 import { auth0 } from '@/lib/auth0';

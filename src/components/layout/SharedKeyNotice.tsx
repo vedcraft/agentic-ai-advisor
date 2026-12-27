@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Notice shown when requests would use a shared server key.
 'use client';
 
 import { SHARED_KEY_PROVIDERS, type SharedKeyProvider } from '@/services/provider-config';

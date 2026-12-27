@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Software factory state and its saved snapshot.
 import { create } from 'zustand';
 import type { DarkFactorySnapshot, FactoryAutonomyLevel, FactoryCharterAssessment, FactoryJourneyStep, FactoryJevStatus, FactoryPersistenceStatus, FactoryUseCaseContext } from '@/types/dark-factory';
 import type { RetrievedMemoryInsight } from '@/types';

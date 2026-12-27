@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Stage 3 (Build): implementation plan, tests and guardrails.
 'use client';
 
 import Link from 'next/link';

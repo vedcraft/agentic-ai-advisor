@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // What a chat request may carry: history, workspace context and the ADR catalog, each with a size limit.
 import type { Message } from '@ag-ui/client';
 

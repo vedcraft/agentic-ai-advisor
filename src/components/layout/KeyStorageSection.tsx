@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Settings section for choosing where API keys are kept.
 'use client';
 
 import { useState } from 'react';

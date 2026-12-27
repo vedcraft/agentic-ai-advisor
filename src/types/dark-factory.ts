@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Software factory types.
 import type { RetrievedMemoryInsight } from './index';
 
 export type FactoryAutonomyLevel = 'L3' | 'L4' | 'L5';

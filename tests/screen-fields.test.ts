@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for assistant form-fill validation.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { planChanges, toggleTo, type ScreenField } from '../src/services/screen-fields.ts';

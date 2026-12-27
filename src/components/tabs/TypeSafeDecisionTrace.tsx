@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Shows what the decision model was asked, answered and cost.
 'use client';
 
 import { useState, type ReactNode } from 'react';

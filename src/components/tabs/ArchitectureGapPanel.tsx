@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Compares architecture selections with current maturity.
 'use client';
 
 import { useMemo, useState } from 'react';

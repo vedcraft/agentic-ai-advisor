@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Sliders for the business case assumptions.
 'use client';
 
 import { useAdvisorStore } from '@/store/advisor-store';

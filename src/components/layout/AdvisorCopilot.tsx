@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// The assistant panel: conversation threads, their persistence and the context sent with each question.
 'use client';
 
 import { accountStorageKey } from '@/lib/account-storage';

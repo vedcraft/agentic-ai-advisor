@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
 import { ADR } from '@/types';
 
+// Append only. Saved workspaces store each choice by the ADR's position and the option's position,
+// so reordering or removing entries changes what users already decided.
 export const ADRS: ADR[] = [
 
   // ═══ Layer 1 — Strategic & Foundational ═══

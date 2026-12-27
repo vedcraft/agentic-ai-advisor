@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Intake field combining preset choices with free text; also holds the preset options.
 'use client';
 
 type Choice = { label: string; value: string; description: string };

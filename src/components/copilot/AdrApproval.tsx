@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Lets the assistant propose an ADR option that the user approves or rejects.
 'use client';
 
 import { useAgentContext, useHumanInTheLoop } from '@copilotkit/react-core/v2';

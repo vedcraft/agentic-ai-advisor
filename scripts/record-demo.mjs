@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Records real model and web search answers for the demo account into src/services/demo/recorded.json.
 // This costs money, once per run: node --env-file=.env scripts/record-demo.mjs
 import { writeFileSync } from 'node:fs';

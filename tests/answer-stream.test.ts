@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for streaming answers and source links.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { finishAnswer, safeLength } from '../src/services/answer-stream.ts';

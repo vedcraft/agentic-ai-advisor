@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Light and dark theme switch.
 'use client';
 
 import { useEffect, useState } from 'react';

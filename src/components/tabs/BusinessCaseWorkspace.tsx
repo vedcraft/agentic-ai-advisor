@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Business case tab: portfolio table, totals and use case detail.
 'use client';
 
 import { useState, type ReactNode } from 'react';

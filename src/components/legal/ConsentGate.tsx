@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Blocks the app until the current terms are accepted.
 'use client';
 
 import Link from 'next/link';

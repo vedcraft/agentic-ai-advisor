@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Builds a decision model client for the chosen provider.
 import 'server-only';
 import { TypeSafeClient } from '@typesafe-ai/sdk';
 import { isDemo } from './demo/context';

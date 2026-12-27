@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Exports and deletes everything held for an account, across databases and Mem0.
 import 'server-only';
 import { createHmac } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';

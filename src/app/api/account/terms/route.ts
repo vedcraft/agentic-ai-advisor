@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/account/terms: records acceptance of the current terms and sets the consent cookie.
 import { NextRequest, NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { consentCookie, recordTermsAcceptance } from '@/lib/consent';

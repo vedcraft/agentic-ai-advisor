@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Route "/workspace": opens the advisor. `?tab=` picks a tab and `?journey=use-cases` starts the guided journey.
 import { AdvisorShell } from '@/components/layout/AdvisorShell';
 import type { TabId } from '@/types';
 

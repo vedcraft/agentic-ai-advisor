@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Workspace header: tab bar and headline portfolio and readiness figures.
 'use client';
 
 import Link from 'next/link';

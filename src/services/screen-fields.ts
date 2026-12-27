@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Form fields a screen offers to the assistant: what the model is told, and which proposed values are accepted.
 
 export type ScreenField = {

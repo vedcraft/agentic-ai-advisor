@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Mem0 memory: status, recall and save, scoped to the signed-in account.
 import 'server-only';
 import { accountScope } from '@/lib/account-scope';
 import { MemoryClient } from 'mem0ai';

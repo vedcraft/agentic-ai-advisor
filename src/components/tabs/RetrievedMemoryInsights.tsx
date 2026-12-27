@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Shows the Mem0 memories recalled for this workspace.
 'use client';
 
 import { useEffect, useState } from 'react';

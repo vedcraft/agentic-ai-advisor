@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Preview of the Markdown artifact each factory stage hands to the next.
 'use client';
 
 import { useState } from 'react';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Selected options for the 14 architecture layers.
 import { create } from 'zustand';
 import type { ArchSelection } from '@/types/architecture';
 

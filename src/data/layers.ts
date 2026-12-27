@@ -1,5 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// The 11 capability layers, their maturity levels and vendor options. Saved choices are positional: see docs/how-to.md before editing.
 import { Layer } from '@/types';
 
+// Saved workspaces store maturity and stack choices by position in this list and in `opts`.
+// The count of 11 is also assumed elsewhere (store defaults, industry presets, request schemas).
 export const LAYERS: Layer[] = [
   { num:'01', name:'Entry & triggers', sub:'How agents are invoked',
     best:'Conversational, API and event-driven invocation, with identity enforced at the door on every call.',

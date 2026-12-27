@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Decides what /workspace shows: guided journey, intake, or the tabbed workspace. Register new tabs here.
 'use client';
 
 import { useEffect } from 'react';

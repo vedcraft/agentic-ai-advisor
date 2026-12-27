@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/chat: the assistant. Builds bounded context, runs memory, graph, knowledge base and web lookups, and streams the answer.
 import { after, NextRequest, NextResponse } from 'next/server';
 import { createAzure } from '@ai-sdk/azure';
 import { createOpenAI } from '@ai-sdk/openai';

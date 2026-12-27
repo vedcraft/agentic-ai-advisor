@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { MemoryType } from '@/types';
 
 // Taxonomy and vendor ratings sourced from the CoALA framework (Sumers et al.,

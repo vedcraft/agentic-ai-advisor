@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Collects business context and assumptions, then requests a portfolio.
 'use client';
 
 import { useState, type ReactNode } from 'react';

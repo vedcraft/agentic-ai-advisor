@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Dashboard prompt shown when no AI model is available.
 'use client';
 
 import { SharedKeyNotice } from '@/components/layout/SharedKeyNotice';

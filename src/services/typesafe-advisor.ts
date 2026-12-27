@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Uses the decision model to judge intake and candidate use cases.
 import { choice, noul, score, TypeSafeClient, type Questions } from '@typesafe-ai/sdk';
 import type { AdvisorRequest, UseCase } from '../types';
 import type { DecisionModelConfig, DecisionModelId } from './decision-model';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Industry maturity presets, assumption choices and multipliers.
 import { IndustryPreset } from '@/types';
 
 export const INDUSTRY_PRESETS: Record<string, IndustryPreset> = {

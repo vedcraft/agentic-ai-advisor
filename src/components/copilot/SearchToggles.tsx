@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Toggles for the sources the assistant may search.
 'use client';
 
 import { useModelSettingsStore } from '@/store/model-settings-store';

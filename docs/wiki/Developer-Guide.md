@@ -60,4 +60,6 @@ yarn build
 
 Tests use Node's built-in test runner and TypeScript's native type stripping. CI runs the same lint, journey, ADR, and build commands on Node.js 24 after installing with `yarn install --frozen-lockfile`.
 
+To run every test file, including those CI does not run yet, use `node --test --experimental-strip-types tests/*.test.ts`. See [CONTRIBUTING.md](https://github.com/vedcraft/agentic-ai-advisor/blob/main/CONTRIBUTING.md) and the [how-to recipes](https://github.com/vedcraft/agentic-ai-advisor/blob/main/docs/how-to.md).
+
 For further details, see the repository's [codebase guide](https://github.com/vedcraft/agentic-ai-advisor/blob/main/docs/codebase-guide.md), [architecture guide](https://github.com/vedcraft/agentic-ai-advisor/blob/main/docs/architecture.md), and [`AGENTS.md`](https://github.com/vedcraft/agentic-ai-advisor/blob/main/AGENTS.md).

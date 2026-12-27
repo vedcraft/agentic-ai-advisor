@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Stores the visitor's analytics choice in the browser.
 'use client';
 
 import { useSyncExternalStore } from 'react';

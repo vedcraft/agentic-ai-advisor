@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Decision (System One) providers. Client-safe: Settings reads the registry, the server resolves a request.
  * `format` is the wire shape: `systemone` is the TypeSafe contract, `openai` is OpenAI's Decisions API.

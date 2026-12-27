@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Sends progress steps on the chat stream before the answer starts.
 export const PROGRESS_ACTIVITY = 'advisor-progress';
 export type ProgressStep = { label: string; done: boolean };
 

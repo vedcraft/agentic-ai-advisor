@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// One simulated chat turn for demo accounts.
 import 'server-only';
 import { readWorkspace } from '@/services/workspace-snapshots';
 import { wantsResearch } from '@/services/web-search';

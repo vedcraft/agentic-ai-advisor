@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Provider settings from the Settings panel. Typed secrets stay in memory only.
 import { accountStorageKey } from '@/lib/account-storage';
 import { create, createStore, type StateCreator } from 'zustand';
 import { DEFAULT_MODEL_IDS, isSharedKeyProvider, type PortfolioProvider, type PublicProviderConfig } from '@/services/provider-config';

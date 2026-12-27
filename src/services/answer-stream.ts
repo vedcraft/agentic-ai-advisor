@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Server side of a streamed answer: decides what can be shown now and what must wait for the Sources check.
 
 const heading = /(^|\n)[#*_ ]*sources[*_ ]*(:|\r?\n|$)/gi;

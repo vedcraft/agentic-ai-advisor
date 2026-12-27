@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Illustrative registry screens with sample data. Not a live registry.
 'use client';
 
 import Link from 'next/link';

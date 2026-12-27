@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Runs before every request: requires sign-in, then acceptance of the terms.
 import { NextResponse, type NextRequest } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { CONSENT_COOKIE, consentCookie, hasAcceptedTerms, validConsentCookie } from '@/lib/consent';

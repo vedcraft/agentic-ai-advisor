@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Financial and readiness formulas. Pure functions, no I/O.
 import { UseCase, FinancialAssumptions, UseCaseMetrics, PortfolioMetrics, Layer } from '@/types';
 import { INDUSTRY_ROI_MULTIPLIERS, MATURITY_REALIZATION_CURVE } from '@/data/presets';
 
+// The formulas use these copies, not the ones exported by src/data/presets.ts. Change both together.
 const AMBITION_MULTIPLIERS: Record<string, number> = {
   'Conservative': 0.7,
   'Balanced': 1.0,
@@ -15,6 +18,11 @@ const CONFIDENCE_MULTIPLIERS: Record<string, number> = {
 
 const DISCOUNT_RATE = 0.1;
 
+/**
+ * Risk-adjusted financials for one use case.
+ * Revenue cases: revenue x share x lift. Cost cases: FTEs in scope x loaded cost x capacity gain.
+ * Both are scaled by the ambition and confidence multipliers.
+ */
 export function calculateUseCaseMetrics(
   uc: UseCase,
   assumptions: FinancialAssumptions

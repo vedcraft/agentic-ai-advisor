@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Six-step guided journey that reuses the tab components. Steps are defined in src/services/journey.ts.
 'use client';
 
 import { useState } from 'react';

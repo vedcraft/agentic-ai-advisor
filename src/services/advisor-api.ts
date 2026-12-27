@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Small client for /api/advisor/recommend. Nothing in the app imports it at present.
 import { AdvisorRequest, AdvisorResponse } from '@/types';
 
 const API_BASE = '/api/advisor';

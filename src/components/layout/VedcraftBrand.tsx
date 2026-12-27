@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import Image from 'next/image';
 // Imported, not referenced by URL: src/proxy.ts redirects signed-out requests for
 // other public files to /login, which would break the logo on the login page.

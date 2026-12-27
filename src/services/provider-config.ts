@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
 import { DECISION_PROVIDERS, defaultDecisionProvider, type DecisionModelId } from './decision-providers.ts';
 import type { SavedKeys } from './connections';

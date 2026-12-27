@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Root layout for every page: loads the Auth0 session, gates on terms acceptance, renders the header and optional analytics.
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { cookies } from 'next/headers';

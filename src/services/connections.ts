@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * The services a user can connect with their own key. A key is stored and sent only with the settings listed
  * beside it: changing one of its `destination` settings means entering the key again.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Applies pending SQL files from migrations/ in order (`yarn db:migrate`).
 import { readFileSync, readdirSync } from 'node:fs';
 import { Client } from '@neondatabase/serverless';
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Layout and shared parts of the Terms and Privacy pages.
 import Link from 'next/link';
 import { LEGAL_ENTITY, PRIVACY_EMAIL, TERMS_VERSION, THIRD_PARTY_PROVIDERS } from '@/lib/legal';
 import { gaMeasurementId } from '@/lib/analytics';

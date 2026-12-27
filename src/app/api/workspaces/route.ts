@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/workspaces: lists the account's saved advisor workspaces.
 import { NextRequest, NextResponse } from 'next/server';
 import { databaseEnabled, listWorkspaces } from '@/services/workspace-snapshots';
 

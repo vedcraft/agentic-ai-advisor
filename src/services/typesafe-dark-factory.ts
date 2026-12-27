@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Uses the decision model to assess a factory charter.
 import 'server-only';
 
 import { choice, noul, score, type Questions, type SystemOneResult } from '@typesafe-ai/sdk';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Safe Markdown rendering for model output: no images and no raw HTML.
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 

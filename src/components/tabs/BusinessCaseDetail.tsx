@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Financials and detail for one use case.
 'use client';
 
 import { useAdvisorStore } from '@/store/advisor-store';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Demo replacement for Mem0, stored in the application database.
 import 'server-only';
 import { accountScope } from '@/lib/account-scope';
 import { database } from '@/services/workspace-snapshots';

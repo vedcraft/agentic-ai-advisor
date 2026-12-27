@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// One-shot text generation with whichever model provider the request selects.
 import { createAmazonBedrock } from '@ai-sdk/amazon-bedrock';
 import { generateText } from 'ai';
 import { resolveChatProvider } from '@/services/chat-provider';

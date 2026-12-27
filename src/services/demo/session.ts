@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Decides whether the signed-in account is a demo account.
 import 'server-only';
 import { auth0 } from '@/lib/auth0';
 

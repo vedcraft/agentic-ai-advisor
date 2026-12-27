@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Reads and applies the light or dark theme.
 export type Theme = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'vedcraft-theme';

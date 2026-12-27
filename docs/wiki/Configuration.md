@@ -4,11 +4,13 @@
 
 ## Authentication
 
-- `APP_BASE_URL`: Application URL, normally `http://localhost:3000` locally
-- `AUTH0_DOMAIN`: Auth0 tenant domain
-- `AUTH0_CLIENT_ID`: Auth0 Regular Web Application client ID
-- `AUTH0_CLIENT_SECRET`: Auth0 client secret
-- `AUTH0_SECRET`: Long random secret used to encrypt the session cookie
+```dotenv
+APP_BASE_URL=http://localhost:3000   # application URL
+AUTH0_DOMAIN=                        # Auth0 tenant domain
+AUTH0_CLIENT_ID=                     # Regular Web Application client ID
+AUTH0_CLIENT_SECRET=                 # client secret
+AUTH0_SECRET=                        # long random value that encrypts the session cookie
+```
 
 Set Auth0 callback, logout, and web-origin URLs to match the application URL. The SDK provides `/auth/login`, `/auth/logout`, and `/auth/callback`; `src/proxy.ts` protects application and API routes.
 
@@ -16,12 +18,36 @@ Set Auth0 callback, logout, and web-origin URLs to match the application URL. Th
 
 Set `AI_PROVIDER` to `openai`, `gemini`, `azure-openai`, `bedrock`, `groq`, or `openrouter`.
 
-- **OpenAI:** `OPENAI_API_KEY`. Optional: `OPENAI_MODEL_ID`
-- **Gemini:** `GOOGLE_GENERATIVE_AI_API_KEY`. Optional: `GEMINI_MODEL_ID`
-- **Azure OpenAI:** `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`. Optional: `AZURE_OPENAI_API_VERSION`
-- **Amazon Bedrock:** `AWS_REGION` or `AWS_DEFAULT_REGION`, a model ID, and AWS credentials or a Bedrock bearer token. Optional: `BEDROCK_MODEL_ID`
-- **Groq:** `GROQ_API_KEY`. Optional: `GROQ_MODEL_ID` (default `openai/gpt-oss-120b`)
-- **OpenRouter:** `OPENROUTER_API_KEY`. Optional: `OPENROUTER_MODEL_ID` (default `openai/gpt-4.1-mini`)
+```dotenv
+# OpenAI
+OPENAI_API_KEY=
+OPENAI_MODEL_ID=              # optional
+
+# Gemini
+GOOGLE_GENERATIVE_AI_API_KEY=
+GEMINI_MODEL_ID=              # optional
+
+# Azure OpenAI
+AZURE_OPENAI_API_KEY=
+AZURE_OPENAI_ENDPOINT=
+AZURE_OPENAI_DEPLOYMENT=
+AZURE_OPENAI_API_VERSION=     # optional
+
+# Amazon Bedrock (AWS credentials or a bearer token)
+AWS_REGION=                   # or AWS_DEFAULT_REGION
+BEDROCK_MODEL_ID=             # a model ID is required
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_BEARER_TOKEN_BEDROCK=
+
+# Groq
+GROQ_API_KEY=
+GROQ_MODEL_ID=                # optional, default openai/gpt-oss-120b
+
+# OpenRouter
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL_ID=          # optional, default openai/gpt-4.1-mini
+```
 
 A server key for Groq or OpenRouter is shared by all signed-in users: the app labels it experimental, free and limited, encourages users to add their own key, and fixes the model. With `AI_PROVIDER` blank, one of them is used when no OpenAI, Azure OpenAI or Gemini key is set. The app does not meter usage, so set spend or rate limits in the provider's console.
 
@@ -31,13 +57,31 @@ When `AI_PROVIDER` is blank, provider resolution selects a configured provider; 
 
 Decision models power ranking and contextual guidance. Choose one with `DECISION_PROVIDER` or in Settings.
 
-- `jev`: `TYPESAFE_API_KEY`
-- `microsoft-decision-1`: `MICROSOFT_DECISION_API_KEY`, `MICROSOFT_DECISION_ENDPOINT`, `MICROSOFT_DECISION_DEPLOYMENT`
-- `openrouter` (default model `perplexity/pplx-decider-v1.3:free`): `OPENROUTER_API_KEY`
-- `openai` (`gpt-6-luna`): `OPENAI_API_KEY`
-- `perplexity`: `PERPLEXITY_API_KEY`
-- `cloudflare` (Clef): `CLOUDFLARE_AI_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-- `vercel` (`liquid/d1`): `AI_GATEWAY_API_KEY`
+```dotenv
+# DECISION_PROVIDER=jev
+TYPESAFE_API_KEY=
+
+# DECISION_PROVIDER=microsoft-decision-1
+MICROSOFT_DECISION_API_KEY=
+MICROSOFT_DECISION_ENDPOINT=
+MICROSOFT_DECISION_DEPLOYMENT=
+
+# DECISION_PROVIDER=openrouter (default model perplexity/pplx-decider-v1.3:free)
+OPENROUTER_API_KEY=
+
+# DECISION_PROVIDER=openai (gpt-6-luna)
+OPENAI_API_KEY=
+
+# DECISION_PROVIDER=perplexity
+PERPLEXITY_API_KEY=
+
+# DECISION_PROVIDER=cloudflare (Clef)
+CLOUDFLARE_AI_API_TOKEN=
+CLOUDFLARE_ACCOUNT_ID=
+
+# DECISION_PROVIDER=vercel (liquid/d1)
+AI_GATEWAY_API_KEY=
+```
 
 OpenRouter's `:free` endpoints have daily request caps and are not meant for heavy production traffic.
 
@@ -51,11 +95,24 @@ Keep `API_KEY_ENCRYPTION_KEY` in your host's secret store, not beside the databa
 
 ## Data and optional services
 
-- `DATABASE_URL`: Neon/PostgreSQL workspace snapshots and conversation persistence
-- `API_KEY_ENCRYPTION_KEY`: Optional, with `DATABASE_URL`: lets users save their own API keys, encrypted, to their account. Base64 of 32 random bytes
-- `MEM0_API_KEY`, `MEM0_BASE_URL`, `MEM0_PROJECT_ID`: Optional assistant memory
-- `TAVILY_API_KEY`: Optional organization research
-- `NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS`: Set to `true` to expose technical integration details in the application
+```dotenv
+# Neon/PostgreSQL workspace snapshots and conversation persistence
+DATABASE_URL=
+
+# Lets users save their own API keys, encrypted (needs DATABASE_URL); base64 of 32 random bytes
+API_KEY_ENCRYPTION_KEY=
+
+# Assistant memory
+MEM0_API_KEY=
+MEM0_BASE_URL=
+MEM0_PROJECT_ID=
+
+# Organization research
+TAVILY_API_KEY=
+
+# Set to true to show technical integration details
+NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS=
+```
 
 ## Enterprise context graph
 
@@ -88,9 +145,24 @@ Provider credentials and their destination are resolved together. Do not reuse a
 
 Environment variables, set in the Vercel project:
 
-- `DATABASE_URL`, `DATABASE_URL_UNPOOLED`: Neon Marketplace integration. Do not use a custom prefix.
-- `MEM0_API_KEY` and related `MEM0_*`: Mem0 Marketplace integration. Do not overwrite `MEM0_PROJECT_ID` with the `.env.example` placeholder.
-- `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`: Add by hand. Every page requires sign-in.
-- `AI_PROVIDER` and that provider's credentials: Add by hand.
+```dotenv
+# Neon Marketplace integration (do not use a custom prefix)
+DATABASE_URL=
+DATABASE_URL_UNPOOLED=
+
+# Mem0 Marketplace integration, plus related MEM0_* variables
+# (do not overwrite MEM0_PROJECT_ID with the .env.example placeholder)
+MEM0_API_KEY=
+
+# Add by hand (every page requires sign-in)
+APP_BASE_URL=
+AUTH0_DOMAIN=
+AUTH0_CLIENT_ID=
+AUTH0_CLIENT_SECRET=
+AUTH0_SECRET=
+
+# Add by hand, with that provider's credentials
+AI_PROVIDER=
+```
 
 In the Auth0 application, register `<APP_BASE_URL>/auth/callback` as an allowed callback URL and `<APP_BASE_URL>` as an allowed logout URL.

@@ -126,9 +126,23 @@ Use Node.js 24.x and Yarn Classic.
 cp .env.example .env
 ```
 
-- **Sign-in (required):** `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`
-- **AI chat and recommendations:** `AI_PROVIDER` (defaults to OpenAI) and that provider's key, for example `OPENAI_API_KEY`
-- **Saved workspaces:** `DATABASE_URL`, then run `yarn db:migrate` (otherwise browser local storage is used)
+```dotenv
+# Sign-in (required)
+APP_BASE_URL=http://localhost:3000
+AUTH0_DOMAIN=
+AUTH0_CLIENT_ID=
+AUTH0_CLIENT_SECRET=
+AUTH0_SECRET=
+
+# AI chat and recommendations (provider defaults to OpenAI)
+AI_PROVIDER=openai
+OPENAI_API_KEY=
+
+# Saved workspaces (optional; browser local storage otherwise)
+DATABASE_URL=
+```
+
+With `DATABASE_URL` set, run `yarn db:migrate`.
 
 In your Auth0 Regular Web Application, allow `http://localhost:3000/auth/callback` as a callback URL, and `http://localhost:3000` as a logout URL and web origin.
 

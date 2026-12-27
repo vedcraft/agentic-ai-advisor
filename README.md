@@ -1,4 +1,4 @@
-![Agentic AI Advisor](public/advisor-architecture.svg)
+![Agentic AI Advisor](public/advisor-architecture.png)
 
 # Agentic AI Advisor (for Engineering Leaders)
 

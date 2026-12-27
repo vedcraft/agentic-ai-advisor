@@ -37,7 +37,7 @@ Next.js route files in `src/app` compose pages and expose API handlers. Keep rou
 | Provider status and model settings | `components/layout/ModelSettingsPanel.tsx` | `store/model-settings-store.ts`, `services/provider-config.ts` |
 | Authenticated identity | `lib/auth0.ts`, `proxy.ts` | `lib/account-scope.ts`, `app/layout.tsx` |
 | Account-specific browser storage | `lib/account-storage.ts` | persistence and chat components |
-| Database workspace access | `app/api/workspaces/[workspaceId]/route.ts` | `services/workspace-snapshots.ts`, `services/normalized-workspace.ts` |
+| Database workspace access | `app/api/workspaces/[workspaceId]/route.ts` | `services/workspace-snapshots.ts` |
 | Chat history storage | `app/api/workspaces/[workspaceId]/chat/route.ts` | `services/workspace-snapshots.ts`, `services/conversation-history.ts` |
 | Schema updates | `migrations/` | `scripts/migrate.mjs` |
 
@@ -79,7 +79,7 @@ The client sends a UUID-like workspace label. The route validates its shape and 
 
 `WorkspacePersistence` writes an account-prefixed local snapshot as soon as state changes. It marks remote synchronization pending and debounces the database write. On load, it hydrates a local draft and checks remote storage. `DarkFactoryPersistence` follows the same local-first approach for its factory snapshot. Conversation components maintain local thread state and synchronize through the chat route when remote persistence is available.
 
-`normalized-workspace.ts` maps portions of a snapshot into relational tables. This projection supports reporting and durable records while the JSON snapshot retains draft fields not yet represented by columns. When changing the snapshot shape, update the client serialization and hydration path. When changing relational columns or constraints, add a numbered SQL migration and update the projection in both directions where needed.
+`workspace-snapshots.ts` stores the snapshot as one JSON document in `workspaces` and appends journey steps and AI runs to `workspace_events`. When changing the snapshot shape, update the client serialization and hydration path; no migration is needed. For other schema changes, follow the rules in [Database schema](architecture.md#database-schema).
 
 ## API route conventions
 

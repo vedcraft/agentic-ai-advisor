@@ -66,7 +66,7 @@ Provider credentials and their destination are resolved together. Do not reuse a
 
 ## Vercel deployment
 
-`vercel.json` runs `scripts/migrate.mjs` before `yarn build` on **production** deploys when `DATABASE_URL` is set. A failed migration fails the build. Preview deploys never migrate. To turn automatic migration off, set `buildCommand` to `yarn build`.
+`vercel.json` runs `scripts/migrate.mjs` after a successful `yarn build` on **production** deploys when `DATABASE_URL` is set, so a failed build leaves the database unchanged. A failed migration fails the deployment. Preview deploys never migrate. To turn automatic migration off, set `buildCommand` to `yarn build`.
 
 Environment variables, set in the Vercel project:
 

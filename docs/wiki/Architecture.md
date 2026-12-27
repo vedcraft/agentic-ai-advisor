@@ -67,7 +67,7 @@ The Zustand stores have separate domains:
 
 Advisor and factory persistence save local browser drafts first. When a database is configured, the client synchronizes workspace snapshots through `/api/workspaces/[workspaceId]`. Conversation history is handled by `src/services/conversation-history.ts`. Remote persistence is optional; remote failures do not remove the browser draft.
 
-`src/services/workspace-snapshots.ts` scopes database records to the authenticated account and experience. `src/services/normalized-workspace.ts` projects selected snapshot data into relational tables while retaining draft-only UI values in JSON snapshots.
+`src/services/workspace-snapshots.ts` scopes database records to the authenticated account and experience. Each workspace is one JSON document in `workspaces`; `workspace_events` keeps the history of AI runs and journey steps.
 
 Schema changes require a new four-digit numbered SQL file. `scripts/migrate.mjs` applies unapplied migrations in numeric order, records them in `schema_migrations`, and requires a Neon `DATABASE_URL` (`DATABASE_URL_UNPOOLED` takes precedence when set). Do not alter schema from request handlers or rewrite migrations that may already be applied.
 

@@ -139,6 +139,8 @@ The numbered SQL migrations define the PostgreSQL schema. `scripts/migrate.mjs` 
 | Account records | `terms_acceptances`, `data_deletion_requests`, `user_memory_scopes`, `user_api_keys` | Consent, deletion log, memory identities, and encrypted keys |
 | Tooling | `schema_migrations` | Applied migration versions |
 
+Migration `0008` copies data into the workspace tables and leaves the tables it replaces in place, unused. A later migration drops them.
+
 ```mermaid
 erDiagram
   users ||--o{ workspaces : owns

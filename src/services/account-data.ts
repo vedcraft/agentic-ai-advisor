@@ -81,10 +81,36 @@ async function deleteMemory(subject: string, options: DataRequestOptions): Promi
   }
 }
 
-async function deleteRows(sql: Sql, subject: string, primary: boolean): Promise<void> {
+/**
+ * Deletes for the tables replaced by migration 0008, which exist until they are dropped, and on a user's
+ * own database that has not been migrated. Some restrict the deletion of their owner or have no owner at all.
+ */
+async function legacyDeletes(sql: Sql, subject: string, clientIds: string[]) {
+  const [found] = await sql.query("SELECT to_regclass('public.advisor_workspaces') IS NOT NULL AS present");
+  if (!found?.present) return [];
+  const owner = scopedId('user', subject);
+  const rows = await sql.query(`SELECT id::text AS id FROM advisor_workspaces WHERE owner_user_id=$1::uuid
+    UNION SELECT id::text FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid
+    UNION SELECT split_part(id,':',1) FROM advisor_chat_threads WHERE owner_user_id=$1::uuid`, [owner]);
+  const derived = clientIds.flatMap((id) => ['advisor', 'factory'].map((kind) => scopedId('resource', subject, kind, id.toLowerCase())));
+  const ids = [...new Set([...rows.map((row) => String(row.id)), ...derived])];
+  // Order matters: workspaces and organizations restrict the deletion of their owner.
+  return [
+    sql.query('DELETE FROM journey_events WHERE user_id=$1::uuid OR workspace_id=ANY($2::uuid[])', [owner, ids]),
+    sql.query('DELETE FROM advisor_conversation_histories WHERE workspace_id=ANY($1::uuid[])', [ids]),
+    sql.query('DELETE FROM advisor_workspace_snapshots WHERE id=ANY($1::uuid[])', [ids]),
+    sql.query('DELETE FROM advisor_chat_threads WHERE owner_user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM dark_factory_events WHERE user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM dark_factory_workspaces WHERE owner_user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM advisor_workspaces WHERE owner_user_id=$1::uuid', [owner]),
+    sql.query('DELETE FROM organizations WHERE created_by_user_id=$1::uuid', [owner]),
+  ];
+}
+
+async function deleteRows(sql: Sql, subject: string, clientIds: string[], primary: boolean): Promise<void> {
   const owner = scopedId('user', subject);
   // Workspaces, conversations and events are removed with the user by their foreign keys.
-  const queries = [sql.query('DELETE FROM users WHERE id=$1::uuid', [owner])];
+  const queries = [...await legacyDeletes(sql, subject, clientIds), sql.query('DELETE FROM users WHERE id=$1::uuid', [owner])];
   // The consent history is kept as proof of agreement, stripped of the email address.
   if (primary) queries.push(sql.query('DELETE FROM user_api_keys WHERE user_id=$1::uuid', [owner]), sql.query('UPDATE terms_acceptances SET email=NULL, revoked_at=coalesce(revoked_at,now()) WHERE user_id=$1::uuid', [owner]));
   await sql.transaction(queries);
@@ -100,7 +126,7 @@ export async function deleteAccountData(account: Account, options: DataRequestOp
     let primaryFailed = false;
     for (const target of found) {
       try {
-        await deleteRows(target.sql, account.subject, target.primary);
+        await deleteRows(target.sql, account.subject, options.clientIds, target.primary);
         results.push({ store: target.label, status: 'deleted' });
       } catch {
         primaryFailed ||= target.primary;

@@ -4,40 +4,58 @@
 
 ## Authentication
 
-| Variable | Purpose |
-| --- | --- |
-| `APP_BASE_URL` | Application URL, normally `http://localhost:3000` locally |
-| `AUTH0_DOMAIN` | Auth0 tenant domain |
-| `AUTH0_CLIENT_ID` | Auth0 Regular Web Application client ID |
-| `AUTH0_CLIENT_SECRET` | Auth0 client secret |
-| `AUTH0_SECRET` | Long random secret used to encrypt the session cookie |
+- `APP_BASE_URL`: Application URL, normally `http://localhost:3000` locally
+- `AUTH0_DOMAIN`: Auth0 tenant domain
+- `AUTH0_CLIENT_ID`: Auth0 Regular Web Application client ID
+- `AUTH0_CLIENT_SECRET`: Auth0 client secret
+- `AUTH0_SECRET`: Long random secret used to encrypt the session cookie
 
 Set Auth0 callback, logout, and web-origin URLs to match the application URL. The SDK provides `/auth/login`, `/auth/logout`, and `/auth/callback`; `src/proxy.ts` protects application and API routes.
 
 ## AI model providers
 
-Set `AI_PROVIDER` to `openai`, `gemini`, `azure-openai`, or `bedrock`.
+Set `AI_PROVIDER` to `openai`, `gemini`, `azure-openai`, `bedrock`, `groq`, or `openrouter`.
 
-| Provider | Required configuration | Optional model setting |
-| --- | --- | --- |
-| OpenAI | `OPENAI_API_KEY` | `OPENAI_MODEL_ID` |
-| Gemini | `GOOGLE_GENERATIVE_AI_API_KEY` | `GEMINI_MODEL_ID` |
-| Azure OpenAI | `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT` | `AZURE_OPENAI_API_VERSION` |
-| Amazon Bedrock | `AWS_REGION` or `AWS_DEFAULT_REGION`, a model ID, and AWS credentials or a Bedrock bearer token | `BEDROCK_MODEL_ID` |
+- **OpenAI:** `OPENAI_API_KEY`. Optional: `OPENAI_MODEL_ID`
+- **Gemini:** `GOOGLE_GENERATIVE_AI_API_KEY`. Optional: `GEMINI_MODEL_ID`
+- **Azure OpenAI:** `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`. Optional: `AZURE_OPENAI_API_VERSION`
+- **Amazon Bedrock:** `AWS_REGION` or `AWS_DEFAULT_REGION`, a model ID, and AWS credentials or a Bedrock bearer token. Optional: `BEDROCK_MODEL_ID`
+- **Groq:** `GROQ_API_KEY`. Optional: `GROQ_MODEL_ID` (default `openai/gpt-oss-120b`)
+- **OpenRouter:** `OPENROUTER_API_KEY`. Optional: `OPENROUTER_MODEL_ID` (default `openai/gpt-4.1-mini`)
+
+A server key for Groq or OpenRouter is shared by all signed-in users: the app labels it experimental, free and limited, encourages users to add their own key, and fixes the model. With `AI_PROVIDER` blank, one of them is used when no OpenAI, Azure OpenAI or Gemini key is set. The app does not meter usage, so set spend or rate limits in the provider's console.
 
 When `AI_PROVIDER` is blank, provider resolution selects a configured provider; OpenAI is the fallback when available. Provider settings and readiness logic live in `src/services/provider-config.ts` and `src/services/chat-provider.ts`.
 
+## Decision models
+
+Decision models power ranking and contextual guidance. Choose one with `DECISION_PROVIDER` or in Settings.
+
+- `jev`: `TYPESAFE_API_KEY`
+- `microsoft-decision-1`: `MICROSOFT_DECISION_API_KEY`, `MICROSOFT_DECISION_ENDPOINT`, `MICROSOFT_DECISION_DEPLOYMENT`
+- `openrouter` (default model `perplexity/pplx-decider-v1.3:free`): `OPENROUTER_API_KEY`
+- `openai` (`gpt-6-luna`): `OPENAI_API_KEY`
+- `perplexity`: `PERPLEXITY_API_KEY`
+- `cloudflare` (Clef): `CLOUDFLARE_AI_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+- `vercel` (`liquid/d1`): `AI_GATEWAY_API_KEY`
+
+OpenRouter's `:free` endpoints have daily request caps and are not meant for heavy production traffic.
+
+## Saved user API keys
+
+Keys that users enter in Settings stay in their browser session and are cleared on reload. To let users also save keys to their account, set `DATABASE_URL` and `API_KEY_ENCRYPTION_KEY` (generate with `openssl rand -base64 32`), then run `yarn db:migrate`.
+
+Users opt in from Settings after reading a security notice. Keys are encrypted with AES-256-GCM, under a key derived for each user, and stored in `user_api_keys`. They are never returned to the browser: the server fills them in when a request needs them, with the provider and endpoint they were saved for. Neon connection URLs are never saved. Users can remove saved keys in Settings, and deleting account data removes them too.
+
+Keep `API_KEY_ENCRYPTION_KEY` in your host's secret store, not beside the database backups: whoever holds both can read every saved key. If it is lost, users must enter their keys again. To rotate it, put the new key first and keep the old one after a comma; a saved key moves to the new one the next time its user saves Settings.
+
 ## Data and optional services
 
-| Variables | Capability |
-| --- | --- |
-| `DATABASE_URL` | Neon/PostgreSQL workspace snapshots and conversation persistence |
-| `API_KEY_ENCRYPTION_KEY` | Optional, with `DATABASE_URL`: lets users save their own API keys, encrypted, to their account. Base64 of 32 random bytes |
-| `MEM0_API_KEY`, `MEM0_BASE_URL`, `MEM0_PROJECT_ID` | Optional assistant memory |
-| `TAVILY_API_KEY` | Optional organization research |
-| `TYPESAFE_API_KEY` | Optional TypeSafe/Jev guidance |
-| `MICROSOFT_DECISION_API_KEY`, `MICROSOFT_DECISION_ENDPOINT`, `MICROSOFT_DECISION_DEPLOYMENT` | Optional Microsoft Decision-1 integration |
-| `NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS` | Set to `true` to expose technical integration details in the application |
+- `DATABASE_URL`: Neon/PostgreSQL workspace snapshots and conversation persistence
+- `API_KEY_ENCRYPTION_KEY`: Optional, with `DATABASE_URL`: lets users save their own API keys, encrypted, to their account. Base64 of 32 random bytes
+- `MEM0_API_KEY`, `MEM0_BASE_URL`, `MEM0_PROJECT_ID`: Optional assistant memory
+- `TAVILY_API_KEY`: Optional organization research
+- `NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS`: Set to `true` to expose technical integration details in the application
 
 ## Enterprise context graph
 
@@ -70,11 +88,9 @@ Provider credentials and their destination are resolved together. Do not reuse a
 
 Environment variables, set in the Vercel project:
 
-| Variables | Source |
-| --- | --- |
-| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon Marketplace integration. Do not use a custom prefix. |
-| `MEM0_API_KEY` and related `MEM0_*` | Mem0 Marketplace integration. Do not overwrite `MEM0_PROJECT_ID` with the `.env.example` placeholder. |
-| `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` | Add by hand. Every page requires sign-in. |
-| `AI_PROVIDER` and that provider's credentials | Add by hand. |
+- `DATABASE_URL`, `DATABASE_URL_UNPOOLED`: Neon Marketplace integration. Do not use a custom prefix.
+- `MEM0_API_KEY` and related `MEM0_*`: Mem0 Marketplace integration. Do not overwrite `MEM0_PROJECT_ID` with the `.env.example` placeholder.
+- `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`: Add by hand. Every page requires sign-in.
+- `AI_PROVIDER` and that provider's credentials: Add by hand.
 
 In the Auth0 application, register `<APP_BASE_URL>/auth/callback` as an allowed callback URL and `<APP_BASE_URL>` as an allowed logout URL.

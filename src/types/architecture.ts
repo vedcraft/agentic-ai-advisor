@@ -19,6 +19,7 @@ export interface ArchLayer {
   purpose: string;
   options: ArchOption[];
   maturityRefs: string[]; // Capability layer nums this arch layer maps to (e.g., ["01", "02"])
+  adrRefs: string[]; // ADR nums that decide this layer, most relevant first
 }
 
 export interface ArchSelection {

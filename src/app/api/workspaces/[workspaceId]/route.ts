@@ -19,7 +19,12 @@ function untouched(snapshot: Record<string, unknown>, workspaceKind: WorkspaceKi
     ? [snapshot.advisor, useAdvisorStore.getInitialState(), ADVISOR_FIELDS] as const
     : [snapshot, DEFAULT_DARK_FACTORY_SNAPSHOT, FACTORY_FIELDS] as const;
   // Compared as JSON values: the database does not keep key order.
-  return fields.every((field) => isDeepStrictEqual((saved as Record<string, unknown> | undefined)?.[field], JSON.parse(JSON.stringify((defaults as unknown as Record<string, unknown>)[field]))));
+  return fields.every((field) => {
+    const value = (saved as Record<string, unknown> | undefined)?.[field];
+    const initial = JSON.parse(JSON.stringify((defaults as unknown as Record<string, unknown>)[field]));
+    // Workspaces saved before newer ADRs were added hold a shorter list.
+    return isDeepStrictEqual(value, field === 'adrChoices' && Array.isArray(value) ? initial.slice(0, value.length) : initial);
+  });
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ workspaceId: string }> }) {

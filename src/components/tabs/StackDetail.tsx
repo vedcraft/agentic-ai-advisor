@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, ENTERPRISE_PLATFORMS, FRAMEWORK_RADAR } from '@/data';
+import { SandboxSelector } from './SandboxSelector';
 import { MemoryArchitectureBuilder } from './MemoryArchitectureBuilder';
 import { EfficiencyFramework } from './EfficiencyFramework';
 import type { EnterprisePlatform } from '@/types';
@@ -142,6 +143,7 @@ export function StackDetail() {
 
       {/* Interactive memory architecture builder (this layer only) */}
       {layer.num === '04' && <MemoryArchitectureBuilder />}
+      {layer.num === '11' && <SandboxSelector />}
 
       {/* Portability note */}
       <div className="mt-5 flex items-start gap-[11px] border border-dashed border-[#D9D9D9] rounded-xl p-[13px_16px]">

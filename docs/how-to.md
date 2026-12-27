@@ -11,6 +11,7 @@ Users' workspaces are saved in the browser and, optionally, in the database. Sev
 | ADRs (`src/data/adrs.ts`) | ADR position → option position | Append ADRs or options at the end; edit wording | Reorder, insert or remove |
 | Capability layers (`src/data/layers.ts`) | layer position → level, and option position | Edit wording; append options | Reorder or remove layers or options |
 | Memory types (`src/data/memory.ts`) | type `id` → option position | Append options | Rename ids; reorder options |
+| Sandbox catalog (`src/data/sandboxes.ts`) | sandbox `id` | Add, reorder or edit options | Rename ids |
 | Architecture layers (`src/data/architecture-layers.ts`) | layer `num` + option `id` | Add options; change labels | Rename `num` or `id` |
 
 ## Edit text or catalog content
@@ -21,6 +22,7 @@ Users' workspaces are saved in the browser and, optionally, in the database. Sev
 | Capability layers and vendor options | `src/data/layers.ts` |
 | Architecture decision records | `src/data/adrs.ts` |
 | Architecture layers and options | `src/data/architecture-layers.ts` |
+| Agent sandbox options | `src/data/sandboxes.ts` |
 | Platforms and framework radar | `src/data/platforms.ts` |
 | Industry presets and dropdown choices | `src/data/presets.ts` |
 | Intake preset choices | `src/components/layout/HybridChoiceField.tsx` |

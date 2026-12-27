@@ -24,7 +24,7 @@ function snapshot(): SavedWorkspace {
     'orgName', 'organizationContext', 'industry', 'scope', 'currency', 'activeTab',
     'selectedItemIndex', 'assumptions', 'automateText', 'goalsText', 'constraintText',
     'desiredUseCaseCount', 'maturityLevels', 'stackChoices', 'useCases', 'planIncluded',
-    'memoryChoices', 'memoryManagement', 'adrChoices', 'recommendationStatus',
+    'memoryChoices', 'memoryManagement', 'sandboxChoice', 'adrChoices', 'recommendationStatus',
     'recommendationNarrative', 'retrievedMemoryInsights', 'recommendationError',
     'portfolioInputSignature', 'decisionTrace', 'revealedUseCaseCount',
   ];

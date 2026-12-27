@@ -38,6 +38,7 @@ interface AdvisorActions {
   setStackChoice: (layerIndex: number, optionIndex: number) => void;
   setMemoryChoice: (typeId: MemoryTypeId, optionIndex: number) => void;
   setMemoryManagement: (typeId: MemoryTypeId, optionId: string) => void;
+  setSandboxChoice: (sandboxId: string) => void;
   setAdrChoice: (adrIndex: number, optionIndex: number) => void;
   togglePlanItem: (useCaseIndex: number) => void;
   resetToIndustryPreset: (industry: string) => void;
@@ -93,6 +94,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   planIncluded: REFERENCE_USE_CASES.map(() => true),
   memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 },
   memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
+  sandboxChoice: '',
   adrChoices: ADRS.map((adr) => adr.defaultChoice),
   recommendationStatus: 'idle',
   recommendationNarrative: '',
@@ -111,6 +113,8 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     ...snapshot,
     // Choices are stored by position. ADRs added since the workspace was saved stay open until the user decides.
     ...(snapshot.adrChoices && { adrChoices: ADRS.map((_, index) => snapshot.adrChoices?.[index] ?? -1) }),
+    // Workspaces saved before the sandbox catalog have no choice; do not keep the previous workspace's.
+    sandboxChoice: snapshot.sandboxChoice ?? '',
     workspaceId,
     workspaceHydrated: true,
     workspaceSelectionRequired: false,
@@ -128,6 +132,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     automateText: '', goalsText: '', constraintText: '', desiredUseCaseCount: 6,
     maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3], stackChoices: Array(11).fill(0), useCases: [...REFERENCE_USE_CASES], planIncluded: REFERENCE_USE_CASES.map(() => true),
     memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 }, memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
+    sandboxChoice: '',
     adrChoices: ADRS.map((adr) => adr.defaultChoice),
     recommendationStatus: 'idle', recommendationNarrative: '', retrievedMemoryInsights: [], recommendationError: null, portfolioInputSignature: null, decisionTrace: null, revealedUseCaseCount: 0,
   }),
@@ -192,6 +197,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   setMemoryManagement: (typeId, optionId) => set((state) => ({
     memoryManagement: { ...state.memoryManagement, [typeId]: optionId },
   })),
+  setSandboxChoice: (sandboxChoice) => set({ sandboxChoice }),
   setAdrChoice: (adrIndex, optionIndex) => set((state) => {
     const choices = [...state.adrChoices];
     choices[adrIndex] = optionIndex;

@@ -6,7 +6,7 @@ import { accountStorageKey } from '@/lib/account-storage';
 
 import { useEffect, useRef, useState } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
-import { LAYERS, ADRS, MEMORY_TYPES } from '@/data';
+import { LAYERS, ADRS, MEMORY_TYPES, SANDBOX_OPTIONS } from '@/data';
 import { calculatePortfolioMetrics, calculateReadiness } from '@/services/calculations';
 import type { TabId } from '@/types';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
@@ -147,6 +147,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
             const selected = layer.opts[state.stackChoices[index]];
             return `${layer.num} ${layer.name}: ${selected ? `${selected.vendor} / ${selected.name}` : 'unselected'}`;
           }),
+          agentSandbox: SANDBOX_OPTIONS.find((option) => option.id === state.sandboxChoice)?.name ?? 'unselected',
           memoryArchitecture: MEMORY_TYPES.map((type) => {
             const selected = type.opts[state.memoryChoices[type.id]];
             const management = type.secondaryOptions.find((option) => option.id === state.memoryManagement[type.id]);

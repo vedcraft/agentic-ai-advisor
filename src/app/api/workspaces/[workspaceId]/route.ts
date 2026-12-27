@@ -13,7 +13,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 const kind = (value: string | null): WorkspaceKind | null => value === 'advisor' || value === 'factory' ? value : null;
 
 // Fields a user can edit. They decide whether a saved workspace is still at its defaults.
-const ADVISOR_FIELDS = ['orgName', 'organizationContext', 'industry', 'goalsText', 'automateText', 'constraintText', 'assumptions', 'maturityLevels', 'stackChoices', 'adrChoices', 'useCases', 'planIncluded', 'recommendationStatus'] as const;
+const ADVISOR_FIELDS = ['orgName', 'organizationContext', 'industry', 'goalsText', 'automateText', 'constraintText', 'assumptions', 'maturityLevels', 'stackChoices', 'sandboxChoice', 'adrChoices', 'useCases', 'planIncluded', 'recommendationStatus'] as const;
 const FACTORY_FIELDS = ['organizationName', 'outcome', 'sponsor', 'scope', 'autonomy', 'constraints', 'successMeasure', 'selectedUseCase'] as const;
 
 /** Nothing the user can edit has moved off the app's defaults. */
@@ -23,7 +23,9 @@ function untouched(snapshot: Record<string, unknown>, workspaceKind: WorkspaceKi
     : [snapshot, DEFAULT_DARK_FACTORY_SNAPSHOT, FACTORY_FIELDS] as const;
   // Compared as JSON values: the database does not keep key order.
   return fields.every((field) => {
-    const value = (saved as Record<string, unknown> | undefined)?.[field];
+    let value = (saved as Record<string, unknown> | undefined)?.[field];
+    // Workspaces saved before the sandbox catalog have no choice.
+    if (field === 'sandboxChoice') value ??= '';
     const initial = JSON.parse(JSON.stringify((defaults as unknown as Record<string, unknown>)[field]));
     // Workspaces saved before newer ADRs were added hold a shorter list.
     return isDeepStrictEqual(value, field === 'adrChoices' && Array.isArray(value) ? initial.slice(0, value.length) : initial);

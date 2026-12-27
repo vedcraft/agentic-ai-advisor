@@ -217,6 +217,8 @@ export interface AppState {
   planIncluded: boolean[];
   memoryChoices: Record<MemoryTypeId, number>;
   memoryManagement: Record<MemoryTypeId, string>;
+  /** Id from SANDBOX_OPTIONS, or empty when undecided. */
+  sandboxChoice: string;
   adrChoices: number[];
   recommendationStatus: RecommendationStatus;
   recommendationNarrative: string;
@@ -370,3 +372,16 @@ export interface AdvisorResponse {
 
 // Re-export architecture types
 export type { ArchLayer, ArchOption, ArchSelection, ArchGap, GapStatus } from './architecture';
+
+export interface SandboxOption {
+  id: string;
+  name: string;
+  group: string;
+  isolation: string;
+  runs: string;
+  strength: string;
+  watch: string;
+  /** Ids from SANDBOX_NEEDS. */
+  needs: string[];
+  url: string;
+}

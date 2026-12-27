@@ -31,7 +31,8 @@ export const LAYERS: Layer[] = [
     lock:'AWS and GCP require composing or rely on embedded gateways — abstract the gateway behind your own contract.',
     opts:[ {vendor:'Azure', name:'APIM AI Gateway', note:'Token limits, semantic cache, MCP / A2A', status:'GA'},
            {vendor:'AWS', name:'API Gateway + ALB + Bedrock', note:'Compose services; ElastiCache', status:'GA'},
-           {vendor:'GCP', name:'Gemini platform Agent Gateway', note:'Routing, rate limit, auth built in', status:'GA'} ],
+           {vendor:'GCP', name:'Gemini platform Agent Gateway', note:'Routing, rate limit, auth built in', status:'GA'},
+           {vendor:'Open source', name:'agentgateway', note:'Gateway for models, MCP tools and agents; budgets and tool rules', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No gateway, direct model calls',
       'Basic proxy with simple rate limits',
@@ -247,7 +248,8 @@ export const LAYERS: Layer[] = [
     lock:'Compute is the most portable layer; containers and IaC keep you cloud-agnostic here.',
     opts:[ {vendor:'Azure', name:'Functions + DTS + Container Apps', note:'Durable, sandboxed sessions', status:'GA'},
            {vendor:'AWS', name:'Lambda + Fargate + Step Functions', note:'Cold starts to manage', status:'GA'},
-           {vendor:'GCP', name:'Cloud Run + Agent Runtime', note:'Sub-second cold start', status:'GA'} ],
+           {vendor:'GCP', name:'Cloud Run + Agent Runtime', note:'Sub-second cold start', status:'GA'},
+           {vendor:'Open source', name:'kagent', note:'Agent runtime on Kubernetes; sandbox per agent, outbound denied by default', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No dedicated compute',
       'Always-on VMs, manual deployment',

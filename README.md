@@ -28,7 +28,7 @@ AI. In one workspace it produces:
 > A guided workflow for engineering leaders to build, assess current-state architecture and organizational readiness, and formulate a target-state Agentic AI architecture.
 
 - **11-Layer Maturity Assessment:** Evaluate current readiness and priority gaps across four core domains (Control Plane, Enterprise Context, Agentic Mesh, and Governance), mapped to an Agentic Transformation ladder.
-- **Architecture Decision Register (ADRs):** Review, compare, and record 39 high-impact decisions across cloud topology, sovereignty, gateways, model sourcing, and security with explicit trade-offs.
+- **Architecture Decision Register (ADRs):** Review, compare, and record 41 high-impact decisions across cloud topology, sovereignty, gateways, model sourcing, and security with explicit trade-offs.
 - **Vendor-Neutral Tech Stack Selection:** Map each of the 11 capability layers to preferred cloud and tooling options (Azure, AWS, GCP, or pluggable third-party providers) while maintaining portability.
 - **Decision-Backed 14-Layer Reference Architecture:** Automatically project your ADR and tech stack choices into a 5-plane, 14-layer target architecture diagram with a closed feedback loop.
 - **Executive Traceability:** Connect business case assumptions, maturity baselines, and target architecture decisions into a share-ready executive summary

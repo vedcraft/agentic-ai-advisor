@@ -11,7 +11,7 @@ const bodySchema = z.object({
   organization: z.object({ name: z.string().max(300), industry: z.string().max(300), context: z.string().max(5000) }),
   priorities: z.string().max(5000), constraints: z.string().max(5000), maturityLevels: z.array(z.number().int().min(0).max(4)).max(11),
   useCases: z.array(z.object({ title: z.string().max(500), dept: z.string().max(300), opportunity: z.string().max(3000) })).max(20),
-  adrChoices: z.array(z.number().int().min(-1).max(20)).max(40), stackChoices: z.array(z.number().int().min(-1).max(20)).max(20),
+  adrChoices: z.array(z.number().int().min(-1).max(20)).max(100), stackChoices: z.array(z.number().int().min(-1).max(20)).max(20),
 });
 
 async function handlePost(request: NextRequest) {

@@ -74,7 +74,7 @@ export default function DashboardPage() {
 
       
 
-      <details id="workspaces" className="scroll-mt-16 group mt-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]">
+      <details id="workspaces" open className="scroll-mt-16 group mt-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-[family-name:var(--font-heading)] text-base font-semibold [&::-webkit-details-marker]:hidden">Saved workspaces <span className="text-sm text-[var(--color-primary)] group-open:rotate-180" aria-hidden="true">⌄</span></summary>
         <div className="border-t border-[var(--color-border)] px-5 pb-5 [&_section]:mt-5"><WorkspaceManager /></div>
       </details>

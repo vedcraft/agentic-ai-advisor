@@ -1,16 +1,16 @@
 # Graph Report - agentic-ai-advisor  (2026-12-26)
 
 ## Corpus Check
-- 215 files · ~142,728 words
+- 215 files · ~142,890 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1576 nodes · 3435 edges · 100 communities (69 shown, 31 thin omitted)
+- 1576 nodes · 3435 edges · 101 communities (70 shown, 31 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.53)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dee2e602`
+- Built from commit: `a1129212`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,13 +56,13 @@
 - required
 - model-settings-store.ts
 - AdvisorRequest
-- assumptionNotes
+- $defs
 - enum
 - @ai-sdk/azure
 - decision-model.ts
 - journey-state.ts
 - ModelSettingsPanel.tsx
-- properties
+- assumptionNotes
 - vercel.json
 - StackDetail.tsx
 - ADRWorkspace.tsx
@@ -70,7 +70,7 @@
 - next.config.ts
 - postcss.config.mjs
 - updates
-- steps
+- priorityMatches
 - wiki/README.md
 - discovery
 - saved-keys.ts
@@ -78,10 +78,10 @@
 - react-dom
 - zustand
 - Vedcraft Agentic AI Advisor
-- $defs
+- enum
 - getDecisionModelConfig
 - suggestedPlan
-- useCases
+- properties
 - record-demo.mjs
 - @ai-sdk/openai
 - Security Policy
@@ -114,6 +114,7 @@
 - neo4j-driver
 - @opentelemetry/sdk-trace-base
 - zod
+- steps
 
 ## God Nodes (most connected - your core abstractions)
 1. `useAdvisorStore` - 53 edges
@@ -142,7 +143,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (100 total, 31 thin omitted)
+## Communities (101 total, 31 thin omitted)
 
 ### Community 0 - "enterprise-context-graph.ts"
 Cohesion: 0.14
@@ -193,8 +194,8 @@ Cohesion: 0.15
 Nodes (18): ref_node_async_hooks, bodySchema, handlePost(), POST, postRequest(), runtime, active, ActiveTrace (+10 more)
 
 ### Community 12 - "useAdvisorStore"
-Cohesion: 0.16
-Nodes (20): AdvisorShell(), AssumptionsStrip(), GuidedJourney(), IntakeWizard(), formatLabel(), formatScalar(), TechnicalDetailsPanel(), VisualValue() (+12 more)
+Cohesion: 0.14
+Nodes (19): tabs, AdvisorShell(), GuidedJourney(), IntakeWizard(), formatLabel(), formatScalar(), TechnicalDetailsPanel(), VisualValue() (+11 more)
 
 ### Community 13 - "types/index.ts"
 Cohesion: 0.07
@@ -210,7 +211,7 @@ Nodes (35): Advisor workflow, API boundaries, Architecture, Authentication and a
 
 ### Community 16 - "IntakeWizard.tsx"
 Cohesion: 0.11
-Nodes (17): AUTOMATION_OPTIONS, Choice, CONSTRAINT_OPTIONS, HybridChoiceField(), OUTCOME_OPTIONS, SCOPE_OPTIONS, SliderField(), RetrievedMemoryInsights() (+9 more)
+Nodes (18): AssumptionsStrip(), AUTOMATION_OPTIONS, Choice, CONSTRAINT_OPTIONS, HybridChoiceField(), OUTCOME_OPTIONS, SCOPE_OPTIONS, SliderField() (+10 more)
 
 ### Community 17 - "AdvisorCopilot.tsx"
 Cohesion: 0.07
@@ -273,8 +274,8 @@ Cohesion: 0.19
 Nodes (17): metadata, FactoryPodDemo(), Workspace, WorkspaceManager(), hasPendingSave(), pendingKey(), SavedWorkspace, saveRemote() (+9 more)
 
 ### Community 32 - "workflow-advisor-recommendation.schema.json"
-Cohesion: 0.11
-Nodes (18): additionalProperties, description, $id, maxLength, minLength, type, properties, narrative (+10 more)
+Cohesion: 0.17
+Nodes (11): additionalProperties, description, $id, required, $schema, title, type, narrative (+3 more)
 
 ### Community 33 - "GovernanceDeepDive.tsx"
 Cohesion: 0.22
@@ -297,8 +298,8 @@ Cohesion: 0.12
 Nodes (17): ArtifactHandoff(), Stage, stageNames, DarkFactoryCharterStep(), DarkFactoryControlsStep(), guardrailOptions, steps, content (+9 more)
 
 ### Community 38 - "required"
-Cohesion: 0.11
-Nodes (18): required, type, baseUseCase, businessValue, dept, discovery, feasibility, headline (+10 more)
+Cohesion: 0.12
+Nodes (16): required, businessValue, dept, discovery, feasibility, headline, investBase, kind (+8 more)
 
 ### Community 39 - "model-settings-store.ts"
 Cohesion: 0.25
@@ -308,9 +309,9 @@ Nodes (18): SettingsForm(), CONNECTION_IDS, destinationFields(), enteredSecrets(
 Cohesion: 0.43
 Nodes (3): AdvisorApiService, AdvisorRequest, AdvisorResponse
 
-### Community 41 - "assumptionNotes"
-Cohesion: 0.40
-Nodes (5): maxItems, minItems, type, uniqueItems, assumptionNotes
+### Community 41 - "$defs"
+Cohesion: 0.22
+Nodes (9): type, allOf, unevaluatedProperties, $defs, baseUseCase, costUseCase, revenueUseCase, allOf (+1 more)
 
 ### Community 42 - "enum"
 Cohesion: 0.33
@@ -321,16 +322,16 @@ Cohesion: 0.19
 Nodes (17): createDecisionModel(), destination(), DECISION_PROVIDERS, DecisionModelConfig, defaultDecisionProvider(), Env, fromOpenAiDecisions(), isDecisionModelId() (+9 more)
 
 ### Community 45 - "journey-state.ts"
-Cohesion: 0.14
-Nodes (25): tabs, JourneyPersistence(), decodeJourneyPersistence(), encodeJourneyPersistence(), JOURNEY_STEPS, JOURNEY_STORAGE_KEY, JourneyPersistence, journeyStepToTab() (+17 more)
+Cohesion: 0.16
+Nodes (23): JourneyPersistence(), decodeJourneyPersistence(), encodeJourneyPersistence(), JOURNEY_STEPS, JOURNEY_STORAGE_KEY, JourneyPersistence, journeyStepToTab(), nextJourneyStep() (+15 more)
 
 ### Community 46 - "ModelSettingsPanel.tsx"
 Cohesion: 0.09
 Nodes (30): KeyStorageSection(), label(), Props, Credential, graphLabels, IntegrationKey, integrations, providerLabels (+22 more)
 
-### Community 47 - "properties"
-Cohesion: 0.14
-Nodes (14): properties, enum, type, maxItems, type, uniqueItems, origin, priorityMatches (+6 more)
+### Community 47 - "assumptionNotes"
+Cohesion: 0.13
+Nodes (15): maxItems, minItems, type, uniqueItems, properties, enum, type, assumptionNotes (+7 more)
 
 ### Community 48 - "vercel.json"
 Cohesion: 0.50
@@ -341,8 +342,8 @@ Cohesion: 0.13
 Nodes (12): CELL_MAP, EfficiencyFramework(), FrameworkCell, getVendorClass(), PILLAR_LABELS, TIER_LABELS, VENDOR_COLORS, RING_CONFIG (+4 more)
 
 ### Community 50 - "ADRWorkspace.tsx"
-Cohesion: 0.13
-Nodes (14): AdrApproval(), find(), parameters, ADRDetail(), EFFORT_CONFIG, IMPACT_CONFIG, IMPACT_STYLE, ADRS (+6 more)
+Cohesion: 0.12
+Nodes (16): AdrApproval(), find(), parameters, ADRDetail(), EFFORT_CONFIG, IMPACT_CONFIG, ADRWorkspace(), IMPACT_STYLE (+8 more)
 
 ### Community 51 - "auth0"
 Cohesion: 0.50
@@ -352,9 +353,9 @@ Nodes (3): npx, auth0, @auth0/auth0-mcp-server
 Cohesion: 0.13
 Nodes (14): patterns, actions, minor-and-patch, dependency-name, update-types, update-types, interval, updates (+6 more)
 
-### Community 55 - "steps"
-Cohesion: 0.23
-Nodes (12): items, maxLength, minLength, type, items, steps, items, maxItems (+4 more)
+### Community 55 - "priorityMatches"
+Cohesion: 0.25
+Nodes (11): items, maxLength, minLength, type, items, maxItems, type, uniqueItems (+3 more)
 
 ### Community 57 - "discovery"
 Cohesion: 0.25
@@ -368,9 +369,9 @@ Nodes (16): headerNames(), isConnectionId(), runAsDemo(), context(), decrypt(), 
 Cohesion: 0.17
 Nodes (11): Colors, Components, Do's and Don'ts, Elevation & Depth, Layout, Motion & Micro-interaction, Overview, Shapes (+3 more)
 
-### Community 63 - "$defs"
-Cohesion: 0.13
-Nodes (15): allOf, unevaluatedProperties, $defs, costUseCase, revenueUseCase, valueArea, allOf, unevaluatedProperties (+7 more)
+### Community 63 - "enum"
+Cohesion: 0.25
+Nodes (8): valueArea, enum, type, Business growth, Customer experience, Marketing, Productivity, Security
 
 ### Community 64 - "getDecisionModelConfig"
 Cohesion: 0.22
@@ -380,9 +381,9 @@ Nodes (12): bodySchema, handlePost(), POST, postRequest(), runtime, bodySchema, 
 Cohesion: 0.29
 Nodes (7): const, suggestedPlan, contains, maxItems, minContains, minItems, type
 
-### Community 66 - "useCases"
-Cohesion: 0.33
-Nodes (6): oneOf, useCases, items, maxItems, minItems, type
+### Community 66 - "properties"
+Cohesion: 0.15
+Nodes (13): oneOf, maxLength, minLength, type, properties, narrative, schemaVersion, useCases (+5 more)
 
 ### Community 67 - "record-demo.mjs"
 Cohesion: 0.13
@@ -415,6 +416,10 @@ Nodes (7): DecisionTrace(), formatCost(), formatLatency(), percent(), providerLa
 ### Community 78 - "intake-normalize/route.ts"
 Cohesion: 0.29
 Nodes (7): bodySchema, group, handlePost(), option, POST, postRequest(), runtime
+
+### Community 100 - "steps"
+Cohesion: 0.40
+Nodes (5): steps, maxItems, minItems, type, uniqueItems
 
 ## Knowledge Gaps
 - **602 isolated node(s):** `npx`, `@auth0/auth0-mcp-server`, `$schema`, `style`, `rsc` (+597 more)

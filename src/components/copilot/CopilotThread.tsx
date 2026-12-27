@@ -161,7 +161,9 @@ function Chat({ threadId, messages, onMessages, onBusyChange, context, welcome, 
         onInputChange={setInput}
         onSubmitMessage={(value) => void ask(value)}
         onStop={busy ? () => { turn.stop(); copilotkit.stopAgent({ agent }); abortRequest(agent); } : undefined}
-        input={{ disclaimer: () => null, addMenuButton: () => null }}
+        // keyboardHeight 0: the library lifts the box by the keyboard height, which only suits a full-page chat.
+        // Inside the panel it lands on top of the answer; the panel follows the visible viewport instead.
+        input={{ disclaimer: () => null, addMenuButton: () => null, keyboardHeight: 0 }}
         messageView={{ assistantMessage: { markdownRenderer: ({ content }: { content: string }) => <Markdown>{content}</Markdown> } }}
       />
     </div>

@@ -146,7 +146,7 @@ With `DATABASE_URL` set, run `yarn db:migrate`.
 
 In your Auth0 Regular Web Application, allow `http://localhost:3000/auth/callback` as a callback URL, and `http://localhost:3000` as a logout URL and web origin.
 
-Everything else is optional. See [Configuration](docs/wiki/Configuration.md) for model and decision providers, saved user API keys, memory, context graphs and observability.
+Everything else is optional. See [Configuration](docs/wiki/Configuration.md) for model and decision providers, saved user API keys, memory, context graphs, observability and Google Analytics.
 
 ### Terms, privacy and data deletion
 

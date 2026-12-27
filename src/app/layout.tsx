@@ -7,6 +7,8 @@ import { auth0 } from '@/lib/auth0';
 import { isDemoSession } from '@/services/demo/session';
 import { ConsentGate } from '@/components/legal/ConsentGate';
 import { CONSENT_COOKIE, hasAcceptedTerms } from '@/lib/consent';
+import { gaMeasurementId } from '@/lib/analytics';
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 
 const siteTitle = 'Vedcraft · Agentic AI Advisor';
 const siteDescription = 'Vedcraft’s publication-grade advisor for agentic AI business cases, capability maturity, and technology choices.';
@@ -69,12 +71,14 @@ export default async function RootLayout({
   const session = await auth0.getSession();
   const accepted = !session || await hasAcceptedTerms(session.user.sub, (await cookies()).get(CONSENT_COOKIE)?.value);
   const demo = Boolean(session) && await isDemoSession();
+  const gaId = gaMeasurementId();
   return (
     // Font variables go on <html>: the theme tokens in globals.css resolve them at :root.
     <html lang="en" data-account={session?.user.sub} className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="antialiased">
         {session?.user && <AppHeader account={session.user.name || session.user.email} demo={demo} />}
         <ConsentGate accepted={accepted}>{children}</ConsentGate>
+        {gaId && <GoogleAnalytics measurementId={gaId} />}
       </body>
     </html>
   );

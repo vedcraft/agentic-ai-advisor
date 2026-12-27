@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Names the screen on show for analytics, using fixed identifiers only.
 import type { AppPhase, JourneyMode, JourneyStep, TabId } from '@/types';
 
 /** Name of the workspace screen on show. Only fixed identifiers: nothing the user typed. */

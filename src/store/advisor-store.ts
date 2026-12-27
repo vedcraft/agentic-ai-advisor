@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Main advisor state (Zustand). Adding a field touches several files: see docs/how-to.md.
 import { create } from 'zustand';
 import type { AdvisorRecommendation, AppPhase, AppState, CaseScope, FinancialAssumptions, IntakeStep, JourneyStep, JevActivity, MemoryTypeId, RetrievedMemoryInsight, TabId } from '@/types';
 import { ADRS, INDUSTRY_PRESETS, REFERENCE_USE_CASES } from '@/data';
@@ -115,6 +117,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     journeyHydrated: true,
   }),
   requireWorkspaceSelection: (workspaceSelectionRequired) => set({ workspaceHydrated: true, workspaceSelectionRequired }),
+  // Keep these values in step with the initial state above.
   resetForNewWorkspace: () => set({
     workspaceId: undefined,
     workspaceHydrated: true,

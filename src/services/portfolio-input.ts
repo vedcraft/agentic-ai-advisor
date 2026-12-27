@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Fingerprint of the inputs that shape a portfolio. Nothing in the app imports it at present.
 import type { AppState } from '@/types';
 
 /**

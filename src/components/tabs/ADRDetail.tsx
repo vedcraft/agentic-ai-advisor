@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// One architecture decision record with its options.
 'use client';
 
 import { useAdvisorStore } from '@/store/advisor-store';

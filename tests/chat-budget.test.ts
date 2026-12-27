@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for chat request size limits.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boundedHistory, fitContext, relevantDecisions } from '../src/services/chat-budget.ts';

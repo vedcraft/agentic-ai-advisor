@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Stage 2 (Design): choose the two work areas to pilot.
 'use client';
 
 import Link from 'next/link';

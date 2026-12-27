@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/dark-factory/pod-run: runs one POD persona task with a model or a local coding harness.
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

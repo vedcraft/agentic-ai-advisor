@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/account/data: export (POST) or erase (DELETE) everything held for the signed-in account.
 import { NextRequest, NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { CONSENT_COOKIE } from '@/lib/consent';

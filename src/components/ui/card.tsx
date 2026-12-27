@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Card primitives (shadcn/ui style).
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';

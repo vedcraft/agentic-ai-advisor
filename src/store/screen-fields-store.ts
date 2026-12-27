@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { useEffect, useId } from 'react';
 import { create } from 'zustand';
 import type { ScreenField } from '@/services/screen-fields';

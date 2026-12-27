@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { ArchLayer } from '../types/architecture';
 
 /**
@@ -9,6 +10,7 @@ import type { ArchLayer } from '../types/architecture';
  * Options carry impliedLevel (1-5) = maturity required to implement.
  */
 
+// Saved selections refer to `num` and option `id`: do not rename either.
 export const ARCHITECTURE_LAYERS: ArchLayer[] = [
   {
     num: '01',

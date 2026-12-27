@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Definition of the six guided journey steps.
 import type { JourneyStep, JourneyStepDefinition, TabId } from '@/types';
 
 export interface JourneyPersistence { completed: boolean }

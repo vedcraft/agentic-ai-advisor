@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Stage 1 (Plan): the factory charter form and its assessment.
 'use client';
 
 import { FormEvent, useState } from 'react';

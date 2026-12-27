@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// State transitions while a portfolio is generated, succeeds or fails.
 import type { AppState, AdvisorRecommendation, UseCase } from '../types';
 
 /* ── Pure Atomic Transition Functions ── */

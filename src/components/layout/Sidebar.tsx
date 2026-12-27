@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Item list beside a tab; its contents depend on the active tab.
 'use client';
 
 import { useAdvisorStore } from '@/store/advisor-store';

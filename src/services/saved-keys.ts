@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Encrypted storage of user API keys, and `withSavedKeys`, the wrapper for routes that use them.
 import 'server-only';
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';

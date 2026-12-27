@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/dark-factory/memory: recalls and saves factory memories.
 import { NextRequest, NextResponse } from 'next/server';
 import { recallMemory, rememberMemory } from '@/services/advisor-memory';
 import type { DarkFactorySnapshot } from '@/types/dark-factory';

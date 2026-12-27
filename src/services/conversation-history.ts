@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Validates, merges and bounds saved chat threads.
 export type ConversationMessage = { role: 'user' | 'assistant'; content: string };
 export type ConversationThread = { id: string; title: string; createdAt: string; messages: ConversationMessage[]; area?: string };
 export type AdvisorConversations = { activeId: string; threads: ConversationThread[] };

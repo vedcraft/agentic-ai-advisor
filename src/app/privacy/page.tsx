@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Route "/privacy": Privacy Policy text. Bump TERMS_VERSION in src/lib/legal.ts after a material change.
 import Link from 'next/link';
 import { Contact, LegalPage, Providers } from '@/components/legal/LegalPage';
 import { AnalyticsChoiceButton } from '@/components/analytics/AnalyticsChoiceButton';

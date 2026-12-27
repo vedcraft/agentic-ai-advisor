@@ -1,4 +1,5 @@
-// Public web search for the assistant, through Tavily.
+// SPDX-License-Identifier: Apache-2.0
+// Public web search for the assistant. Each provider is an entry in WEB_SEARCH_PROVIDERS plus an adapter in ADAPTERS.
 
 export type WebPage = { title: string; url: string; detail: string };
 

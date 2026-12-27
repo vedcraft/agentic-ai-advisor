@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/provider-config: which providers are ready and which keys the user has saved. Returns no secrets.
 import { NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { publicProviderConfig, type PublicProviderConfig } from '@/services/provider-config';

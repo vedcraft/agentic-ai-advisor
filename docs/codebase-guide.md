@@ -41,6 +41,20 @@ Next.js route files in `src/app` compose pages and expose API handlers. Keep rou
 | Chat history storage | `app/api/workspaces/[workspaceId]/chat/route.ts` | `services/workspace-snapshots.ts`, `services/conversation-history.ts` |
 | Schema updates | `migrations/` | `scripts/migrate.mjs` |
 
+## Features that cut across files
+
+| Feature | How it works | Start at |
+| --- | --- | --- |
+| Terms acceptance | The proxy refuses API calls until the current terms are accepted | `proxy.ts`, `lib/consent.ts`, `lib/legal.ts` |
+| Demo mode | Accounts in `DEMO_USER_EMAILS` get simulated paid calls | `services/demo/`, `withSavedKeys` in `services/saved-keys.ts` |
+| Saved API keys | Encrypted per user; the browser only names them | `services/saved-keys.ts`, `services/connections.ts` |
+| Assistant request limits | History and context are trimmed to size | `services/chat-budget.ts` |
+| Streaming answers | Source links are checked before the end of an answer is sent | `services/answer-stream.ts`, `services/chat-progress.ts` |
+| Assistant actions | Form fills and ADR choices need the user's approval | `components/copilot/`, `services/screen-fields.ts` |
+| Data export and deletion | Covers the database and Mem0 | `services/account-data.ts` |
+
+To change something, see [How to make common changes](how-to.md).
+
 ## Store boundaries
 
 Stores are client-side state containers, not service clients.

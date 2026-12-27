@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Bubble chart of use cases by business value, speed and feasibility.
 'use client';
 
 import { useMemo } from 'react';

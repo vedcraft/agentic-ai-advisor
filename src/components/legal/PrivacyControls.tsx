@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// The "Your data" screen: export and delete account and browser data.
 'use client';
 
 import Link from 'next/link';

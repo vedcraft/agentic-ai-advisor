@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/graphify-repositories: lists Graphify repositories for the user's MCP token.
 import { NextRequest, NextResponse } from 'next/server';
 import { graphConfig, listGraphifyRepositories } from '@/services/enterprise-context-graph';
 import { withSavedKeys } from '@/services/saved-keys';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Bump TERMS_VERSION whenever the Terms or Privacy Policy change materially: every user is asked to accept again.
 export const TERMS_VERSION = '2026-12-27';
 /** Set on API responses refused for lack of acceptance, so that an open tab can ask again. */

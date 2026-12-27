@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Other decision model uses: intake normalization, ranking and architecture advice.
 import { choice, noul, score, type Questions, type SystemOneResult } from '@typesafe-ai/sdk';
 import type { ArchSelection } from '@/types/architecture';
 import type { AdvisorRequest, UseCase } from '@/types';

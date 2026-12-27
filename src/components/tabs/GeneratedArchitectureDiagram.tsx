@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SVG architecture diagram derived from ADR, stack and layer choices, with export.
 'use client';
 
 import { useMemo, useRef, useState } from 'react';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// One architecture layer and its option cards.
 'use client';
 
 import type { ArchLayer } from '@/types/architecture';

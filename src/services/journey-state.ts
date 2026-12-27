@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Pure state transitions of the guided journey.
 import type { AppPhase, JourneyMode, JourneyStep, TabId } from '@/types';
 // @ts-expect-error Node's native TypeScript runner requires explicit .ts extensions.
 import { journeyStepToTab, nextJourneyStep, previousJourneyStep } from './journey.ts';

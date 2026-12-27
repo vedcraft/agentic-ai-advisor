@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/agent-search: ranks agent platform entries against a query with the decision model.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { rankAgentsSemantically } from '@/services/typesafe-opportunities';

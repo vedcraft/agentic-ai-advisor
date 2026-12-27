@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// `cn()`: merges Tailwind class names.
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 

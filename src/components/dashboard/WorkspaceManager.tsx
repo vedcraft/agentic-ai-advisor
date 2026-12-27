@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Dashboard list of saved workspaces, merged from browser storage and the database.
 'use client';
 
 import { accountStorageKey } from '@/lib/account-storage';

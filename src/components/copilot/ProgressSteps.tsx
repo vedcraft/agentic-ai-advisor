@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Progress steps shown in the chat while an answer is prepared.
 'use client';
 
 import type { ReactActivityMessageRenderer } from '@copilotkit/react-core/v2';

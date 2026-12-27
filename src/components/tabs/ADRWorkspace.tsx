@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Design Decisions tab: table of all ADRs and the selected record.
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';

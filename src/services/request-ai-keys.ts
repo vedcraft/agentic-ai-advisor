@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Picks the user's Tavily key from the request, else the server's.
 import type { NextRequest } from 'next/server';
 
 function sessionKey(request: NextRequest, header: string, fallback?: string) {

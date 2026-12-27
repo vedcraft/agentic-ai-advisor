@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/organization-context: researches an organization on the web to prefill intake.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { researchOrganization } from '@/services/organization-research';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for the journey step definitions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

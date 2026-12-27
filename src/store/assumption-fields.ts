@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { AMBITION_OPTIONS, CONFIDENCE_OPTIONS } from '@/data';
 import type { ScreenField } from '@/services/screen-fields';
 import { useAdvisorStore } from '@/store/advisor-store';

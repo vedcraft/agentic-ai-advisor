@@ -116,6 +116,10 @@ A dedicated target operating architecture view for discovering, governing, and i
 - **Runtime & Hosting:** Node.js 24.x, Vercel
 - **Security & Tooling:** Auth0 authentication, ESLint 9
 
+## Documentation and contributing
+
+Start at the [documentation index](docs/README.md). To change the code, read [Contributing](CONTRIBUTING.md) and [How to make common changes](docs/how-to.md). Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). Licensed under [Apache 2.0](LICENSE).
+
 ## Getting Started
 
 ### Set up environment variables

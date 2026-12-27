@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Builds the business case table rows.
 import type { FinancialAssumptions, UseCase, UseCaseMetrics } from '../types';
 import { calculateUseCaseMetrics } from './calculations';
 

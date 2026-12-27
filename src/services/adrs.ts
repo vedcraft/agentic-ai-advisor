@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Turns ADR choices into table rows.
 import type { ADR, ADRImpact, ADROption } from '../types';
 
 export interface ADRDecisionRow {

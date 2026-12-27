@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Loads and saves factory state: browser storage first, database when configured.
 'use client';
 
 import { accountStorageKey } from '@/lib/account-storage';

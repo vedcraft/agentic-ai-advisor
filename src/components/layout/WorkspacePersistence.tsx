@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Loads and autosaves the advisor workspace. A new store field must be listed in `snapshot()` to survive a reload.
 'use client';
 
 import { accountStorageKey } from '@/lib/account-storage';

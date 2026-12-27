@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Sunburst chart of maturity across the capability domains.
 'use client';
 
 import { useId } from 'react';

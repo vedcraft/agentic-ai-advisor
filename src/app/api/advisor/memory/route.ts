@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/memory: Mem0 status (GET), workspace memories (POST) and saving a portfolio (PUT).
 import { NextRequest, NextResponse } from 'next/server';
 import { listWorkspaceMemory, memoryProjectStatus, rememberMemory } from '@/services/advisor-memory';
 import { withSavedKeys } from '@/services/saved-keys';

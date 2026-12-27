@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests that model credentials only go to their own destination.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveChatProvider } from '../src/services/chat-provider.ts';

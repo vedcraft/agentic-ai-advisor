@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Demonstration of agent PODs: org units, personas and task runs, kept in browser storage.
 'use client';
 
 import { accountStorageKey } from '@/lib/account-storage';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Executive one-page summary, built for printing.
 'use client';
 
 import { useEffect, useState } from 'react';

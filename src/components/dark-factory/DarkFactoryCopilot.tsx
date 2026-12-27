@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Assistant panel for the factory screens, with its own chat history.
 'use client';
 
 import { accountStorageKey } from '@/lib/account-storage';

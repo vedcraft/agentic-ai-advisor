@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Shared screen for stages 4 to 6 (Test, Deploy, Maintain).
 'use client';
 
 import Link from 'next/link';

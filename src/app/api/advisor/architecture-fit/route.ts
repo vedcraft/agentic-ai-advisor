@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/architecture-fit: scores the selected architecture options against priorities and constraints.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { evaluateArchitectureFit } from '@/services/typesafe-opportunities';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Read-only queries against Graphify, Neo4j or FalkorDB.
 export type GraphProvider = 'none' | 'graphify' | 'neo4j' | 'falkordb';
 export type GraphConfig = {
   provider: GraphProvider;

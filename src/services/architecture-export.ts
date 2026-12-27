@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { ARCHITECTURE_LAYERS, ARCHITECTURE_PLANES } from '@/data/architecture-layers';
 
 /** Editable draw.io and Excalidraw versions of the generated reference architecture. */

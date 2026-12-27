@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Remembers in browser storage whether the guided journey was completed.
 'use client';
 
 import { accountStorageKey } from '@/lib/account-storage';

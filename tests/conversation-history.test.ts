@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for reading and merging chat history.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeAdvisorConversations, readAdvisorConversations, readFactoryConversation } from '../src/services/conversation-history.ts';

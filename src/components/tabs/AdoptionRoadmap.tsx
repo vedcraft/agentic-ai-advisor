@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Phased adoption roadmap shown in the executive summary.
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 const PHASES = [

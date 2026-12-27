@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/intake-normalize: maps free-text intake to the built-in choices.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { normalizeIntake } from '@/services/typesafe-opportunities';

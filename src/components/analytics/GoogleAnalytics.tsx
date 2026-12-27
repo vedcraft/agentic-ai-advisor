@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Optional Google Analytics: asks first and loads nothing from Google before consent.
 'use client';
 
 import Link from 'next/link';

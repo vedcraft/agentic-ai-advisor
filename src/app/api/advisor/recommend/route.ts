@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/recommend: generates a tailored use case portfolio. Model output is validated and clamped before use.
 import { NextRequest, NextResponse } from 'next/server';
 import type { AdvisorRecommendation, AdvisorRequest, UseCase, ValueArea, PriorityRating } from '@/types';
 import { recallMemory, rememberMemory } from '@/services/advisor-memory';

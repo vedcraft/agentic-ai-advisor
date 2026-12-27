@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Choose a solution for each agent memory type.
 'use client';
 
 import { useState } from 'react';

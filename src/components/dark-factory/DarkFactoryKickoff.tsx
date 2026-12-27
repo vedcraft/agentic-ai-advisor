@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Landing page that introduces the six factory stages.
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 

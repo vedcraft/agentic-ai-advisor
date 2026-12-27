@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/workspaces/[workspaceId]/chat: loads and saves a workspace's chat history.
 import { NextRequest, NextResponse } from 'next/server';
 import { databaseEnabled, readConversationHistory, writeConversationHistory, type WorkspaceKind } from '@/services/workspace-snapshots';
 

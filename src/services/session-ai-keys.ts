@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Browser side: builds the request headers carrying only the credentials a route needs.
 import { useModelSettingsStore } from '@/store/model-settings-store';
 import { WEB_SEARCH_IDS, type WebSearchProvider } from './web-search';
 import { SAVED_KEYS_HEADER, connectionHeaders, enteredSecrets, rowKey, type ConnectionId } from './connections';

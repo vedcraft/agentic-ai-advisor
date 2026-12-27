@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // === Domain Types ===
 
 export interface MaturitySignal {
@@ -134,6 +135,7 @@ export interface IndustryPreset {
 
 // === State Types ===
 
+// Workspace tabs. Adding one touches several files: see docs/how-to.md.
 export type TabId = 'case' | 'assess' | 'stack' | 'adr' | 'agents' | 'architecture' | 'summary';
 export type AppPhase = 'intake' | 'advisor';
 export type IntakeStep = 0 | 1 | 2;

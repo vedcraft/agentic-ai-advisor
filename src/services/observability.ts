@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Optional Langfuse or Braintrust tracing.
 import 'server-only';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { ROOT_CONTEXT, SpanStatusCode, trace, type Attributes, type Context, type Span } from '@opentelemetry/api';

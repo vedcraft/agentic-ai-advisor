@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Manage, Govern and Protect pillars of agent governance. Static content.
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 

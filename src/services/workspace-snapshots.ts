@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// All workspace and conversation database queries.
 import 'server-only';
 import { accountScope } from '@/lib/account-scope';
 import { neon } from '@neondatabase/serverless';

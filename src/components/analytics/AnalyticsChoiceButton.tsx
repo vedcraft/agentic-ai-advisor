@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Button that reopens the analytics consent question.
 'use client';
 
 import { setAnalyticsChoice } from './analytics-choice';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { EnterprisePlatform } from '@/types';
 
 // === Enterprise Agentic AI Platforms (from enterprise-platforms-2026.md) ===

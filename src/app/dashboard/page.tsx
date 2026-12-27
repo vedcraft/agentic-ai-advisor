@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Route "/dashboard": entry cards for each journey, saved workspaces and the home-page assistant.
 import Link from 'next/link';
 import { ModelSetupBanner } from '@/components/dashboard/ModelSetupBanner';
 import { AdvisorCopilot } from '@/components/layout/AdvisorCopilot';

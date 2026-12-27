@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Overview of the agent platform building blocks. Static content defined in this file.
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';

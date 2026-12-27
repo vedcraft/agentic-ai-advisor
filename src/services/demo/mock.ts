@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Simulated replacements for the paid services. Nothing here calls the network.
 import type { SystemOneInput, SystemOneResult } from '@/services/decision-providers';
 import { calculatePortfolioMetrics, calculateUseCaseMetrics } from '@/services/calculations';

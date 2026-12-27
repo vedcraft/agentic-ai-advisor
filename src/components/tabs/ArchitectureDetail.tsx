@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Reference architecture tab: diagram, layer picker, gap analysis and bill of materials.
 'use client';
 
 import { ArchitectureDiagram } from './ArchitectureDiagram';

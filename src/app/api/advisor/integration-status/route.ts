@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// /api/advisor/integration-status: configured integrations for the technical details panel. Returns no secrets.
 import { WEB_SEARCH_PROVIDERS } from '@/services/web-search';
 import { NextResponse } from 'next/server';
 import { DECISION_PROVIDERS, defaultDecisionProvider } from '@/services/decision-providers';

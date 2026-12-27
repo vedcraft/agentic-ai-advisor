@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for graph configuration and parsing.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { graphConfig, graphConfigured, normalizeGraphRows, parseGraphifyRepositories, wikiEntries, matchingWikiEntry, retrieveWikiDocument } from '../src/services/enterprise-context-graph.ts';

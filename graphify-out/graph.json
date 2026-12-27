@@ -396,8 +396,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties",
-      "community": 32,
-      "community_name": "workflow-advisor-recommendation.schema.json",
+      "community": 66,
+      "community_name": "properties",
       "norm_label": "properties"
     },
     {
@@ -407,8 +407,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_schemaversion",
-      "community": 32,
-      "community_name": "workflow-advisor-recommendation.schema.json",
+      "community": 66,
+      "community_name": "properties",
       "norm_label": "schemaversion"
     },
     {
@@ -418,8 +418,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_schemaversion_const",
-      "community": 32,
-      "community_name": "workflow-advisor-recommendation.schema.json",
+      "community": 66,
+      "community_name": "properties",
       "norm_label": "const"
     },
     {
@@ -429,8 +429,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_narrative",
-      "community": 32,
-      "community_name": "workflow-advisor-recommendation.schema.json",
+      "community": 66,
+      "community_name": "properties",
       "norm_label": "narrative"
     },
     {
@@ -440,8 +440,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_narrative_type",
-      "community": 32,
-      "community_name": "workflow-advisor-recommendation.schema.json",
+      "community": 66,
+      "community_name": "properties",
       "norm_label": "type"
     },
     {
@@ -451,8 +451,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_narrative_minlength",
-      "community": 32,
-      "community_name": "workflow-advisor-recommendation.schema.json",
+      "community": 66,
+      "community_name": "properties",
       "norm_label": "minlength"
     },
     {
@@ -462,8 +462,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_narrative_maxlength",
-      "community": 32,
-      "community_name": "workflow-advisor-recommendation.schema.json",
+      "community": 66,
+      "community_name": "properties",
       "norm_label": "maxlength"
     },
     {
@@ -474,7 +474,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_usecases",
       "community": 66,
-      "community_name": "useCases",
+      "community_name": "properties",
       "norm_label": "usecases"
     },
     {
@@ -485,7 +485,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_usecases_type",
       "community": 66,
-      "community_name": "useCases",
+      "community_name": "properties",
       "norm_label": "type"
     },
     {
@@ -496,7 +496,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_usecases_minitems",
       "community": 66,
-      "community_name": "useCases",
+      "community_name": "properties",
       "norm_label": "minitems"
     },
     {
@@ -507,7 +507,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_usecases_maxitems",
       "community": 66,
-      "community_name": "useCases",
+      "community_name": "properties",
       "norm_label": "maxitems"
     },
     {
@@ -518,7 +518,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_usecases_items",
       "community": 66,
-      "community_name": "useCases",
+      "community_name": "properties",
       "norm_label": "items"
     },
     {
@@ -529,7 +529,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_items_oneof",
       "community": 66,
-      "community_name": "useCases",
+      "community_name": "properties",
       "norm_label": "oneof"
     },
     {
@@ -584,7 +584,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_suggestedplan_items",
       "community": 55,
-      "community_name": "steps",
+      "community_name": "priorityMatches",
       "norm_label": "items"
     },
     {
@@ -595,7 +595,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_items_type",
       "community": 55,
-      "community_name": "steps",
+      "community_name": "priorityMatches",
       "norm_label": "type"
     },
     {
@@ -638,7 +638,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_defs",
-      "community": 63,
+      "community": 41,
       "community_name": "$defs",
       "norm_label": "$defs"
     },
@@ -716,7 +716,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_defs_valuearea",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "valuearea"
     },
     {
@@ -727,7 +727,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_valuearea_type",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "type"
     },
     {
@@ -738,7 +738,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_valuearea_enum",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "enum"
     },
     {
@@ -749,7 +749,7 @@
       "_origin": "ast",
       "id": "ref_productivity",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "productivity"
     },
     {
@@ -760,7 +760,7 @@
       "_origin": "ast",
       "id": "ref_customer_experience",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "customer experience"
     },
     {
@@ -771,7 +771,7 @@
       "_origin": "ast",
       "id": "ref_business_growth",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "business growth"
     },
     {
@@ -782,7 +782,7 @@
       "_origin": "ast",
       "id": "ref_marketing",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "marketing"
     },
     {
@@ -793,7 +793,7 @@
       "_origin": "ast",
       "id": "ref_security",
       "community": 63,
-      "community_name": "$defs",
+      "community_name": "enum",
       "norm_label": "security"
     },
     {
@@ -892,7 +892,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_discovery_properties",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "properties"
     },
     {
@@ -903,7 +903,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_rationale",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "rationale"
     },
     {
@@ -914,7 +914,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_rationale_type",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "type"
     },
     {
@@ -925,7 +925,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_rationale_minlength",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "minlength"
     },
     {
@@ -936,7 +936,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_rationale_maxlength",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "maxlength"
     },
     {
@@ -946,8 +946,8 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_prioritymatches",
-      "community": 47,
-      "community_name": "properties",
+      "community": 55,
+      "community_name": "priorityMatches",
       "norm_label": "prioritymatches"
     },
     {
@@ -957,8 +957,8 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_prioritymatches_type",
-      "community": 47,
-      "community_name": "properties",
+      "community": 55,
+      "community_name": "priorityMatches",
       "norm_label": "type"
     },
     {
@@ -968,8 +968,8 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_prioritymatches_maxitems",
-      "community": 47,
-      "community_name": "properties",
+      "community": 55,
+      "community_name": "priorityMatches",
       "norm_label": "maxitems"
     },
     {
@@ -979,8 +979,8 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_prioritymatches_uniqueitems",
-      "community": 47,
-      "community_name": "properties",
+      "community": 55,
+      "community_name": "priorityMatches",
       "norm_label": "uniqueitems"
     },
     {
@@ -991,7 +991,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_prioritymatches_items",
       "community": 55,
-      "community_name": "steps",
+      "community_name": "priorityMatches",
       "norm_label": "items"
     },
     {
@@ -1002,7 +1002,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_items_minlength",
       "community": 55,
-      "community_name": "steps",
+      "community_name": "priorityMatches",
       "norm_label": "minlength"
     },
     {
@@ -1013,7 +1013,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_items_maxlength",
       "community": 55,
-      "community_name": "steps",
+      "community_name": "priorityMatches",
       "norm_label": "maxlength"
     },
     {
@@ -1024,7 +1024,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_origin",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "origin"
     },
     {
@@ -1035,7 +1035,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_origin_type",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "type"
     },
     {
@@ -1046,7 +1046,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_origin_enum",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "enum"
     },
     {
@@ -1057,7 +1057,7 @@
       "_origin": "ast",
       "id": "ref_adapted_pattern",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "adapted-pattern"
     },
     {
@@ -1068,7 +1068,7 @@
       "_origin": "ast",
       "id": "ref_new_opportunity",
       "community": 47,
-      "community_name": "properties",
+      "community_name": "assumptionNotes",
       "norm_label": "new-opportunity"
     },
     {
@@ -1078,7 +1078,7 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_assumptionnotes",
-      "community": 41,
+      "community": 47,
       "community_name": "assumptionNotes",
       "norm_label": "assumptionnotes"
     },
@@ -1089,7 +1089,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_assumptionnotes_type",
-      "community": 41,
+      "community": 47,
       "community_name": "assumptionNotes",
       "norm_label": "type"
     },
@@ -1100,7 +1100,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_assumptionnotes_minitems",
-      "community": 41,
+      "community": 47,
       "community_name": "assumptionNotes",
       "norm_label": "minitems"
     },
@@ -1111,7 +1111,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_assumptionnotes_maxitems",
-      "community": 41,
+      "community": 47,
       "community_name": "assumptionNotes",
       "norm_label": "maxitems"
     },
@@ -1122,7 +1122,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_assumptionnotes_uniqueitems",
-      "community": 41,
+      "community": 47,
       "community_name": "assumptionNotes",
       "norm_label": "uniqueitems"
     },
@@ -1134,7 +1134,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_assumptionnotes_items",
       "community": 55,
-      "community_name": "steps",
+      "community_name": "priorityMatches",
       "norm_label": "items"
     },
     {
@@ -1144,8 +1144,8 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_defs_baseusecase",
-      "community": 38,
-      "community_name": "required",
+      "community": 41,
+      "community_name": "$defs",
       "norm_label": "baseusecase"
     },
     {
@@ -1155,8 +1155,8 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_baseusecase_type",
-      "community": 38,
-      "community_name": "required",
+      "community": 41,
+      "community_name": "$defs",
       "norm_label": "type"
     },
     {
@@ -1771,7 +1771,7 @@
       "source_location": "L154",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_properties_steps",
-      "community": 55,
+      "community": 100,
       "community_name": "steps",
       "norm_label": "steps"
     },
@@ -1782,7 +1782,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_steps_type",
-      "community": 55,
+      "community": 100,
       "community_name": "steps",
       "norm_label": "type"
     },
@@ -1793,7 +1793,7 @@
       "source_location": "L156",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_steps_minitems",
-      "community": 55,
+      "community": 100,
       "community_name": "steps",
       "norm_label": "minitems"
     },
@@ -1804,7 +1804,7 @@
       "source_location": "L157",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_steps_maxitems",
-      "community": 55,
+      "community": 100,
       "community_name": "steps",
       "norm_label": "maxitems"
     },
@@ -1815,7 +1815,7 @@
       "source_location": "L158",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_steps_uniqueitems",
-      "community": 55,
+      "community": 100,
       "community_name": "steps",
       "norm_label": "uniqueitems"
     },
@@ -1827,7 +1827,7 @@
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_steps_items",
       "community": 55,
-      "community_name": "steps",
+      "community_name": "priorityMatches",
       "norm_label": "items"
     },
     {
@@ -1925,7 +1925,7 @@
       "source_location": "L171",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_defs_costusecase",
-      "community": 63,
+      "community": 41,
       "community_name": "$defs",
       "norm_label": "costusecase"
     },
@@ -1936,7 +1936,7 @@
       "source_location": "L172",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_costusecase_allof",
-      "community": 63,
+      "community": 41,
       "community_name": "$defs",
       "norm_label": "allof"
     },
@@ -1947,7 +1947,7 @@
       "source_location": "L190",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_costusecase_unevaluatedproperties",
-      "community": 63,
+      "community": 41,
       "community_name": "$defs",
       "norm_label": "unevaluatedproperties"
     },
@@ -1958,7 +1958,7 @@
       "source_location": "L192",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_defs_revenueusecase",
-      "community": 63,
+      "community": 41,
       "community_name": "$defs",
       "norm_label": "revenueusecase"
     },
@@ -1969,7 +1969,7 @@
       "source_location": "L193",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_revenueusecase_allof",
-      "community": 63,
+      "community": 41,
       "community_name": "$defs",
       "norm_label": "allof"
     },
@@ -1980,7 +1980,7 @@
       "source_location": "L211",
       "_origin": "ast",
       "id": "docs_contracts_workflow_advisor_recommendation_schema_revenueusecase_unevaluatedproperties",
-      "community": 63,
+      "community": 41,
       "community_name": "$defs",
       "norm_label": "unevaluatedproperties"
     },
@@ -5137,8 +5137,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_app_workspace_page",
-      "community": 45,
-      "community_name": "journey-state.ts",
+      "community": 12,
+      "community_name": "useAdvisorStore",
       "norm_label": "workspace/page.tsx"
     },
     {
@@ -5148,8 +5148,8 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "src_app_workspace_page_tabs",
-      "community": 45,
-      "community_name": "journey-state.ts",
+      "community": 12,
+      "community_name": "useAdvisorStore",
       "norm_label": "tabs"
     },
     {
@@ -5159,8 +5159,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "src_app_workspace_page_workspacepage",
-      "community": 45,
-      "community_name": "journey-state.ts",
+      "community": 12,
+      "community_name": "useAdvisorStore",
       "norm_label": "workspacepage()"
     },
     {
@@ -5629,7 +5629,7 @@
       "label": "CopilotThread()",
       "file_type": "code",
       "source_file": "src/components/copilot/CopilotThread.tsx",
-      "source_location": "L172",
+      "source_location": "L174",
       "_origin": "ast",
       "id": "src_components_copilot_copilotthread_copilotthread",
       "community": 17,
@@ -6534,8 +6534,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "src_components_layout_assumptionsstrip_assumptionsstrip",
-      "community": 12,
-      "community_name": "useAdvisorStore",
+      "community": 16,
+      "community_name": "IntakeWizard.tsx",
       "norm_label": "assumptionsstrip()"
     },
     {
@@ -7447,8 +7447,8 @@
       "source_location": "L100",
       "_origin": "ast",
       "id": "src_components_tabs_adrworkspace_adrworkspace",
-      "community": 12,
-      "community_name": "useAdvisorStore",
+      "community": 50,
+      "community_name": "ADRWorkspace.tsx",
       "norm_label": "adrworkspace()"
     },
     {
@@ -7854,8 +7854,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_components_tabs_generatedarchitecturediagram_generatedarchitecturediagram",
-      "community": 12,
-      "community_name": "useAdvisorStore",
+      "community": 50,
+      "community_name": "ADRWorkspace.tsx",
       "norm_label": "generatedarchitecturediagram()"
     },
     {
@@ -14014,8 +14014,8 @@
       "source_location": "L137",
       "_origin": "ast",
       "id": "src_types_index_tabid",
-      "community": 45,
-      "community_name": "journey-state.ts",
+      "community": 12,
+      "community_name": "useAdvisorStore",
       "norm_label": "tabid"
     },
     {
@@ -28239,7 +28239,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/components/copilot/CopilotThread.tsx",
-      "source_location": "L172",
+      "source_location": "L174",
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_components_copilot_copilotthread",
@@ -28672,7 +28672,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/copilot/CopilotThread.tsx",
-      "source_location": "L177",
+      "source_location": "L179",
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_components_copilot_copilotthread_copilotthread",
@@ -28684,7 +28684,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/copilot/CopilotThread.tsx",
-      "source_location": "L173",
+      "source_location": "L175",
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_components_copilot_copilotthread_copilotthread",
@@ -57532,5 +57532,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "dee2e60234b9e1ceb6d67fcfd1e792674febd527"
+  "built_at_commit": "a1129212e5a5a85b78c7a86a81ff6451203da367"
 }

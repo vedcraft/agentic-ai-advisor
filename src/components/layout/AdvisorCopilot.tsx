@@ -160,8 +160,29 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
     };
   };
 
-  return <div className={'fixed bottom-5 right-5 z-50 print:hidden' + (settingsOpen ? ' hidden' : '')}>
-    {opened && <section role="dialog" aria-label="Aura Assistant" className={(!open ? 'hidden ' : 'flex ') + (fullscreen ? 'fixed inset-0 sm:inset-5 ' : 'fixed inset-0 sm:static sm:mb-3 sm:h-[min(650px,calc(100vh-7rem))] sm:w-[430px] ') + 'overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl'}>
+  // iOS keeps fixed elements full height behind the keyboard, so on phones the panel tracks the visible area.
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return;
+    const fit = () => {
+      const style = panel.current?.style;
+      if (!style) return;
+      const phone = window.matchMedia('(max-width: 639px)').matches;
+      style.height = phone ? `${viewport.height}px` : '';
+      style.transform = phone ? `translateY(${viewport.offsetTop}px)` : '';
+    };
+    fit();
+    viewport.addEventListener('resize', fit);
+    viewport.addEventListener('scroll', fit);
+    return () => { viewport.removeEventListener('resize', fit); viewport.removeEventListener('scroll', fit); };
+  }, [open, opened]);
+
+  // The guided journey has Back and Next buttons along the bottom; sit above them.
+  const aboveFooter = !home && state.journeyMode === 'guided' && state.journeyStep !== 1;
+
+  return <div className={'fixed right-5 z-50 print:hidden ' + (aboveFooter ? 'bottom-20' : 'bottom-5') + (settingsOpen ? ' hidden' : '')}>
+    {opened && <section ref={panel} role="dialog" aria-label="Aura Assistant" className={'group ' + (!open ? 'hidden ' : 'flex ') + (fullscreen ? 'fixed inset-0 sm:inset-5 ' : 'fixed inset-0 sm:static sm:mb-3 sm:h-[min(650px,calc(100vh-11rem))] sm:w-[430px] ') + 'overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl'}>
       {fullscreen && historyOpen && <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--color-border)] bg-[var(--color-surface-alt)] sm:flex" aria-label="Conversation history">
         <div className="border-b border-[var(--color-border)] p-3"><button type="button" onClick={newChat} className="w-full rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-white">+ New chat</button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-2"><h3 className="px-2 py-2 text-[11px] font-semibold uppercase text-[var(--color-text-muted)]">This workspace’s conversations</h3>{chats.threads.map((thread) => <button key={thread.id} type="button" disabled={pending} onClick={() => setChats((current) => ({ ...current, activeId: thread.id }))} aria-current={thread.id === chats.activeId ? 'page' : undefined} className={'mb-1 block w-full rounded-lg px-3 py-2 text-left text-xs leading-5 ' + (thread.id === chats.activeId ? 'bg-[var(--color-card)] font-semibold' : 'hover:bg-[var(--color-card)]')}><span className="line-clamp-2">{thread.title}</span><span className="block text-[10px] font-normal text-[var(--color-text-muted)]">{new Date(thread.createdAt).toLocaleDateString()}</span></button>)}</div>
@@ -181,7 +202,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
           welcome={(ask) => <div className="px-4 pt-4"><p className="text-xs text-[var(--color-text-secondary)]">{home ? 'Ask about agentic AI concepts, patterns, and platforms.' : 'Ask about the modeled portfolio, maturity gaps, architecture choices, or next steps.'}</p><div className="mt-4 space-y-2">{(home ? homePrompts : prompts).map((prompt) => <button type="button" key={prompt} onClick={() => ask(prompt)} className="block w-full rounded-lg border border-[var(--color-border)] p-2.5 text-left text-xs hover:border-[var(--color-primary)]">{prompt}</button>)}</div></div>}>
           {(!home || state.workspaceId) && <AdrApproval />}
         </CopilotThread> : <div className="flex-1" />}
-        <div className="border-t border-[var(--color-border)] p-3"><button type="button" onClick={openSettings} className="mb-2 text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button><SearchToggles /></div>
+        <div className="border-t border-[var(--color-border)] p-3 max-sm:group-has-[textarea:focus]:hidden"><button type="button" onClick={openSettings} className="mb-2 text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button><SearchToggles /></div>
       </div>
     </section>}
     {!fullscreen && <button type="button" onClick={() => { setOpened(true); setOpen((current) => !current); }} aria-expanded={open} className={(open ? 'hidden sm:inline-block ' : '') + "rounded-full bg-[var(--color-primary)] px-5 py-3 text-xs font-semibold text-white shadow-lg"}>{open ? 'Close advisor' : 'Ask VC Advisor'}</button>}

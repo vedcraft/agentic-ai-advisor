@@ -125,15 +125,26 @@ export function calculateReadiness(levels: number[]): { pct: number; label: stri
   return { pct, label, gaps };
 }
 
+// Layer 05 allows several frameworks: stackChoices holds the primary, extraFrameworks the others.
+export const FRAMEWORK_LAYER = 4;
+
+// Options the enterprise builds itself have no vendor release status.
+export const isOwn = (option: { vendor: string }) => option.vendor === 'Custom' || option.vendor === 'Hybrid';
+
+export function selectedOptions(layers: Layer[], index: number, choices: number[], extraFrameworks: number[] = []) {
+  const picks = index === FRAMEWORK_LAYER ? [...new Set([choices[index], ...extraFrameworks])] : [choices[index]];
+  return picks.flatMap((pick) => layers[index]?.opts[pick] ?? []);
+}
+
 export function calculateStackMix(
   layers: Layer[],
-  choices: number[]
+  choices: number[],
+  extraFrameworks: number[] = []
 ): { azure: number; aws: number; gcp: number; cross: number; note: string } {
   let azure = 0, aws = 0, gcp = 0, cross = 0;
 
-  layers.forEach((layer, i) => {
-    const opt = layer.opts[choices[i]];
-    if (!opt) return;
+  const picks = layers.flatMap((_, i) => selectedOptions(layers, i, choices, extraFrameworks));
+  picks.forEach((opt) => {
     switch (opt.vendor) {
       case 'Azure': azure++; break;
       case 'AWS': aws++; break;
@@ -142,12 +153,12 @@ export function calculateStackMix(
     }
   });
 
-  const total = layers.length;
+  const total = picks.length;
   let note: string;
   if (cross === 0 && (azure === total || aws === total || gcp === total)) note = 'Single-cloud strategy';
   else if (Math.max(azure, aws, gcp) >= Math.ceil(total * 0.7)) note = 'Primary cloud with selective best-of-breed';
   else note = 'Multi-cloud strategy';
-  if (cross > 0) note += ` + ${cross} portable OSS pick${cross > 1 ? 's' : ''}`;
+  if (cross > 0) note += ` + ${cross} portable or custom pick${cross > 1 ? 's' : ''}`;
 
   return { azure, aws, gcp, cross, note };
 }

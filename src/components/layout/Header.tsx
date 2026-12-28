@@ -20,11 +20,11 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 export function Header() {
-  const { activeTab, setTab, editInputs, startJourney, orgName, industry, currency, assumptions, maturityLevels, stackChoices, planIncluded, adrChoices, useCases, showTechnicalDetails, toggleTechnicalDetails } = useAdvisorStore();
+  const { activeTab, setTab, editInputs, startJourney, orgName, industry, currency, assumptions, maturityLevels, stackChoices, extraFrameworks, planIncluded, adrChoices, useCases, showTechnicalDetails, toggleTechnicalDetails } = useAdvisorStore();
   
   const portfolio = calculatePortfolioMetrics(useCases, assumptions, planIncluded);
   const readiness = calculateReadiness(maturityLevels);
-  const stackMix = calculateStackMix(LAYERS, stackChoices);
+  const stackMix = calculateStackMix(LAYERS, stackChoices, extraFrameworks);
   const preset = INDUSTRY_PRESETS[industry];
   const tagline = preset?.tagline ?? '';
   const planCount = planIncluded.filter(Boolean).length;
@@ -118,7 +118,7 @@ export function Header() {
                 {stackMix.cross > 0 && (
                   <>
                     <span className="text-[var(--color-text-muted)]">/</span>
-                    <span>OSS {stackMix.cross}</span>
+                    <span>Other {stackMix.cross}</span>
                   </>
                 )}
               </div>

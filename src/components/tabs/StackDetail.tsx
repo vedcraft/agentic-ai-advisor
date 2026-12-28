@@ -2,6 +2,10 @@
 // Tech stack tab: choose an option for each capability layer.
 'use client';
 
+import { OpenDataStackView } from './OpenDataStackView';
+import { ContextGraphView } from './ContextGraphView';
+import { isOwn, selectedOptions } from '@/services/calculations';
+import { FRAMEWORK_LAYER } from '@/services/calculations';
 import { useState } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useScreenFields } from '@/store/screen-fields-store';
@@ -28,12 +32,23 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export function StackDetail() {
-  const { selectedItemIndex, stackChoices, setStackChoice } = useAdvisorStore();
-  useScreenFields(LAYERS.map((item, index) => ({ id: `stack${item.num}`, label: `${item.name} solution`, value: item.opts[stackChoices[index]]?.name ?? '', options: item.opts.map((option) => option.name), set: (name: string) => setStackChoice(index, item.opts.findIndex((option) => option.name === name)) })));
+  const { selectedItemIndex, stackChoices, extraFrameworks, setStackChoice, toggleFramework, setFrameworks } = useAdvisorStore();
+  useScreenFields(LAYERS.map((item, index) => {
+    const field = { id: `stack${item.num}`, label: `${item.name} solution`, options: item.opts.map((option) => option.name) };
+    const position = (name: string) => item.opts.findIndex((option) => option.name === name);
+    if (index !== FRAMEWORK_LAYER) return { ...field, value: item.opts[stackChoices[index]]?.name ?? '', set: (name: string) => setStackChoice(index, position(name)) };
+    return { ...field, multiple: true, value: selectedOptions(LAYERS, index, stackChoices, extraFrameworks).map((option) => option.name), set: (names: string[]) => setFrameworks(names.map(position)) };
+  }));
   const layer = LAYERS[selectedItemIndex];
   if (!layer) return null;
 
   const currentChoice = stackChoices[selectedItemIndex];
+  const multi = selectedItemIndex === FRAMEWORK_LAYER;
+  const ChosenCard = multi ? 'button' : 'div';
+  const onlyPick = multi && selectedOptions(LAYERS, selectedItemIndex, stackChoices, extraFrameworks).length === 1;
+  const vendors = layer.opts.filter((option) => option.category === 'third-party').map((option) => option.vendor);
+  const thirdPartyLabel = !vendors.includes('Custom') ? 'Third-party options'
+    : layer.opts.filter((option) => option.category === 'third-party').every(isOwn) ? 'Custom options' : 'Third-party & custom options';
 
   return (
     <div className="p-5 sm:p-[30px_40px_56px] max-w-[900px] mx-auto">
@@ -62,10 +77,12 @@ export function StackDetail() {
         </span>
       </div>
 
+      {multi && <p className="text-[11px] text-[var(--color-text-muted)] mt-4">Select all that apply. At least one stays selected.</p>}
+
       {/* Vendor options */}
       <div className="flex flex-col gap-2.5 mt-[18px]">
         {layer.opts.map((opt, optIdx) => {
-          const isChosen = optIdx === currentChoice;
+          const isChosen = optIdx === currentChoice || (multi && extraFrameworks.includes(optIdx));
           const isThirdParty = opt.category === 'third-party';
           const prevIsThirdParty = optIdx > 0 && layer.opts[optIdx - 1].category === 'third-party';
           const showDivider = isThirdParty && !prevIsThirdParty;
@@ -81,18 +98,19 @@ export function StackDetail() {
               {showDivider && (
                 <div className="flex items-center gap-2 mt-1.5">
                   <span className="font-[family-name:var(--font-mono)] text-[8.5px] font-bold tracking-[0.1em] uppercase text-[#4338CA]">
-                    Third-party options
+                    {thirdPartyLabel}
                   </span>
                   <span className="flex-1 h-px bg-[#C7D2FE]" />
                 </div>
               )}
               {isChosen ? (
-                <div
-                  className={`flex items-center gap-3.5 border-[1.5px] bg-[var(--color-card)] rounded-[13px] p-[14px_16px] shadow-[0_4px_14px_rgba(var(--color-signal-rgb),0.08)] ${
+                <ChosenCard
+                  {...(multi && { type: 'button' as const, 'aria-pressed': true, 'aria-disabled': onlyPick, onClick: () => toggleFramework(optIdx) })}
+                  className={`${multi && !onlyPick ? 'cursor-pointer hover:bg-[var(--color-surface-alt)]' : ''} w-full text-left flex items-center gap-3.5 border-[1.5px] bg-[var(--color-card)] rounded-[13px] p-[14px_16px] shadow-[0_4px_14px_rgba(var(--color-signal-rgb),0.08)] ${
                     isThirdParty ? 'border-[#4338CA]' : 'border-[var(--color-primary)]'
                   }`}
                 >
-                  <span className={`flex-none w-16 font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.04em] rounded-full text-center py-0.5 ${vendorBadgeClass}`}>
+                  <span className={`flex-none w-20 font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.04em] rounded-full text-center py-0.5 ${vendorBadgeClass}`}>
                     {opt.vendor}
                   </span>
                   <span className="flex-1 min-w-0">
@@ -104,22 +122,24 @@ export function StackDetail() {
                     </span>
                   </span>
                   <span className="flex-none flex items-center gap-[7px]">
-                    <StatusBadge status={opt.status} />
+                    {!isOwn(opt) && <StatusBadge status={opt.status} />}
                     <span className={`w-[22px] h-[22px] rounded-full text-white text-xs flex items-center justify-center ${isThirdParty ? 'bg-[#4338CA]' : 'bg-[var(--color-primary)]'}`}>
                       ✓
                     </span>
                   </span>
-                </div>
+                </ChosenCard>
               ) : (
                 <button
-                  onClick={() => setStackChoice(selectedItemIndex, optIdx)}
+                  type="button"
+                  aria-pressed={multi ? false : undefined}
+                  onClick={() => (multi ? toggleFramework(optIdx) : setStackChoice(selectedItemIndex, optIdx))}
                   className={`w-full text-left flex items-center gap-3.5 border rounded-[13px] p-[14px_16px] cursor-pointer transition-colors ${
                     isThirdParty
                       ? 'border-[#C7D2FE] bg-[#FAFAFF] hover:border-[#A5B4FC] hover:bg-[#F3F4FF]'
                       : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border)] hover:bg-[var(--color-surface-alt)]'
                   }`}
                 >
-                  <span className={`flex-none w-16 font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.04em] rounded-full text-center py-0.5 ${vendorBadgeClass}`}>
+                  <span className={`flex-none w-20 font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.04em] rounded-full text-center py-0.5 ${vendorBadgeClass}`}>
                     {opt.vendor}
                   </span>
                   <span className="flex-1 min-w-0">
@@ -131,7 +151,7 @@ export function StackDetail() {
                     </span>
                   </span>
                   <span className="flex-none flex items-center gap-[7px]">
-                    <StatusBadge status={opt.status} />
+                    {!isOwn(opt) && <StatusBadge status={opt.status} />}
                     <span className="w-[22px] h-[22px] rounded-full border-[1.5px] border-[#D4D4D8]" />
                   </span>
                 </button>
@@ -143,6 +163,8 @@ export function StackDetail() {
 
       {/* Interactive memory architecture builder (this layer only) */}
       {layer.num === '04' && <MemoryArchitectureBuilder />}
+      {layer.num === '07' && <ContextGraphView />}
+      {layer.num === '08' && <OpenDataStackView />}
       {layer.num === '11' && <SandboxSelector />}
 
       {/* Portability note */}

@@ -8,6 +8,8 @@ import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, LEVEL_LABELS } from '@/data';
 import { isPageEscape } from '@/lib/escape';
 import { MaturitySunburst } from './MaturitySunburst';
+import { ContextGraphView } from './ContextGraphView';
+import { OpenDataStackView } from './OpenDataStackView';
 
 export function AssessDetail() {
   const { selectedItemIndex, maturityLevels, setMaturityLevel, setSelectedItem } = useAdvisorStore();
@@ -77,6 +79,9 @@ export function AssessDetail() {
             </p>
           </div>
         </div>
+
+        {layer.num === '07' && <ContextGraphView />}
+        {layer.num === '08' && <OpenDataStackView />}
 
         {/* Maturity selector */}
         <div className="mt-[26px]">

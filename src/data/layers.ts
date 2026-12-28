@@ -13,7 +13,9 @@ export const LAYERS: Layer[] = [
     lock:'Channels differ per cloud, but standardising on token-based identity keeps the contract portable.',
     opts:[ {vendor:'Azure', name:'Teams / Copilot Studio + Event Hubs', note:'Entra Agent ID on every call', status:'GA'},
            {vendor:'AWS', name:'API Gateway + Lambda (EventBridge / SQS / SNS)', note:'Widest trigger ecosystem', status:'GA'},
-           {vendor:'GCP', name:'Gemini Enterprise app + Pub/Sub', note:'Agent-native entry surface', status:'GA'} ],
+           {vendor:'GCP', name:'Gemini Enterprise app + Pub/Sub', note:'Agent-native entry surface', status:'GA'},
+           {vendor:'Custom', name:'Internal Apps (built by an Enterprise)', note:'Employee portals and line-of-business systems invoke agents with enterprise identity', status:'GA', category:'third-party'},
+           {vendor:'Custom', name:'External Apps (customer or partner facing)', note:'Apps outside the enterprise boundary invoke agents; needs external identity, rate limits and abuse protection', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No invocation surface',
       'Manual API calls, shared keys',
@@ -22,8 +24,6 @@ export const LAYERS: Layer[] = [
       'Unified multi-channel entry with identity federation and event backbone'
     ],
     maturitySignals:[
-      { framework:'Gartner', levelName:'Developing', keyIndicator:'Structured API entry points established as primary invocation surface' },
-      { framework:'Gartner', levelName:'Optimizing', keyIndicator:'Event-driven triggers with per-identity enforcement on every call' },
       { framework:'Arsanjani', levelName:'Level 1', keyIndicator:'Basic model/prompt serving via manual API calls' },
       { framework:'Agentic Engineering', levelName:'Level 1–2', keyIndicator:'Passive or interactive invocation with no unified entry surface' }
     ] },
@@ -36,7 +36,8 @@ export const LAYERS: Layer[] = [
     opts:[ {vendor:'Azure', name:'APIM AI Gateway', note:'Token limits, semantic cache, MCP / A2A', status:'GA'},
            {vendor:'AWS', name:'API Gateway + ALB + Bedrock', note:'Compose services; ElastiCache', status:'GA'},
            {vendor:'GCP', name:'Gemini platform Agent Gateway', note:'Routing, rate limit, auth built in', status:'GA'},
-           {vendor:'Open source', name:'agentgateway', note:'Gateway for models, MCP tools and agents; budgets and tool rules', status:'GA', category:'third-party'} ],
+           {vendor:'Open source', name:'agentgateway', note:'Gateway for models, MCP tools and agents; budgets and tool rules', status:'GA', category:'third-party'},
+           {vendor:'Custom', name:'Custom Gateway (built by an Enterprise)', note:'In-house gateway; you own policy, routing and upkeep', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No gateway, direct model calls',
       'Basic proxy with simple rate limits',
@@ -57,7 +58,8 @@ export const LAYERS: Layer[] = [
     lock:'Reasoning strategy and domain rules stay portable if you express them as code/config the framework calls into, rather than vendor-specific prompt templates.',
     opts:[ {vendor:'Azure', name:'Foundry model router + reasoning models', note:'Tiered model choice, Agent Framework workflow logic', status:'GA'},
            {vendor:'AWS', name:'Bedrock model selection + Step Functions', note:'Reasoning models, rules as state machines', status:'GA'},
-           {vendor:'GCP', name:'Gemini platform model routing + ADK logic', note:'Gemini thinking budgets, declarative rules', status:'GA'} ],
+           {vendor:'GCP', name:'Gemini platform model routing + ADK logic', note:'Gemini thinking budgets, declarative rules', status:'GA'},
+           {vendor:'Custom', name:'On-premises Inference Platform (supported by Enterprise Inference Engineering)', note:'Hosts open-source LLMs and models on your own infrastructure; you own capacity, serving, upgrades and evals', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No AI reasoning',
       'Single-shot prompts, one general model',
@@ -68,7 +70,6 @@ export const LAYERS: Layer[] = [
     maturitySignals:[
       { framework:'Arsanjani', levelName:'Level 1', keyIndicator:'Prompt/serve pattern — basic model invocation with no reasoning loop' },
       { framework:'Arsanjani', levelName:'Level 3', keyIndicator:'Model fine-tuning and chain-of-thought structuring in place' },
-      { framework:'Gartner', levelName:'Managed', keyIndicator:'Comprehensive monitoring and optimization of reasoning quality' },
       { framework:'IDC', levelName:'Stage 3–4', keyIndicator:'AI-native reasoning evolving toward full agentic plan-act-reflect cycles' }
     ] },
   { num:'04', name:'Context, retrieval & agent memory', sub:'Grounding, RAG, short & long-term memory',
@@ -116,7 +117,6 @@ export const LAYERS: Layer[] = [
     ],
     maturitySignals:[
       { framework:'Arsanjani', levelName:'Level 5–6', keyIndicator:'Progression from single-agent reasoning to governed multi-agent coordination' },
-      { framework:'Gartner', levelName:'Defined', keyIndicator:'Established orchestration processes with documented patterns and HITL gates' },
       { framework:'Agentic Engineering', levelName:'Level 4–6', keyIndicator:'Compounding agents progressing to full harness engineering with feedback loops' }
     ] },
   { num:'06', name:'Tools & integration', sub:'MCP servers, connectors, action registries',
@@ -127,7 +127,9 @@ export const LAYERS: Layer[] = [
     lock:'MCP is now the cross-vendor standard for exposing tools; build a tool as an MCP server once and it is callable from any framework on any cloud.',
     opts:[ {vendor:'Azure', name:'Foundry Agent Service tool catalog + APIM MCP', note:'Per-tool scopes, versioned connectors', status:'GA'},
            {vendor:'AWS', name:'Bedrock AgentCore Gateway + Lambda', note:'MCP-compatible tool gateway', status:'GA'},
-           {vendor:'GCP', name:'Agent Registry + Apigee', note:'Tool registry, API management', status:'GA'} ],
+           {vendor:'GCP', name:'Agent Registry + Apigee', note:'Tool registry, API management', status:'GA'},
+           {vendor:'Custom', name:'Custom Integration (Enterprise-managed)', note:'Your own MCP servers and connectors; you own auth scopes, versioning and review', status:'GA', category:'third-party'},
+           {vendor:'Hybrid', name:'Hybrid Integration (Custom + Vendor Tool Integration)', note:'Enterprise-built tools alongside vendor connectors behind one governed registry', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No tool integration',
       'Hard-coded API calls per agent, shared keys',
@@ -181,7 +183,8 @@ export const LAYERS: Layer[] = [
            {vendor:'AWS', name:'S3 + Redshift + Aurora pgvector', note:'Composable, broad', status:'GA'},
            {vendor:'GCP', name:'BigQuery + BigLake', note:'SQL-native AI/ML, multi-cloud', status:'GA'},
            {vendor:'Cross-cloud', name:'Snowflake', note:'Data Cloud + Cortex AI, runs on all three hyperscalers', status:'GA'},
-           {vendor:'Cross-cloud', name:'Databricks', note:'Lakehouse, Unity Catalog, Mosaic AI — runs on all three hyperscalers', status:'GA'} ],
+           {vendor:'Cross-cloud', name:'Databricks', note:'Lakehouse, Unity Catalog, Mosaic AI — runs on all three hyperscalers', status:'GA'},
+           {vendor:'Custom', name:'Custom Data Lake / Data Warehouse (Open Source Stack)', note:'Built and run by your teams from open components such as MinIO, Iceberg, Spark and Trino', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No unified data layer',
       'Fragmented data silos with manual ETL',
@@ -200,10 +203,22 @@ export const LAYERS: Layer[] = [
     gap:'Guardrails bolted on after the fact, with shared identities and no runtime containment.',
     impact:'Agents act autonomously — without identity, filtering and isolation, one bad tool call becomes an incident.',
     rec:'azure', recText:'Agent 365 unifies Entra identity, Purview compliance, Defender and ACS YAML runtime controls.',
-    lock:'AWS cross-account Guardrails are strong; GCP guardrails are less mature — normalise policy as code.',
+    lock:'AWS cross-account Guardrails are strong; guardrail depth differs by cloud — normalise policy as code.',
     opts:[ {vendor:'Azure', name:'Agent 365 + Content Safety + ACS', note:'Identity, DLP, runtime policy', status:'GA'},
            {vendor:'AWS', name:'Bedrock Guardrails + IAM', note:'Cross-account, fine-grained', status:'GA'},
-           {vendor:'GCP', name:'Agent Identity + VPC SC', note:'Filters less mature', status:'GA'} ],
+           {vendor:'GCP', name:'Agent Identity + VPC SC + Model Armor', note:'Model Armor screens prompts and responses, inline or by API', status:'GA'},
+           {vendor:'Lakera', name:'Lakera Guard (Check Point AI Guardrails)', note:'Runtime screening for prompt injection and data leakage', status:'GA', category:'third-party'},
+           {vendor:'NVIDIA', name:'NeMo Guardrails', note:'Open-source programmable guardrails, self-hosted', status:'GA', category:'third-party'},
+           {vendor:'Open source', name:'Guardrails AI', note:'Composable input and output validators, self-hosted', status:'GA', category:'third-party'},
+           {vendor:'Meta', name:'Llama Guard + Prompt Guard', note:'Open-weight safety and prompt-injection classifiers you host', status:'GA', category:'third-party'},
+           {vendor:'SentinelOne', name:'Prompt Security', note:'Protects employee GenAI use and agent apps; SaaS or self-hosted', status:'GA', category:'third-party'},
+           {vendor:'Cisco', name:'Cisco AI Defense', note:'Runtime guardrails, agent threat detection, red teaming', status:'GA', category:'third-party'},
+           {vendor:'Palo Alto', name:'Prisma AIRS', note:'Runtime protection, model scanning, MCP gateway', status:'GA', category:'third-party'},
+           {vendor:'F5', name:'F5 AI Guardrails', note:'Runtime protection and red teaming', status:'GA', category:'third-party'},
+           {vendor:'Giskard', name:'Giskard Guards', note:'Policy-as-code checks on agent tool calls; on-prem option', status:'GA', category:'third-party'},
+           {vendor:'Splunk', name:'Splunk Agent Observability', note:'Links evaluations and tracing to runtime controls', status:'GA', category:'third-party'},
+           {vendor:'Lasso', name:'Lasso Security', note:'Low-latency prompt-injection defence and data protection', status:'GA', category:'third-party'},
+           {vendor:'Custom', name:'Custom-built Security Guardrails', note:'Built by your enterprise; you own policies, testing and upkeep', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No AI-specific security',
       'Basic input filtering, shared identities',
@@ -212,7 +227,6 @@ export const LAYERS: Layer[] = [
       'Zero-trust agent mesh with continuous red-teaming, trust scoring, and autonomous threat response'
     ],
     maturitySignals:[
-      { framework:'Gartner', levelName:'Managed', keyIndicator:'Comprehensive monitoring of agent behaviour with security controls at every checkpoint' },
       { framework:'Arsanjani', levelName:'Cross-cutting', keyIndicator:'Security is a cross-cutting concern enforced at every maturity level' },
       { framework:'AgentOps', levelName:'Level 3', keyIndicator:'Self-healing systems with predictive threat detection and automated policy enforcement' }
     ] },
@@ -253,7 +267,8 @@ export const LAYERS: Layer[] = [
     opts:[ {vendor:'Azure', name:'Functions + DTS + Container Apps', note:'Durable, sandboxed sessions', status:'GA'},
            {vendor:'AWS', name:'Lambda + Fargate + Step Functions', note:'Cold starts to manage', status:'GA'},
            {vendor:'GCP', name:'Cloud Run + Agent Runtime', note:'Sub-second cold start', status:'GA'},
-           {vendor:'Open source', name:'kagent', note:'Agent runtime on Kubernetes; sandbox per agent, outbound denied by default', status:'GA', category:'third-party'} ],
+           {vendor:'Open source', name:'kagent', note:'Agent runtime on Kubernetes; sandbox per agent, outbound denied by default', status:'GA', category:'third-party'},
+           {vendor:'Custom', name:'Enterprise-specific Custom Solution (self-managed Kubernetes, e.g. OpenShift)', note:'You run the clusters; you own scaling, sandboxing, upgrades and pipeline gates', status:'GA', category:'third-party'} ],
     levelDescriptions:[
       'No dedicated compute',
       'Always-on VMs, manual deployment',

@@ -8,10 +8,11 @@ import { svgToPng, toDrawio, toExcalidraw } from '@/services/architecture-export
 import { useArchitectureStore } from '@/store/architecture-store';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { ADRS, LAYERS } from '@/data';
+import { selectedOptions } from '@/services/calculations';
 
 export function GeneratedArchitectureDiagram() {
   const { selections } = useArchitectureStore();
-  const { adrChoices, stackChoices } = useAdvisorStore();
+  const { adrChoices, stackChoices, extraFrameworks } = useAdvisorStore();
   // Keep the decision-backed visual present by default. It is the primary
   // feedback for architecture choices, not a secondary optional preview.
   const [visible, setVisible] = useState(true);
@@ -31,16 +32,16 @@ export function GeneratedArchitectureDiagram() {
     const mappedStackChoice = layer.maturityRefs
       .map((reference) => {
         const index = LAYERS.findIndex((stackLayer) => stackLayer.num === reference);
-        return index < 0 ? undefined : LAYERS[index].opts[stackChoices[index]]?.name;
+        return index < 0 ? [] : selectedOptions(LAYERS, index, stackChoices, extraFrameworks).map((option) => option.name);
       })
-      .find(Boolean);
+      .find((names) => names.length) ?? [];
     const adrOptions = layer.adrRefs.map((num) => {
       const index = ADRS.findIndex((adr) => adr.num === num);
       return ADRS[index]?.options[adrChoices[index]]?.name;
     });
 
-    return [layer.num, [mappedStackChoice, ...adrOptions].filter((label): label is string => Boolean(label))] as const;
-  })), [adrChoices, selections, stackChoices]);
+    return [layer.num, [...mappedStackChoice, ...adrOptions].filter((label): label is string => Boolean(label))] as const;
+  })), [adrChoices, selections, stackChoices, extraFrameworks]);
   const completed = selectedByLayer.values().toArray().filter((options) => options.length > 0).length;
 
   return (

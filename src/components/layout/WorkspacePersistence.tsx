@@ -23,7 +23,7 @@ function snapshot(): SavedWorkspace {
     'phase', 'intakeStep', 'journeyMode', 'journeyStep', 'journeyVisited', 'journeyCompleted',
     'orgName', 'organizationContext', 'industry', 'scope', 'currency', 'activeTab',
     'selectedItemIndex', 'assumptions', 'automateText', 'goalsText', 'constraintText',
-    'desiredUseCaseCount', 'maturityLevels', 'stackChoices', 'useCases', 'planIncluded',
+    'desiredUseCaseCount', 'maturityLevels', 'stackChoices', 'extraFrameworks', 'useCases', 'planIncluded',
     'memoryChoices', 'memoryManagement', 'sandboxChoice', 'adrChoices', 'recommendationStatus',
     'recommendationNarrative', 'retrievedMemoryInsights', 'recommendationError',
     'portfolioInputSignature', 'decisionTrace', 'revealedUseCaseCount',

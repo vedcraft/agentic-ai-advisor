@@ -57,7 +57,7 @@ export const INDUSTRY_ROI_MULTIPLIERS: Record<string, {
     adoptionCurveMonths: 3,
     regulatoryOverhead: 0.20,
     automationCeiling: 0.55,
-    idcPrediction: 'Financial services leads agentic adoption but regulatory compliance adds 20% overhead (Gartner)',
+    idcPrediction: 'Financial services leads agentic adoption but regulatory compliance adds 20% overhead',
   },
   'Retail': {
     productivityMultiplier: 1.25,
@@ -92,7 +92,7 @@ export const INDUSTRY_ROI_MULTIPLIERS: Record<string, {
     adoptionCurveMonths: 3,
     regulatoryOverhead: 0.15,
     automationCeiling: 0.60,
-    idcPrediction: 'Energy sector agentic adoption driven by asset monitoring and predictive maintenance (Gartner)',
+    idcPrediction: 'Energy sector agentic adoption driven by asset monitoring and predictive maintenance',
   },
   'Government': {
     productivityMultiplier: 0.80,
@@ -113,7 +113,7 @@ export const INDUSTRY_ROI_MULTIPLIERS: Record<string, {
     adoptionCurveMonths: 2,
     regulatoryOverhead: 0.18,
     automationCeiling: 0.60,
-    idcPrediction: 'Insurance sees highest per-case ROI in claims automation and underwriting agents (Gartner)',
+    idcPrediction: 'Insurance sees highest per-case ROI in claims automation and underwriting agents',
   },
   'Life sciences': {
     productivityMultiplier: 0.90,
@@ -128,7 +128,7 @@ export const INDUSTRY_ROI_MULTIPLIERS: Record<string, {
  * Maturity readiness discount — maps overall capability readiness percentage
  * to a realization factor. Lower maturity = higher execution risk = lower
  * expected benefit realization. Based on cross-vendor maturity model analysis
- * (Gartner, AWS, Google, Arsanjani).
+ * (AWS, Google, Arsanjani).
  */
 export const MATURITY_REALIZATION_CURVE: { threshold: number; factor: number; label: string }[] = [
   { threshold: 80, factor: 1.0,  label: 'Full realization — production-ready foundation' },

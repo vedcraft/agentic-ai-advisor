@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Main advisor state (Zustand). Adding a field touches several files: see docs/how-to.md.
+import { FRAMEWORK_LAYER } from '@/services/calculations';
 import { create } from 'zustand';
 import type { AdvisorRecommendation, AppPhase, AppState, CaseScope, FinancialAssumptions, IntakeStep, JourneyStep, JevActivity, MemoryTypeId, RetrievedMemoryInsight, TabId } from '@/types';
 import { ADRS, INDUSTRY_PRESETS, REFERENCE_USE_CASES } from '@/data';
@@ -36,6 +37,8 @@ interface AdvisorActions {
   setDesiredUseCaseCount: (count: number) => void;
   setMaturityLevel: (layerIndex: number, level: number) => void;
   setStackChoice: (layerIndex: number, optionIndex: number) => void;
+  toggleFramework: (optionIndex: number) => void;
+  setFrameworks: (optionIndexes: number[]) => void;
   setMemoryChoice: (typeId: MemoryTypeId, optionIndex: number) => void;
   setMemoryManagement: (typeId: MemoryTypeId, optionId: string) => void;
   setSandboxChoice: (sandboxId: string) => void;
@@ -90,6 +93,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   desiredUseCaseCount: 6,
   maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3],
   stackChoices: Array(11).fill(0),
+  extraFrameworks: [],
   useCases: [...REFERENCE_USE_CASES],
   planIncluded: REFERENCE_USE_CASES.map(() => true),
   memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 },
@@ -115,6 +119,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     ...(snapshot.adrChoices && { adrChoices: ADRS.map((_, index) => snapshot.adrChoices?.[index] ?? -1) }),
     // Workspaces saved before the sandbox catalog have no choice; do not keep the previous workspace's.
     sandboxChoice: snapshot.sandboxChoice ?? '',
+    extraFrameworks: snapshot.extraFrameworks ?? [],
     workspaceId,
     workspaceHydrated: true,
     workspaceSelectionRequired: false,
@@ -130,7 +135,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     orgName: 'Your Enterprise', organizationContext: '', industry: 'Generic', scope: 'Whole organization', currency: '$', activeTab: 'case', selectedItemIndex: 0,
     assumptions: { revenue: 500, ftes: 200, loadedCost: 95, adoption: 6, ambition: 'Balanced', confidence: 'Expected' },
     automateText: '', goalsText: '', constraintText: '', desiredUseCaseCount: 6,
-    maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3], stackChoices: Array(11).fill(0), useCases: [...REFERENCE_USE_CASES], planIncluded: REFERENCE_USE_CASES.map(() => true),
+    maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3], stackChoices: Array(11).fill(0), extraFrameworks: [], useCases: [...REFERENCE_USE_CASES], planIncluded: REFERENCE_USE_CASES.map(() => true),
     memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 }, memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
     sandboxChoice: '',
     adrChoices: ADRS.map((adr) => adr.defaultChoice),
@@ -189,7 +194,25 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   setStackChoice: (layerIndex, optionIndex) => set((state) => {
     const choices = [...state.stackChoices];
     choices[layerIndex] = optionIndex;
-    return { stackChoices: choices };
+    if (layerIndex !== FRAMEWORK_LAYER) return { stackChoices: choices };
+    return { stackChoices: choices, extraFrameworks: state.extraFrameworks.filter((index) => index !== optionIndex) };
+  }),
+  setFrameworks: (optionIndexes) => set((state) => {
+    if (!optionIndexes.length) return {};
+    const choices = [...state.stackChoices];
+    if (!optionIndexes.includes(choices[FRAMEWORK_LAYER])) choices[FRAMEWORK_LAYER] = optionIndexes[0];
+    return { stackChoices: choices, extraFrameworks: optionIndexes.filter((index) => index !== choices[FRAMEWORK_LAYER]) };
+  }),
+  toggleFramework: (optionIndex) => set((state) => {
+    const primary = state.stackChoices[FRAMEWORK_LAYER];
+    const extras = state.extraFrameworks;
+    if (extras.includes(optionIndex)) return { extraFrameworks: extras.filter((index) => index !== optionIndex) };
+    if (optionIndex !== primary) return { extraFrameworks: [...extras, optionIndex] };
+    // Removing the primary promotes the next pick; the last one stays selected.
+    if (!extras.length) return {};
+    const choices = [...state.stackChoices];
+    choices[FRAMEWORK_LAYER] = extras[0];
+    return { stackChoices: choices, extraFrameworks: extras.slice(1) };
   }),
   setMemoryChoice: (typeId, optionIndex) => set((state) => ({
     memoryChoices: { ...state.memoryChoices, [typeId]: optionIndex },

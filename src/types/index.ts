@@ -213,6 +213,7 @@ export interface AppState {
   desiredUseCaseCount?: number;
   maturityLevels: number[];
   stackChoices: number[];
+  extraFrameworks: number[];
   useCases: UseCase[];
   planIncluded: boolean[];
   memoryChoices: Record<MemoryTypeId, number>;

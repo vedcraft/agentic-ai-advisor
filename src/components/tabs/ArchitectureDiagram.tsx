@@ -11,7 +11,7 @@ import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 
 export function ArchitectureDiagram() {
   const { selections, selectedLayerNum, setSelection, replaceSelection, getSelectionsForLayer } = useArchitectureStore();
-  const { orgName, industry, organizationContext, goalsText, constraintText, maturityLevels, useCases, adrChoices, stackChoices, recordJevActivity } = useAdvisorStore();
+  const { orgName, industry, organizationContext, goalsText, constraintText, maturityLevels, useCases, adrChoices, stackChoices, extraFrameworks, recordJevActivity } = useAdvisorStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const [advice, setAdvice] = useState<Array<{ layerNum: string; optionId?: string; confidence: number; needsEvidence: boolean }>>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -41,7 +41,7 @@ export function ArchitectureDiagram() {
     try {
       const response = await fetch('/api/advisor/reference-architecture', {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('typesafe') },
-        body: JSON.stringify({ organization: { name: orgName, industry, context: organizationContext }, priorities: goalsText, constraints: constraintText, maturityLevels, useCases, adrChoices, stackChoices }),
+        body: JSON.stringify({ organization: { name: orgName, industry, context: organizationContext }, priorities: goalsText, constraints: constraintText, maturityLevels, useCases, adrChoices, stackChoices, extraFrameworks }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error();

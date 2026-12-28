@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Other decision model uses: intake normalization, ranking and architecture advice.
+import { selectedOptions } from './calculations';
 import { choice, noul, score, type Questions, type SystemOneResult } from '@typesafe-ai/sdk';
 import type { ArchSelection } from '@/types/architecture';
 import type { AdvisorRequest, UseCase } from '@/types';
@@ -113,6 +114,7 @@ export interface ReferenceArchitectureInput {
   useCases: Array<Pick<UseCase, 'title' | 'dept' | 'opportunity'>>;
   adrChoices: number[];
   stackChoices: number[];
+  extraFrameworks?: number[];
 }
 
 export interface ReferenceArchitectureAdvice {
@@ -129,7 +131,7 @@ export async function recommendReferenceArchitecture(input: ReferenceArchitectur
       maturityAssessment: input.maturityLevels.slice(0, 11).map((level, index) => ({ capability: LAYERS[index]?.name, level, stage: LEVEL_LABELS[level] ?? 'Unknown' })),
       useCases: input.useCases.slice(0, 10).map((useCase) => ({ title: useCase.title, department: useCase.dept, opportunity: useCase.opportunity.slice(0, 500) })),
       architectureDecisions: input.adrChoices.flatMap((choice, index) => { const adr = ADRS[index]; const option = adr?.options[choice]; return adr && option ? [{ adr: adr.num, title: adr.title, selected: option.name }] : []; }),
-      techStack: input.stackChoices.flatMap((choice, index) => { const layer = LAYERS[index]; const option = layer?.opts[choice]; return layer && option ? [{ layer: layer.num, capability: layer.name, selected: option.name }] : []; }),
+      techStack: input.stackChoices.flatMap((_, index) => { const layer = LAYERS[index]; const names = selectedOptions(LAYERS, index, input.stackChoices, input.extraFrameworks).map((option) => option.name).join(', '); return layer && names ? [{ layer: layer.num, capability: layer.name, selected: names }] : []; }),
     },
     layers: ARCHITECTURE_LAYERS.map((layer) => ({ num: layer.num, name: layer.name, purpose: layer.purpose, maturityRefs: layer.maturityRefs, options: layer.options.map((option) => ({ id: option.id, label: option.label, description: option.description, impliedLevel: option.impliedLevel, tradeoffs: option.tradeoffs })) })),
   };

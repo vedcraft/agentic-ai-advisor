@@ -22,6 +22,7 @@ export function ExecSummary() {
     planIncluded,
     maturityLevels,
     stackChoices,
+    extraFrameworks,
     automateText,
     goalsText,
     constraintText,
@@ -32,7 +33,7 @@ export function ExecSummary() {
   const readiness = calculateReadiness(maturityLevels);
   const maturityFactor = getMaturityRealizationFactor(readiness.pct);
   const industryData = INDUSTRY_ROI_MULTIPLIERS[industry] ?? INDUSTRY_ROI_MULTIPLIERS['Generic'];
-  const stackMix = calculateStackMix(LAYERS, stackChoices);
+  const stackMix = calculateStackMix(LAYERS, stackChoices, extraFrameworks);
   const planCount = planIncluded.filter(Boolean).length;
 
   useEffect(() => {
@@ -230,7 +231,7 @@ export function ExecSummary() {
                 <span>Azure {stackMix.azure}</span>
                 <span>AWS {stackMix.aws}</span>
                 <span>GCP {stackMix.gcp}</span>
-                {stackMix.cross > 0 && <span>OSS {stackMix.cross}</span>}
+                {stackMix.cross > 0 && <span>Other {stackMix.cross}</span>}
               </div>
               <div className="text-xs text-[var(--color-text-secondary)] mt-3 leading-[1.5]">
                 {stackMix.note} · vendor-neutral across all {LAYERS.length} layers.

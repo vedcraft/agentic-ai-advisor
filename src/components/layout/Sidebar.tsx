@@ -4,6 +4,7 @@
 
 import { useAdvisorStore } from '@/store/advisor-store';
 import { LAYERS, LEVEL_LABELS, ADRS } from '@/data';
+import { isOwn, selectedOptions } from '@/services/calculations';
 import { calculateUseCaseMetrics, formatCurrency } from '@/services/calculations';
 import { ARCHITECTURE_LAYERS } from '@/data/architecture-layers';
 import { useArchitectureStore } from '@/store/architecture-store';
@@ -19,7 +20,7 @@ interface SidebarItem {
 }
 
 export function Sidebar() {
-  const { activeTab, selectedItemIndex, setSelectedItem, assumptions, planIncluded, togglePlanItem, maturityLevels, stackChoices, adrChoices, currency, useCases } = useAdvisorStore();
+  const { activeTab, selectedItemIndex, setSelectedItem, assumptions, planIncluded, togglePlanItem, maturityLevels, stackChoices, extraFrameworks, adrChoices, currency, useCases } = useAdvisorStore();
   const architectureSelections = useArchitectureStore((state) => state.selections);
   const selectedLayerNum = useArchitectureStore((state) => state.selectedLayerNum);
   const setSelectedLayer = useArchitectureStore((state) => state.setSelectedLayer);
@@ -55,14 +56,14 @@ export function Sidebar() {
   } else if (activeTab === 'stack') {
     listLabel = 'Choose per layer';
     items = LAYERS.map((l, i) => {
-      const choice = stackChoices[i];
-      const opt = l.opts[choice];
-      const dotColor = opt.status === 'GA' ? 'bg-[var(--color-success)]' : opt.status === 'Preview' ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-primary)]';
+      const picks = selectedOptions(LAYERS, i, stackChoices, extraFrameworks);
+      const opt = picks[0];
+      const dotColor = isOwn(opt) ? 'bg-[var(--color-text-muted)]' : opt.status === 'GA' ? 'bg-[var(--color-success)]' : opt.status === 'Preview' ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-primary)]';
       return {
         num: l.num,
         name: l.name,
         sub: l.sub,
-        badge: opt.vendor,
+        badge: picks.length > 1 ? `${opt.vendor} +${picks.length - 1}` : opt.vendor,
         dotColor,
       };
     });

@@ -3,6 +3,7 @@
 
 import { useAdvisorStore } from '@/store/advisor-store';
 import { LAYERS } from '@/data';
+import { isOwn, selectedOptions } from '@/services/calculations';
 
 /**
  * Enterprise AI Efficiency Framework visualization.
@@ -75,13 +76,13 @@ function getVendorClass(vendor: string): string {
 }
 
 export function EfficiencyFramework() {
-  const { stackChoices, setSelectedItem } = useAdvisorStore();
+  const { stackChoices, extraFrameworks, setSelectedItem } = useAdvisorStore();
 
   // Build a lookup: layerNum → { layer, chosenOption }
   const layerLookup = new Map(
     LAYERS.map((l, i) => [
       l.num,
-      { layer: l, idx: i, opt: l.opts[stackChoices[i]] },
+      { layer: l, idx: i, opt: l.opts[stackChoices[i]], picks: selectedOptions(LAYERS, i, stackChoices, extraFrameworks) },
     ])
   );
 
@@ -177,11 +178,11 @@ export function EfficiencyFramework() {
                 const info = layerLookup.get(cell.layerNum);
                 if (!info) return <div key={pillarIdx} className="p-3 border-l border-[var(--color-border-light)]" />;
 
-                const { layer, idx, opt } = info;
+                const { layer, idx, opt, picks } = info;
                 const vendorClass = getVendorClass(
                   ['Azure', 'AWS', 'GCP'].includes(opt?.vendor ?? '')
                     ? opt.vendor
-                    : opt?.category === 'third-party'
+                    : opt?.vendor === 'Cross-cloud' || opt?.category === 'third-party'
                       ? 'Cross-cloud'
                       : 'default'
                 );
@@ -207,10 +208,10 @@ export function EfficiencyFramework() {
                     {opt && (
                       <div className={`inline-flex items-center gap-1 mt-1.5 rounded-full border px-2 py-[2px] ${vendorClass}`}>
                         <span className="font-[family-name:var(--font-mono)] text-[9px] font-bold">
-                          {opt.vendor}
+                          {opt.vendor}{picks.length > 1 && ` +${picks.length - 1}`}
                         </span>
                         <span className="text-[9px] opacity-70">
-                          {opt.status}
+                          {!isOwn(opt) && opt.status}
                         </span>
                       </div>
                     )}
@@ -218,7 +219,7 @@ export function EfficiencyFramework() {
                     {/* Product name */}
                     {opt && (
                       <div className="text-[9.5px] text-[var(--color-text-dim)] mt-1 leading-[1.35] line-clamp-2">
-                        {opt.name}
+                        {picks.map((pick) => pick.name).join(', ')}
                       </div>
                     )}
                   </button>

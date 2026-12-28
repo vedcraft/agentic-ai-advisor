@@ -6,6 +6,7 @@ import { neon } from '@neondatabase/serverless';
 import { MemoryClient } from 'mem0ai';
 import { scopedId } from '@/lib/scoped-id';
 import { database } from './workspace-snapshots';
+import { clearPromptCache } from './saved-prompts';
 import { isDemoSession } from './demo/session';
 
 type Sql = ReturnType<typeof neon<false, false>>;
@@ -111,13 +112,21 @@ async function legacyDeletes(sql: Sql, subject: string, clientIds: string[]) {
   ];
 }
 
+/** False until migration 0010 has run. Deletion and export must work without it. */
+async function hasPrompts(sql: Sql) {
+  const [found] = await sql.query("SELECT to_regclass('public.user_prompts') IS NOT NULL AS present");
+  return Boolean(found?.present);
+}
+
 async function deleteRows(sql: Sql, subject: string, clientIds: string[], primary: boolean): Promise<void> {
   const owner = scopedId('user', subject);
   // Workspaces, conversations and events are removed with the user by their foreign keys.
   const queries = [...await legacyDeletes(sql, subject, clientIds), sql.query('DELETE FROM users WHERE id=$1::uuid', [owner])];
   // The consent history is kept as proof of agreement, stripped of the email address.
   if (primary) queries.push(sql.query('DELETE FROM user_api_keys WHERE user_id=$1::uuid', [owner]), sql.query('UPDATE terms_acceptances SET email=NULL, revoked_at=coalesce(revoked_at,now()) WHERE user_id=$1::uuid', [owner]));
+  if (primary && await hasPrompts(sql)) queries.push(sql.query('DELETE FROM user_prompts WHERE user_id=$1::uuid', [owner]));
   await sql.transaction(queries);
+  if (primary) clearPromptCache(subject);
 }
 
 export async function deleteAccountData(account: Account, options: DataRequestOptions): Promise<{ complete: boolean; appDataRemoved: boolean; results: StoreResult[] }> {
@@ -189,6 +198,7 @@ export async function exportAccountData(account: Account, options: DataRequestOp
       termsAcceptances: target.primary ? await sql.query('SELECT * FROM terms_acceptances WHERE user_id=$1::uuid', [owner]) : [],
       // Which keys are saved, but never the keys: the download is an unprotected file.
       savedApiKeys: target.primary ? await sql.query('SELECT connection, created_at, updated_at FROM user_api_keys WHERE user_id=$1::uuid', [owner]) : [],
+      prompts: target.primary && await hasPrompts(sql) ? await sql.query('SELECT prompt_id, template, created_at, updated_at FROM user_prompts WHERE user_id=$1::uuid', [owner]) : [],
       workspaces: await sql.query('SELECT * FROM workspaces WHERE owner_user_id=$1::uuid', [owner]),
       conversations: await sql.query('SELECT * FROM workspace_conversations WHERE owner_user_id=$1::uuid', [owner]),
       workspaceEvents: await sql.query('SELECT event.* FROM workspace_events event JOIN workspaces w ON w.id=event.workspace_id WHERE w.owner_user_id=$1::uuid ORDER BY event.created_at', [owner]),

@@ -88,6 +88,14 @@ sequenceDiagram
 
 The details differ by route. Recommendation generation is implemented in `src/app/api/advisor/recommend/route.ts`; the conversational agent is in `src/app/api/advisor/chat/route.ts`. Both should resolve provider settings close to the outbound call. Do not trust a browser-provided `scope`, `owner`, or authenticated subject.
 
+### Prompts
+
+`src/services/prompts.ts` holds the default template and placeholders of every prompt the app sends to a language model. Users can edit them in Settings. The defaults are the system prompts and only change with a deploy. An edit is a row in `user_prompts` for that user, so other and new users keep the defaults.
+
+`src/services/saved-prompts.ts` reads those rows through the Next.js data cache, under one tag per user. The first read happens when the app opens (`/api/advisor/provider-config`). Saving in Settings (`PUT /api/advisor/prompts`) writes the database and then expires the tag, so the next request reads the new text. When self-hosting several instances without a shared Next.js cache, another instance can keep the old text for up to a minute. Model routes load prompts by the signed-in session, never from the request body, and use the defaults if the database cannot be read.
+
+The browser and the server run the same check, `promptProblems`. A template with an unknown, missing, repeated or malformed placeholder cannot be saved, and one already stored is ignored in favor of the default, for example after a deploy changes the placeholders. Text the code depends on, such as the JSON contract and the safety and approval rules, is supplied through required placeholders, so an edit cannot remove it. Demo accounts always use the defaults. Decision-model criteria and tool descriptions stay in code because they are tied to typed results.
+
 ## Authentication and account scoping
 
 Auth0 is configured through `src/lib/auth0.ts` and `src/proxy.ts`. The SDK provides `/auth/login`, `/auth/logout`, and `/auth/callback`. The callback and logout URLs must match the app URL configured in the Auth0 application.
@@ -124,7 +132,7 @@ The stores are independent client-side domains:
 - `advisor-store.ts` contains intake, use case, maturity, planning, and journey state.
 - `architecture-store.ts` contains architecture selections.
 - `dark-factory-store.ts` contains software factory workflow state.
-- `model-settings-store.ts` contains provider selection and session-only integration overrides.
+- `model-settings-store.ts` contains provider selection, session-only integration overrides and the user's edited prompts.
 
 `WorkspacePersistence` saves advisor and architecture drafts locally immediately, then debounces optional remote writes. `DarkFactoryPersistence` handles factory state. `AdvisorCopilot` and `DarkFactoryCopilot` persist conversation history. Browser writes must continue to work when remote storage is unavailable.
 
@@ -136,7 +144,7 @@ The numbered SQL migrations define the PostgreSQL schema. `scripts/migrate.mjs` 
 | --- | --- | --- |
 | Identity | `users` | One row per account, keyed by an ID derived from the Auth0 subject |
 | Workspaces | `workspaces`, `workspace_conversations`, `workspace_events` | Current workspace document, its chat, and an append-only history of AI runs and journey steps |
-| Account records | `terms_acceptances`, `data_deletion_requests`, `user_memory_scopes`, `user_api_keys` | Consent, deletion log, memory identities, and encrypted keys |
+| Account records | `terms_acceptances`, `data_deletion_requests`, `user_memory_scopes`, `user_api_keys`, `user_prompts` | Consent, deletion log, memory identities, encrypted keys, and edited prompts |
 | Tooling | `schema_migrations` | Applied migration versions |
 
 Migration `0008` copies data into the workspace tables, and `0009` drops the tables it replaced.

@@ -5,6 +5,7 @@ import { create, createStore, type StateCreator } from 'zustand';
 import { DEFAULT_MODEL_IDS, isSharedKeyProvider, type PortfolioProvider, type PublicProviderConfig } from '@/services/provider-config';
 import type { DecisionModelId } from '@/services/decision-providers';
 import { CONNECTION_IDS, destinationFields, enteredSecrets, rowConnection, rowKey, secretFields, settingFields, type ConnectionField, type ConnectionId, type ConnectionValues, type SavedKeys, type SecretField } from '@/services/connections';
+import { PROMPT_SLOTS, type PromptId, type PromptOverrides } from '@/services/prompts';
 import type { GraphProvider } from '@/services/enterprise-context-graph';
 
 export type ModelSettings = {
@@ -77,6 +78,16 @@ export type ModelSettings = {
   setRegion: (region: string) => void;
   setIntegration: (key: 'tavilyApiKey' | 'exaApiKey' | 'parallelApiKey' | 'firecrawlApiKey' | 'webSearchProvider' | 'typesafeApiKey' | 'mem0ApiKey' | 'mem0ProjectId' | 'neonDatabaseUrl' | 'decisionApiKey' | 'decisionModel' | 'decisionModelName' | 'decisionEndpoint' | 'decisionDeployment' | 'graphProvider' | 'neo4jUri' | 'neo4jUsername' | 'neo4jPassword' | 'neo4jDatabase' | 'falkorUrl' | 'falkorGraph' | 'graphMcpUrl' | 'graphMcpToken' | 'graphMcpTool' | 'graphifyRepository' | 'observabilityProvider' | 'langfusePublicKey' | 'langfuseSecretKey' | 'braintrustApiKey' | 'braintrustProjectId', value: string) => void;
   setObservabilityCaptureContent: (value: boolean) => void;
+  /** The app prompts this user changed, as saved in the database. */
+  prompts: PromptOverrides;
+  /** Whether edits can be saved: 'unread' means the saved ones could not be loaded. */
+  promptStorage: 'ready' | 'off' | 'unread';
+  setPrompt: (id: PromptId, template: string) => void;
+  /** A registry prompt to show in Settings as an unsaved edit. */
+  pinnedPrompt: { id: PromptId; template: string } | null;
+  pinPrompt: (id: PromptId, template: string) => void;
+  /** Whether the open Settings form has edits that closing it would lose. */
+  unsaved: boolean;
   openSettings: () => void;
   closeSettings: () => void;
   saveSettings: (draft: ModelSettings) => void;
@@ -85,7 +96,7 @@ export type ModelSettings = {
 const initializer: StateCreator<ModelSettings> = (set) => ({
   provider: 'openai', modelId: 'gpt-4.1-mini', credential: '', endpoint: '', region: '', tavilyApiKey: '', exaApiKey: '', parallelApiKey: '', firecrawlApiKey: '', webSearchProvider: '', searchWeb: true, searchWiki: true, typesafeApiKey: '', mem0ApiKey: '', mem0ProjectId: '', neonDatabaseUrl: '', decisionApiKey: '', decisionModel: '', decisionModelName: '', decisionEndpoint: '', decisionDeployment: '', graphProvider: 'none', neo4jUri: '', neo4jUsername: '', neo4jPassword: '', neo4jDatabase: '', falkorUrl: '', falkorGraph: '', graphMcpUrl: '', graphMcpToken: '', graphMcpTool: '', graphifyRepository: '', observabilityProvider: 'none', langfusePublicKey: '', langfuseSecretKey: '', braintrustApiKey: '', braintrustProjectId: '', observabilityCaptureContent: false, serverObservability: { provider: 'none', langfuse: false, braintrust: false, captureContent: false }, serverIntegrations: { tavily: false, exa: false, parallel: false, firecrawl: false, typesafe: false, mem0: false, neon: false, decision: false, neo4j: false, falkordb: false, graphify: false },
   configured: false, loaded: false, customized: false, open: false, serverProviders: {}, decisionServerKeys: [], decisionDefault: 'jev',
-  savingAvailable: false, keyStorage: 'session', savedKeys: {}, unreadableKeys: [], savedRows: {}, savedKeysKnown: false,
+  savingAvailable: false, keyStorage: 'session', savedKeys: {}, unreadableKeys: [], savedRows: {}, savedKeysKnown: false, prompts: {}, promptStorage: 'unread', pinnedPrompt: null, unsaved: false,
   setSearchToggle: (key, value) => { savePreferences({ [key]: value }); set({ [key]: value }); },
   forgetSavedKey: (id, row) => set((state) => {
     const selected = rowKey(id, state);
@@ -96,7 +107,8 @@ const initializer: StateCreator<ModelSettings> = (set) => ({
   applyConfig: (config) => { set((state) => state.customized ? { loaded: true, serverProviders: config.serverProviders || {}, decisionServerKeys: config.decisionServerKeys || [], decisionDefault: config.decisionDefault || 'jev', configured: Boolean(config.serverProviders?.[state.provider]), serverIntegrations: config.integrations || state.serverIntegrations, serverObservability: config.observability || state.serverObservability, mem0ProjectId: state.mem0ProjectId || config.mem0ProjectId || '', graphProvider: state.graphProvider !== 'none' ? state.graphProvider : config.graphProvider || 'none', graphifyRepository: state.graphifyRepository || config.graphifyRepository || '', observabilityProvider: state.observabilityProvider !== 'none' ? state.observabilityProvider : config.observability?.provider || 'none' } : {
     provider: config.provider, modelId: config.modelId, endpoint: config.endpoint || '', region: config.region || '',
     serverProviders: config.serverProviders || {}, decisionServerKeys: config.decisionServerKeys || [], decisionDefault: config.decisionDefault || 'jev', configured: config.configured, loaded: true, serverIntegrations: config.integrations || state.serverIntegrations, serverObservability: config.observability || state.serverObservability, mem0ProjectId: config.mem0ProjectId || '', graphProvider: config.graphProvider || 'none', graphifyRepository: config.graphifyRepository || '', observabilityProvider: config.observability?.provider || 'none', observabilityCaptureContent: config.observability?.captureContent || false,
-  }); set((state) => restorePreferences(state, config)); set((state) => applySavedKeys(state, config.savedKeys, picked(state))); },
+  }); set((state) => restorePreferences(state, config)); set((state) => applySavedKeys(state, config.savedKeys, picked(state)));
+    set({ prompts: config.prompts?.edited ?? {}, promptStorage: !config.prompts?.edited ? 'unread' : config.prompts.available ? 'ready' : 'off' }); },
   // Switching back to the server's provider restores its model and connection, not just the flag.
   setProvider: (provider) => {
     set(({ serverProviders, savedKeys }) => {
@@ -120,8 +132,14 @@ const initializer: StateCreator<ModelSettings> = (set) => ({
     if (connection) set((state) => ({ savedKeys: without(state.savedKeys, connection) }));
   },
   setObservabilityCaptureContent: (value) => set({ observabilityCaptureContent: value }),
+  setPrompt: (id, template) => set((state) => {
+    const prompts = { ...state.prompts, [id]: template };
+    if (template === PROMPT_SLOTS[id].template) delete prompts[id];
+    return { prompts };
+  }),
+  pinPrompt: (id, template) => set({ open: true, pinnedPrompt: { id, template } }),
   openSettings: () => set({ open: true }),
-  closeSettings: () => set({ open: false }),
+  closeSettings: () => set({ open: false, pinnedPrompt: null }),
   saveSettings: (draft) => {
     // Saving makes the choices the default on the next visit. A model or decision provider the user did not change is not pinned.
     set((state) => {
@@ -131,7 +149,9 @@ const initializer: StateCreator<ModelSettings> = (set) => ({
         ...(changedModel ? { model: { provider: draft.provider, modelId: draft.modelId, endpoint: draft.endpoint, region: draft.region } } : {}),
         ...(draft.decisionModel !== state.decisionModel ? { decisionModel: draft.decisionModel } : {}),
       });
-      return { ...values(draft), open: false };
+      // A form opened before the saved prompts were read must not replace ones that loaded since.
+      const prompts = draft.promptStorage === 'ready' ? {} : { prompts: state.prompts, promptStorage: state.promptStorage };
+      return { ...values(draft), ...prompts, open: false, pinnedPrompt: null };
     });
   },
 });
@@ -229,6 +249,20 @@ const values = (state: ModelSettings) => Object.fromEntries(Object.entries(state
 
 export const useModelSettingsStore = create<ModelSettings>(initializer);
 
+/** Close Settings, asking first if edits would be lost. Given a link's click, staying also cancels the navigation. */
+export function leaveSettings(event?: { preventDefault: () => void }) {
+  const { open, unsaved, closeSettings } = useModelSettingsStore.getState();
+  if (open && unsaved && !window.confirm('Leave Settings and discard your unsaved changes?')) event?.preventDefault();
+  else closeSettings();
+}
+
+/** Whether a draft differs from the settings it was made from. Prompts are compared separately, with what the account has. */
+export function unsavedSettings(opened: ModelSettings, draft: ModelSettings) {
+  // Graphify's name is replaced by its id when the form loads, which is not an edit.
+  const compared = (state: ModelSettings) => JSON.stringify({ ...values(state), prompts: 0, promptStorage: 0, pinnedPrompt: 0, unsaved: 0, open: 0, graphifyRepository: 0 });
+  return compared(opened) !== compared(draft);
+}
+
 /** Whether the model runs on the user's own key, typed or saved, rather than the server's. */
 export function hasOwnModelKey({ credential, savedKeys }: Pick<ModelSettings, 'credential' | 'savedKeys'>) {
   return Boolean(credential || savedKeys.model);
@@ -243,6 +277,8 @@ export function sharedKeyInUse(settings: ModelSettings) {
 /** A private copy for the Settings form: nothing reaches the app until saveSettings. */
 export function createSettingsDraft() {
   const draft = createStore<ModelSettings>(initializer);
-  draft.setState(values(useModelSettingsStore.getState()));
+  const current = useModelSettingsStore.getState();
+  draft.setState(values(current));
+  if (current.pinnedPrompt) draft.getState().setPrompt(current.pinnedPrompt.id, current.pinnedPrompt.template);
   return draft;
 }

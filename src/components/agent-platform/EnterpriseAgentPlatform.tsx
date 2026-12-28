@@ -26,7 +26,7 @@ const groups: BuildingBlockGroup[] = [
   {
     id: 'discover',
     label: 'Discover and reuse',
-    title: 'Make every agent, tool, and skill findable',
+    title: 'Make every agent, tool, skill, and prompt findable',
     description: 'Registries give teams one inventory of approved capabilities and the relationships between them.',
     blocks: [
       {
@@ -35,7 +35,7 @@ const groups: BuildingBlockGroup[] = [
         registryHref: '/agent-platform/registry/agents',
         purpose: 'The agent catalog is the system of record for an agent’s owner, purpose, lifecycle, risk tier, and approved dependencies.',
         capabilities: ['Agent catalog and ownership', 'Lifecycle and approval status', 'Governance guardrails and scorecards'],
-        connection: 'Links each agent to its skills, MCP tools, access policies, and operating evidence.',
+        connection: 'Links each agent to its skills, prompts, MCP tools, access policies, and operating evidence.',
       },
       {
         number: '02',
@@ -53,6 +53,14 @@ const groups: BuildingBlockGroup[] = [
         capabilities: ['Skill ownership and versioning', 'Skill to MCP tool mapping', 'Testing and promotion status'],
         connection: 'A skill maps to one or more approved tools; policy still decides whether an agent may use them.',
       },
+      {
+        number: '04',
+        title: 'Approved Prompt Registry',
+        registryHref: '/agent-platform/registry/prompts',
+        purpose: 'Enterprise-vetted prompt templates with versioned variables, evaluation scores, and policy guardrails, ready to pin into applications.',
+        capabilities: ['Versioned templates and required variables', 'CoE approval status and evaluation scorecards', 'One-click pinning to in-app prompts'],
+        connection: 'Supplies approved prompt templates to agents and to the application prompts managed in Settings.',
+      },
     ],
   },
   {
@@ -62,21 +70,21 @@ const groups: BuildingBlockGroup[] = [
     description: 'The workflow and runtime engines coordinate agent work, while retrieval, memory, and a context graph provide grounded enterprise context.',
     blocks: [
       {
-        number: '04',
+        number: '05',
         title: 'Technical Enablers',
         purpose: 'A RAG engine retrieves cited enterprise knowledge. A memory engine manages permitted working and long-lived context with retention rules.',
         capabilities: ['Permission-aware retrieval', 'Citations and freshness', 'Memory lifecycle and deletion'],
         connection: 'Feeds relevant context into an agent run without bypassing source permissions.',
       },
       {
-        number: '07',
+        number: '06',
         title: 'Workflow and Runtime Engines',
         purpose: 'The workflow engine coordinates tasks, approvals, retries, and durable state. The runtime executes each agent with scoped identity and tools.',
         capabilities: ['Workflow state and handoffs', 'Human approval points', 'Isolated execution and audit trail'],
-        connection: 'Consumes registered agents and skills, calls tools through the gateway, and records evidence.',
+        connection: 'Consumes registered agents, skills, and prompts, calls tools through the gateway, and records evidence.',
       },
       {
-        number: '08',
+        number: '07',
         title: 'Enterprise Context Graph',
         purpose: 'Connects people, systems, data, policies, processes, and business entities so agents can reason over relationships.',
         capabilities: ['Entity and relationship model', 'Source provenance', 'Policy-filtered context'],
@@ -91,15 +99,15 @@ const groups: BuildingBlockGroup[] = [
     description: 'Governance defines the rules. The agent gateway applies them at resource boundaries and records what happened.',
     blocks: [
       {
-        number: '05',
+        number: '08',
         title: 'Governance',
         detailHref: '/agent-platform/governance',
-        purpose: 'Defines agent access policies, security rules, observability requirements, and scorecards for quality, risk, and performance.',
+        purpose: 'Defines agent access policies, security rules, prompt approval gates, observability requirements, and scorecards for quality, risk, and performance.',
         capabilities: ['Agent access and security policy', 'CEL conditions for custom rules', 'Observability and agent scorecards'],
         connection: 'Supplies policy and evaluation criteria to the gateway, runtime, and feedback loop.',
       },
       {
-        number: '06',
+        number: '09',
         title: 'Agent Gateway',
         purpose: 'Enforces unified access policies through an identity-aware proxy for agent principals and the resources they call.',
         capabilities: ['Allow or deny registered agents, MCP servers, and endpoints', 'Control unregistered endpoint access', 'Enforce quotas and cost guardrails'],
@@ -114,25 +122,25 @@ const groups: BuildingBlockGroup[] = [
     description: 'Track the cost of accepted outcomes and use observed results to improve agents, skills, policies, and models.',
     blocks: [
       {
-        number: '09',
+        number: '10',
         title: 'Agent Cost and FinOps',
         purpose: 'An LLM gateway attributes model usage to agents and workflows, applies budgets, and supports routing choices.',
         capabilities: ['Usage and cost attribution', 'Budgets and model routing', 'Cost per accepted outcome'],
         connection: 'Pairs spend data with agent scorecards so cost can be judged alongside quality and risk.',
       },
       {
-        number: '10',
+        number: '11',
         title: 'Agent Training and Feedback Loop',
         purpose: 'Captures human feedback, evaluations, incidents, and outcome data to guide controlled changes to agent behavior.',
         capabilities: ['Human feedback and evaluations', 'Versioned improvement proposals', 'Promotion and rollback evidence'],
-        connection: 'Feeds approved improvements back into the agent, skill, and policy registries.',
+        connection: 'Feeds approved improvements back into the agent, skill, prompt, and policy registries.',
       },
     ],
   },
 ];
 
 const operatingFlow = [
-  { step: 'Discover', detail: 'Select an approved agent, skill, and MCP tool.' },
+  { step: 'Discover', detail: 'Select an approved agent, skill, prompt, and MCP tool.' },
   { step: 'Authorize', detail: 'Check identity, policy conditions, and budget.' },
   { step: 'Execute', detail: 'Run the workflow with governed context.' },
   { step: 'Observe', detail: 'Capture traces, outcomes, risk, and cost.' },
@@ -181,10 +189,10 @@ export function EnterpriseAgentPlatform() {
         <div className="mx-auto max-w-[1240px]">
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Architecture blueprint</span>
-            <span className="text-xs text-[var(--color-text-muted)]">10 building blocks · 4 capability groups</span>
+            <span className="text-xs text-[var(--color-text-muted)]">11 building blocks · 4 capability groups</span>
           </div>
           <h1 className="mt-5 max-w-[860px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[55px]">An enterprise control plane for agents</h1>
-          <p className="mt-5 max-w-[800px] text-[16px] leading-7 text-[var(--color-text-secondary)]">A common way to discover agents and tools, govern what they can access, run workflows with trusted context, and improve performance from measured outcomes.</p>
+          <p className="mt-5 max-w-[800px] text-[16px] leading-7 text-[var(--color-text-secondary)]">A common way to discover agents, tools, skills, and prompts, govern what they can access, run workflows with trusted context, and improve performance from measured outcomes.</p>
           <p className="mt-4 max-w-[800px] text-[12px] leading-5 text-[var(--color-text-dim)]">This page describes a target operating architecture. It is not a live registry, gateway, policy editor, or runtime.</p>
           <Link href="/workspace?tab=architecture" className="mt-6 inline-flex rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Build your target architecture →</Link>
           <nav aria-label="Building block groups" className="mt-8 flex flex-wrap gap-2">
@@ -219,7 +227,7 @@ export function EnterpriseAgentPlatform() {
               <h2 id={`${group.id}-title`} className="mt-2 font-[family-name:var(--font-heading)] text-[26px] font-semibold tracking-[-0.03em] sm:text-[32px]">{group.title}</h2>
               <p className="mt-3 text-[13px] leading-6 text-[var(--color-text-secondary)]">{group.description}</p>
             </div>
-            <div className={cn('mt-7 grid gap-4', group.blocks.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3')}>
+            <div className={cn('mt-7 grid gap-4', group.blocks.length % 2 === 0 ? 'lg:grid-cols-2' : 'lg:grid-cols-3')}>
               {group.blocks.map((block) => <BuildingBlockCard key={block.number} block={block} />)}
             </div>
             {group.id === 'govern' && (

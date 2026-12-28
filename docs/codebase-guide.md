@@ -35,6 +35,7 @@ Next.js route files in `src/app` compose pages and expose API handlers. Keep rou
 | Conversation serialization | `services/conversation-history.ts` | `components/layout/AdvisorCopilot.tsx`, `components/dark-factory/DarkFactoryCopilot.tsx` |
 | Factory state and stages | `store/dark-factory-store.ts` | `types/dark-factory.ts`, `components/dark-factory/*`, `app/api/dark-factory/*` |
 | Provider status and model settings | `components/layout/ModelSettingsPanel.tsx` | `store/model-settings-store.ts`, `services/provider-config.ts` |
+| Application prompts | `components/layout/PromptSettingsSection.tsx` | `services/prompts.ts`, `services/saved-prompts.ts`, `data/prompt-registry.ts` |
 | Authenticated identity | `lib/auth0.ts`, `proxy.ts` | `lib/account-scope.ts`, `app/layout.tsx` |
 | Account-specific browser storage | `lib/account-storage.ts` | persistence and chat components |
 | Database workspace access | `app/api/workspaces/[workspaceId]/route.ts` | `services/workspace-snapshots.ts` |

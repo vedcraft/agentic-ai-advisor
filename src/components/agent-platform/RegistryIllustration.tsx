@@ -99,11 +99,18 @@ const registryConfig: Record<RegistryKind, RegistryConfig> = {
   },
 };
 
-const registryTabs: { kind: RegistryKind; label: string; number: string }[] = [
+const registryTabs: { kind: RegistryKind | 'prompts'; label: string; number: string }[] = [
   { kind: 'agents', label: 'Agents', number: '01' },
   { kind: 'mcp', label: 'MCP servers', number: '02' },
   { kind: 'skills', label: 'Skills', number: '03' },
+  { kind: 'prompts', label: 'Prompts', number: '04' },
 ];
+
+export function RegistryTabs({ kind }: { kind: RegistryKind | 'prompts' }) {
+  return <nav aria-label="Registry views" className="mt-7 flex gap-6 overflow-x-auto">
+    {registryTabs.map((tab) => <Link key={tab.kind} href={`/agent-platform/registry/${tab.kind}`} aria-current={tab.kind === kind ? 'page' : undefined} className={cn('whitespace-nowrap border-b-2 px-1 pb-3 text-[12px] font-semibold transition', tab.kind === kind ? 'border-[var(--color-primary)] text-[var(--color-primary)]' : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]')}><span className="mr-2 font-[family-name:var(--font-mono)] text-[10px]">{tab.number}</span>{tab.label}</Link>)}
+  </nav>;
+}
 
 function statusTone(status: string) {
   if (status === 'Approved' || status === 'Certified' || status === 'Production') return 'bg-[var(--color-success-bg)] text-[var(--color-success)]';
@@ -148,9 +155,7 @@ export function RegistryIllustration({ kind }: { kind: RegistryKind }) {
               <strong className="mt-1 block font-[family-name:var(--font-heading)] text-[24px] leading-none text-[var(--color-primary)]">{config.metricValue}</strong>
             </div>
           </div>
-          <nav aria-label="Registry views" className="mt-7 flex gap-6 overflow-x-auto">
-            {registryTabs.map((tab) => <Link key={tab.kind} href={`/agent-platform/registry/${tab.kind}`} aria-current={tab.kind === kind ? 'page' : undefined} className={cn('whitespace-nowrap border-b-2 px-1 pb-3 text-[12px] font-semibold transition', tab.kind === kind ? 'border-[var(--color-primary)] text-[var(--color-primary)]' : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]')}><span className="mr-2 font-[family-name:var(--font-mono)] text-[10px]">{tab.number}</span>{tab.label}</Link>)}
-          </nav>
+          <RegistryTabs kind={kind} />
         </div>
       </section>
 

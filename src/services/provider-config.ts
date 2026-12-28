@@ -2,6 +2,7 @@
 // @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
 import { DECISION_PROVIDERS, defaultDecisionProvider, type DecisionModelId } from './decision-providers.ts';
 import type { SavedKeys } from './connections';
+import type { PromptOverrides } from './prompts';
 
 export type PortfolioProvider = 'openai' | 'gemini' | 'azure-openai' | 'bedrock' | 'groq' | 'openrouter';
 
@@ -60,6 +61,8 @@ export type PublicProviderConfig = {
   graphifyRepository?: string;
   /** Keys saved to the account, without their values. `keys` is missing when they could not be read. */
   savedKeys?: { available: boolean; keys?: SavedKeys };
+  /** `edited` is left out when the saved prompts could not be read. */
+  prompts?: { available: boolean; edited?: PromptOverrides };
   observability?: { provider: 'none' | 'langfuse' | 'braintrust'; langfuse: boolean; braintrust: boolean; captureContent: boolean };
 };
 

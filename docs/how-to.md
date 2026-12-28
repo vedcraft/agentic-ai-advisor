@@ -32,6 +32,12 @@ Users' workspaces are saved in the browser and, optionally, in the database. Sev
 
 Append an entry to the end of `ADRS`, following the shape of the one before it. `defaultChoice` is the preselected option position. Older saved workspaces show the new ADR as open. To show it in the architecture diagram, add its `num` to a layer's `adrRefs`. Then update the ADR count in `README.md`.
 
+## Change or add an app prompt
+
+Edit the template in `src/services/prompts.ts`. To add a placeholder, declare it in the slot and pass its value where the route calls `renderPrompt`; TypeScript reports a missing value. Mark it `required` if the route depends on it. That makes earlier user edits without it invalid, so they fall back to the default until the user fixes them.
+
+To add a sample to the Approved Prompt Registry, edit `src/data/prompt-registry.ts`, using only the placeholders of its `slot`. Leave out `slot` for a reference prompt that this app does not use; it cannot be pinned. Run `node --test --experimental-strip-types tests/prompts.test.ts`.
+
 ## Change the financial model
 
 Formulas are in `src/services/calculations.ts`. The ambition and confidence multipliers exist both there (used by the formulas) and in `src/data/presets.ts`; change both. Assumption ranges appear in `src/components/layout/AssumptionsStrip.tsx` and `src/store/assumption-fields.ts`.

@@ -8,7 +8,9 @@ import { getDecisionModelConfig } from '@/services/decision-model';
 import { observe, observeRequest, observeUsage } from '@/services/observability';
 import { generateModelText, modelNameFor, type Execution } from '@/services/generate-text';
 import { publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
+import { renderPrompt } from '@/services/prompts';
 import { withSavedKeys } from '@/services/saved-keys';
+import { currentUserPrompts } from '@/services/saved-prompts';
 import { isDemo } from '@/services/demo/context';
 
 export const runtime = 'nodejs';
@@ -52,19 +54,18 @@ async function handlePost(request: NextRequest) {
     const mem0Key = request.headers.get('x-mem0-api-key') || undefined;
     const mem0ProjectId = request.headers.get('x-mem0-project-id') || undefined;
     const memories = await recallMemory(memoryScope, [advisor.orgName, advisor.industry, advisor.businessContext?.priorityOutcomes].join(' '), mem0Key, mem0ProjectId);
-    const prompt = [
-      'You are an independent enterprise AI advisor. Return only a JSON object with keys "useCases" (array) and "narrative" (string).',
-      'Generate exactly ' + count + ' distinct agentic AI business cases. Never mention consulting companies or consulting products.',
-      'Organization: ' + advisor.orgName, 'Industry: ' + advisor.industry, 'Scope: ' + advisor.scope,
-      'Context: ' + (advisor.businessContext?.organizationContext || ''),
-      'Desired automations: ' + (advisor.businessContext?.desiredAutomations || ''),
-      'Priority outcomes: ' + (advisor.businessContext?.priorityOutcomes || ''),
-      'Constraints: ' + (advisor.businessContext?.constraints || ''),
-      'Financial baseline: ' + JSON.stringify(advisor.assumptions),
-      'Relevant prior decisions: ' + memories.map((item) => item.text).join(' | '),
-      'Each use case must have dept, valueArea (Productivity, Customer experience, Business growth, Marketing, Security), title, headline, kind (cost or revenue), investBase (year-one dollars), metricLabel, problem, signal, opportunity, steps (array of 3-5), businessValue, speed, feasibility (Low/Medium/High), and rationale.',
-      'Cost cases need ftesShare and capacityGain as fractions 0-1. Revenue cases need revShare and revLift as fractions 0-1. Use conservative assumptions. Narrative should explain priorities and uncertainty in 2-4 sentences.',
-    ].join('\n');
+    const prompt = renderPrompt('use-case-portfolio', await currentUserPrompts(), {
+      response_format: 'Return only a JSON object with keys "useCases" (array) and "narrative" (string).',
+      use_case_count: String(count),
+      use_case_fields: 'Each use case must have dept, valueArea (Productivity, Customer experience, Business growth, Marketing, Security), title, headline, kind (cost or revenue), investBase (year-one dollars), metricLabel, problem, signal, opportunity, steps (array of 3-5), businessValue, speed, feasibility (Low/Medium/High), and rationale.\nCost cases need ftesShare and capacityGain as fractions 0-1. Revenue cases need revShare and revLift as fractions 0-1. Use conservative assumptions. Narrative should explain priorities and uncertainty in 2-4 sentences.',
+      organization: advisor.orgName, industry: advisor.industry, scope: String(advisor.scope),
+      organization_context: advisor.businessContext?.organizationContext || '',
+      desired_automations: advisor.businessContext?.desiredAutomations || '',
+      priority_outcomes: advisor.businessContext?.priorityOutcomes || '',
+      constraints: advisor.businessContext?.constraints || '',
+      financial_baseline: JSON.stringify(advisor.assumptions),
+      prior_decisions: memories.map((item) => item.text).join(' | '),
+    });
     execution = { ...body.execution, provider: body.execution?.provider || publicProviderConfig(process.env).provider };
     const modelProvider = execution.provider!;
     const reply = await observe('gen_ai.model.generate_portfolio', { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': modelProvider, 'gen_ai.request.model': modelNameFor(execution) }, () => generateModelText(prompt, execution, { json: true }), { input: prompt, output: (result) => result });

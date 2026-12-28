@@ -9,8 +9,9 @@ const size = (message: Message) => textOf(message).length + ('toolCalls' in mess
 /**
  * The browser's history, made safe to send. Earlier turns keep their text only, the current turn keeps
  * tool calls that have a result (a call stopped midway has none), and the total is capped.
+ * `reserved` characters of a tight total are kept for something else.
  */
-export function boundedHistory(messages: Message[] | undefined, tight = false): Message[] {
+export function boundedHistory(messages: Message[] | undefined, tight = false, reserved = 0): Message[] {
   const usable = (Array.isArray(messages) ? messages : []).filter((item) => item && ['user', 'assistant', 'tool'].includes(item.role));
   const userAt = usable.flatMap((item, index) => item.role === 'user' ? [index] : []);
   const current = userAt.at(-1);
@@ -38,7 +39,7 @@ export function boundedHistory(messages: Message[] | undefined, tight = false): 
   const question = { id: usable[current].id, role: 'user', content: cut(textOf(usable[current]), tight ? 6000 : 7000) } as Message;
 
   let total = [question, ...turn, ...earlier].reduce((sum, item) => sum + size(item), 0);
-  const max = tight ? 10_000 : 40_000;
+  const max = tight ? 10_000 - reserved : 40_000;
   while (earlier.length && total > max) total -= size(earlier.shift()!);
   return [...earlier, question, ...turn];
 }

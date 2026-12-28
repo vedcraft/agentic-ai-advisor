@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { publicProviderConfig, type PublicProviderConfig } from '@/services/provider-config';
 import { listSavedKeys, savedKeysAvailable } from '@/services/saved-keys';
+import { listSavedPrompts, savedPromptsAvailable } from '@/services/saved-prompts';
 import { isDemoSession } from '@/services/demo/session';
 import { DEMO_MODEL } from '@/services/demo/mock';
 
@@ -21,10 +22,23 @@ async function savedKeys(): Promise<PublicProviderConfig['savedKeys']> {
   }
 }
 
+/** Read when the app opens, which also fills the cache that model requests use. */
+async function savedPrompts(): Promise<PublicProviderConfig['prompts']> {
+  if (!savedPromptsAvailable()) return { available: false, edited: {} };
+  try {
+    const subject = (await auth0.getSession())?.user.sub;
+    return { available: true, edited: subject ? await listSavedPrompts(subject) : undefined };
+  } catch (error) {
+    console.error('Could not load saved prompts.', error instanceof Error ? error.message : '');
+    return { available: true };
+  }
+}
+
 export async function GET() {
   if (await isDemoSession()) {
-    const demo: PublicProviderConfig = { configured: true, provider: 'openai', modelId: DEMO_MODEL, serverProviders: { openai: { modelId: DEMO_MODEL } }, decisionServerKeys: ['jev'], decisionDefault: 'jev', integrations: { tavily: true, exa: false, parallel: false, firecrawl: false, typesafe: true, mem0: true, neon: true, decision: true, neo4j: false, falkordb: false, graphify: false }, savedKeys: await savedKeys(), observability: { provider: 'none', langfuse: false, braintrust: false, captureContent: false } };
+    const demo: PublicProviderConfig = { configured: true, provider: 'openai', modelId: DEMO_MODEL, serverProviders: { openai: { modelId: DEMO_MODEL } }, decisionServerKeys: ['jev'], decisionDefault: 'jev', integrations: { tavily: true, exa: false, parallel: false, firecrawl: false, typesafe: true, mem0: true, neon: true, decision: true, neo4j: false, falkordb: false, graphify: false }, savedKeys: await savedKeys(), prompts: { available: false, edited: {} }, observability: { provider: 'none', langfuse: false, braintrust: false, captureContent: false } };
     return NextResponse.json(demo, { headers: { 'Cache-Control': 'no-store' } });
   }
-  return NextResponse.json({ ...publicProviderConfig(process.env), savedKeys: await savedKeys() }, { headers: { 'Cache-Control': 'no-store' } });
+  const [keys, prompts] = await Promise.all([savedKeys(), savedPrompts()]);
+  return NextResponse.json({ ...publicProviderConfig(process.env), savedKeys: keys, prompts }, { headers: { 'Cache-Control': 'no-store' } });
 }

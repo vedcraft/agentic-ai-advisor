@@ -4,13 +4,15 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useStore } from 'zustand';
-import { createSettingsDraft, draftWithSavedKeys, hasOwnModelKey, savedKeysChange, useModelSettingsStore } from '@/store/model-settings-store';
+import { createSettingsDraft, draftWithSavedKeys, hasOwnModelKey, leaveSettings, savedKeysChange, unsavedSettings, useModelSettingsStore } from '@/store/model-settings-store';
 import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, type PortfolioProvider, type PublicProviderConfig } from '@/services/provider-config';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import type { GraphifyRepository } from '@/services/enterprise-context-graph';
 import { DECISION_PROVIDERS, type DecisionModelId } from '@/services/decision-providers';
 import type { ConnectionId, SavedKeys, SecretField } from '@/services/connections';
+import { PROMPT_IDS, promptChanges, promptProblems } from '@/services/prompts';
 import { KeyStorageSection } from './KeyStorageSection';
+import { PromptSettingsSection } from './PromptSettingsSection';
 import { SharedKeyMessage } from './SharedKeyNotice';
 import { ThemeToggle } from './ThemeToggle';
 import { WEB_SEARCH_IDS, WEB_SEARCH_PROVIDERS } from '@/services/web-search';
@@ -48,7 +50,7 @@ function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'info' | 'su
   return <span role="status" className={`shrink-0 rounded-full border px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.1em] ${tones[tone]}`}>{children}</span>;
 }
 
-export function ModelSettingsPanel() {
+export function ModelSettingsPanel({ demo }: { demo?: boolean }) {
   const open = useModelSettingsStore((state) => state.open);
   const loaded = useModelSettingsStore((state) => state.loaded);
   const panel = useRef<HTMLDivElement>(null);
@@ -68,7 +70,7 @@ export function ModelSettingsPanel() {
   useEffect(() => {
     const element = panel.current;
     if (!open || !element) return;
-    const close = () => useModelSettingsStore.getState().closeSettings();
+    const close = () => { leaveSettings(); };
     const onKey = (event: KeyboardEvent) => {
       // Escape on a dropdown dismisses the dropdown, not the page.
       if (event.key === 'Escape' && !(event.target instanceof HTMLSelectElement)) close();
@@ -90,14 +92,26 @@ export function ModelSettingsPanel() {
 
   if (!open) return null;
   return <div ref={panel} tabIndex={-1} role="dialog" aria-label="Settings" className="fixed inset-x-0 bottom-0 top-14 z-[80] overflow-y-auto overscroll-contain bg-[var(--color-background)] text-[var(--color-text-primary)] focus:outline-none print:hidden">
-    {loaded ? <SettingsForm /> : <p role="status" className="p-10 text-center text-sm">Loading settings…</p>}
+    {loaded ? <SettingsForm demo={demo} /> : <p role="status" className="p-10 text-center text-sm">Loading settings…</p>}
   </div>;
 }
 
-/** Mounted only while Settings is open, so leaving any way but Save drops the edits. */
-function SettingsForm() {
+/** Mounted only while Settings is open, so leaving any way but Save drops the edits. Only Cancel does so without asking. */
+function SettingsForm({ demo }: { demo?: boolean }) {
   const [draft] = useState(createSettingsDraft);
+  // Compare edits with what the account has, as this form knows it: the store can reload while it is open, and a difference there is not an edit.
+  const [accountPrompts, setAccountPrompts] = useState(() => useModelSettingsStore.getState().prompts);
+  const [opened] = useState(() => useModelSettingsStore.getState());
   const settings = useStore(draft);
+  const unsaved = unsavedSettings(opened, settings) || Object.keys(promptChanges(accountPrompts, settings.prompts)).length > 0;
+  useEffect(() => {
+    useModelSettingsStore.setState({ unsaved });
+    if (!unsaved) return;
+    // The browser asks before a reload, a closed tab or signing out.
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => { window.removeEventListener('beforeunload', warn); useModelSettingsStore.setState({ unsaved: false }); };
+  }, [unsaved]);
   const closeSettings = useModelSettingsStore((state) => state.closeSettings);
   const saveSettings = useModelSettingsStore((state) => state.saveSettings);
   const [integrationModes, setIntegrationModes] = useState<Partial<Record<IntegrationKey, 'server' | 'custom'>>>({});
@@ -110,7 +124,9 @@ function SettingsForm() {
   const storedCount = useModelSettingsStore((state) => Object.keys(state.savedRows).length + state.unreadableKeys.length);
   const needsConsent = useModelSettingsStore((state) => state.keyStorage !== 'account');
   const [showKey, setShowKey] = useState(false);
-  const [section, setSection] = useState('settings-model');
+  const [section, setSection] = useState(settings.pinnedPrompt ? 'settings-prompts' : 'settings-model');
+  // Opened by pinning a registry prompt: go straight to it.
+  useEffect(() => { if (draft.getState().pinnedPrompt) document.getElementById('settings-prompts')?.scrollIntoView({ block: 'start' }); }, [draft]);
   // A status only counts for the key and project it was checked against.
   const mem0Key = JSON.stringify([settings.mem0ApiKey, settings.mem0ProjectId, settings.savedKeys.mem0]);
   const mem0Status = mem0Result?.key === mem0Key ? mem0Result.status : null;
@@ -202,6 +218,7 @@ function SettingsForm() {
     { id: 'settings-search', label: 'Web Search', status: isActive(searching) ? WEB_SEARCH_PROVIDERS[searching.status].label : 'Not configured' },
     { id: 'settings-observability', label: 'Observability', status: traceLabels[settings.observabilityProvider] },
     { id: 'settings-graph', label: 'Context Graph', status: graphLabels[settings.graphProvider] },
+    { id: 'settings-prompts', label: 'Prompts', status: Object.keys(settings.prompts).length ? `${Object.keys(settings.prompts).length} of ${PROMPT_IDS.length} changed` : 'App defaults' },
   ];
   const decisionModels: readonly string[] = settings.decisionModel ? DECISION_PROVIDERS[settings.decisionModel].models : [];
   const activeDecision = settings.decisionModel || settings.decisionDefault;
@@ -214,21 +231,39 @@ function SettingsForm() {
   /** Keys go to the account first, so a failure leaves the form open and nothing half-applied. */
   const save = async () => {
     const current = draft.getState();
+    const prompts = promptChanges(accountPrompts, current.prompts);
+    // Only prompts changed here can block saving. An older edit that a release made invalid is already ignored by the server.
+    if (PROMPT_IDS.some((id) => typeof prompts[id] === 'string' && promptProblems(id, prompts[id]).length)) {
+      setSaveError('Fix or reset the application prompts marked “Needs fixing”, then save again.');
+      return;
+    }
     if (current.keyStorage === 'account' && needsConsent && !consent) {
       setSaveError('Confirm that you want your keys saved to your account, or choose “This browser session only”.');
       return;
     }
     const change = current.savingAvailable ? savedKeysChange(current) : null;
-    if (!change) { saveSettings(current); return; }
+    const promptsChanged = Object.keys(prompts).length > 0;
+    if (!change && !promptsChanged) { saveSettings(current); return; }
     setSaving(true);
     setSaveError('');
+    let promptsSaved = false;
     try {
+      if (promptsChanged) {
+        const response = await fetch('/api/advisor/prompts', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(prompts) });
+        if (!response.ok) throw new Error((await response.json().catch(() => null) as { error?: string } | null)?.error || 'Your prompts could not be saved. Check your connection and try again.');
+        // Saved even if the keys below fail, so later edits are compared with these.
+        useModelSettingsStore.setState({ prompts: current.prompts });
+        setAccountPrompts(current.prompts);
+        promptsSaved = true;
+      }
+      if (!change) { saveSettings(current); return; }
       const response = await fetch('/api/advisor/saved-keys', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) });
       const body = await response.json().catch(() => null) as SavedKeys & { error?: string } | null;
       if (!response.ok || !body?.saved) throw new Error(body?.error);
       saveSettings(draftWithSavedKeys(current, body));
     } catch (error) {
-      setSaveError(error instanceof Error && error.message ? error.message : 'Your keys could not be saved. Check your connection and try again.');
+      const message = error instanceof Error && error.message ? error.message : 'Your keys could not be saved. Check your connection and try again.';
+      setSaveError(promptsSaved ? `Your prompts were saved and are in use. ${message.replace(' Nothing was changed.', '')}` : message);
       setSaving(false);
     }
   };
@@ -243,7 +278,7 @@ function SettingsForm() {
         <div className="max-w-2xl">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">AI &amp; Integrations</p>
           <h1 className="mt-1 font-[family-name:var(--font-heading)] text-[23px] font-semibold tracking-tight">Settings</h1>
-          <p className={lead}>Configure model providers, observability, and integrations for tailored business cases.</p>
+          <p className={lead}>Configure model providers, integrations, observability, and the prompts behind your advisor.</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="sm:hidden"><ThemeToggle /></span>
@@ -363,6 +398,8 @@ function SettingsForm() {
               </div>}
             </section>
           </div>
+
+          <PromptSettingsSection prompts={settings.prompts} initial={settings.pinnedPrompt?.id} demo={demo} storage={settings.promptStorage} onLeave={leaveSettings} onChange={(id, template) => { settings.setPrompt(id, template); setSaveError(''); }} />
 
           <div className="flex flex-wrap items-center justify-between gap-3">{saveError ? <p className="text-xs font-medium text-[var(--color-destructive)]">{saveError}</p> : <p className="text-xs text-[var(--color-text-secondary)]">{settings.keyStorage === 'account' ? 'Keys are saved encrypted to your account' : 'Keys stay in this browser session · Cleared on reload'}</p>}<div className="flex gap-3">{actions}</div></div>
         </div>

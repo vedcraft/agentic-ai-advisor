@@ -43,6 +43,7 @@ A dedicated target operating architecture view for discovering, governing, and i
 - **Agent Registry & Control Center:** System of record for agent ownership, lifecycle, risk tier, guardrails, and scorecards.
 - **MCP Registry:** Governed inventory of MCP servers, exposed tools, endpoints, scopes, and version history.
 - **Enterprise Skills Registry:** Versioned, reusable skills mapped to approved MCP tools, instructions, and promotion evidence.
+- **Approved Prompt Registry:** Governed prompt templates with required variables, evaluation scores, and guardrails. Sample records, but approved ones can be pinned to this app's own prompts in **Settings → Prompts**.
 
 ### AI Software Factory
 

@@ -5,6 +5,11 @@
    otherwise turn into invalid CSS, breaking the build. */
 @source not "../../**/*.md";
 
+/* The assign board ships Tailwind class names inside its packages. */
+@source "../../node_modules/@pixpilot/shadcn-kanban/dist";
+@source "../../node_modules/@pixpilot/shadcn-ui/dist";
+@source "../../node_modules/@pixpilot/shadcn/dist";
+
 @theme inline {
   --color-signal: #2454ff;
   --color-signal-dark: #173bb8;

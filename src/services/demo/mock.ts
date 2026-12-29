@@ -39,6 +39,7 @@ export function mockText(prompt: string): string {
     const useCases = USE_CASES.slice(0, Number(wanted[1])).map(({ discovery, ...item }) => ({ ...item, rationale: discovery?.rationale }));
     return JSON.stringify({ useCases, narrative: advisorSnapshot().recommendationNarrative });
   }
+  if (prompt.includes('{"stories":')) return JSON.stringify({ stories: [{ title: 'Submit an application', description: 'A client submits the required details.', acceptance: ['A reference number is shown after submission.'], layers: ['frontend', 'backend'] }, { title: 'Record an audit trail', description: 'Every decision is recorded.', acceptance: ['Each status change has an actor and time.'], layers: ['backend'] }] });
   const line = (label: string) => new RegExp(`^${label}: (.+)$`, 'm').exec(prompt)?.[1] ?? '';
   return `## ${line('Your assigned task') || 'Handoff'} (simulated demo artifact)\n\n**Use case:** ${line('Use case')}\n\n**Decisions**\n- Reuse the shared LLM gateway, MCP connectors, context graph and registries.\n- Keep a named human approval before any client-facing or money-moving action.\n\n**Deliverables**\n- Versioned spec, implementation plan and test cases for this step.\n- Evidence pack: eval results, PII checks and audit log sample.\n\n**Acceptance checks**\n- Evals meet the agreed threshold; no PII in prompts or traces.\n- Reviewer signs off before promotion.\n\n**Open risks**\n- Source-system data quality and connector access approvals.`;
 }

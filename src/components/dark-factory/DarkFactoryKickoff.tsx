@@ -12,7 +12,15 @@ const journeySteps = [
   { number: '06', title: 'Maintain', detail: 'Detect control-band breaches and write the diagnosis back into the next intent.', output: 'Incident record → next intent' },
 ] as const;
 
-const controlLoop = ['Plan', 'Design', 'Build', 'Test', 'Deploy', 'Maintain'] as const;
+// What the POD studio does today, in order, and what it does not do yet.
+const podFlow = [
+  { title: 'Set up the team', detail: 'Org units, personas and organizational context.' },
+  { title: 'Discover and design', detail: 'Requirements, product scope and architecture.' },
+  { title: 'Break into stories', detail: 'Small stories with acceptance criteria.' },
+  { title: 'Design per story', detail: 'The assigned developer designs each story.' },
+  { title: 'Review and decide', detail: 'Security review, then a release recommendation.' },
+] as const;
+const notYet = ['Writes no code and runs no tests or deployments', 'No approval gates are enforced', 'Runs are saved only in your browser', 'No shared team workspace', 'One step runs at a time'] as const;
 
 export function DarkFactoryKickoff() {
   return (
@@ -37,8 +45,8 @@ export function DarkFactoryKickoff() {
             <p className="mt-6 max-w-[720px] text-base leading-7 text-[var(--color-text-secondary)] sm:text-lg">When code is no longer the bottleneck, the surrounding lifecycle must keep pace. Build an AI Software Factory where every stage creates a reviewed artifact, and every artifact advances the next stage.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/dark-factory/charter" className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Start with intent →</Link>
-              <Link href="/dark-factory/pods" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Open POD execution demo →</Link>
-              <Link href="#architecture" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">View target architecture</Link>
+              <Link href="/dark-factory/pods" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Open POD studio · early preview →</Link>
+              <Link href="#how-it-works" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">What works today</Link>
             </div>
           </div>
 
@@ -88,24 +96,22 @@ export function DarkFactoryKickoff() {
         </div>
       </section>
 
-      <section id="architecture" className="scroll-mt-6 border-y border-[var(--color-border)] bg-white px-6 py-14 sm:px-10 sm:py-18">
+      <section id="how-it-works" className="scroll-mt-6 border-y border-[var(--color-border)] bg-white px-6 py-14 sm:px-10 sm:py-18">
         <div className="mx-auto max-w-[1240px]">
-          <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
-            <div>
-              <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">The AI-native SDLC loop</p>
-              <h2 className="mt-3 font-[family-name:var(--font-heading)] text-[30px] font-semibold tracking-[-0.035em] sm:text-[40px]">Evidence advances the work.</h2>
-              <p className="mt-4 text-sm leading-6 text-[var(--color-text-secondary)]">No stage advances because an agent reports completion. Committed artifacts, deterministic checks, independent review, and release approval determine promotion.</p>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
-              {controlLoop.map((item, index) => (
-                <div key={item} className="relative rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-5 text-center">
-                  <span className="block font-[family-name:var(--font-mono)] text-[9px] text-[var(--color-primary)]">{String(index + 1).padStart(2, '0')}</span>
-                  <strong className="mt-2 block text-xs text-[var(--color-text-primary)]">{item}</strong>
-                  {index < controlLoop.length - 1 && <span className="absolute -right-2 top-1/2 z-10 hidden -translate-y-1/2 text-[var(--color-primary)] lg:block" aria-hidden="true">→</span>}
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Early preview</p>
+          <h2 className="mt-3 font-[family-name:var(--font-heading)] text-[30px] font-semibold tracking-[-0.035em] sm:text-[40px]">What works today</h2>
+          <p className="mt-3 max-w-[760px] text-sm leading-6 text-[var(--color-text-secondary)]">The POD studio runs agent personas through planning and design, and hands you Markdown artifacts to review. It is not a finished product.</p>
+          <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {podFlow.map((item, index) => (
+              <li key={item.title} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+                <span className="block font-[family-name:var(--font-mono)] text-[9px] text-[var(--color-primary)]">{String(index + 1).padStart(2, '0')}</span>
+                <strong className="mt-2 block text-sm">{item.title}</strong>
+                <p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">{item.detail}</p>
+              </li>
+            ))}
+          </ol>
+          <h3 className="mt-8 text-sm font-semibold">Current limits</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">{notYet.map((item) => <li key={item} className="rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)]">{item}</li>)}</ul>
         </div>
       </section>
 

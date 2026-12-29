@@ -24,22 +24,24 @@ export function modelNameFor(settings: Execution = {}): string {
   return DEFAULT_MODEL_IDS[provider];
 }
 
-async function completeChat(url: string, headers: Record<string, string>, payload: object, model: string): Promise<string> {
-  const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(120_000) });
+async function completeChat(url: string, headers: Record<string, string>, payload: object, model: string, signal: AbortSignal): Promise<string> {
+  const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal });
   const body = await response.json();
   if (!response.ok) throw new Error(`${errorText(body.error?.message, 'AI provider request failed.')} (${response.status})`);
   observeUsage({ model: body.model || model, inputTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens, totalTokens: body.usage?.total_tokens });
   return body.choices?.[0]?.message?.content ?? '';
 }
 
-/** One-shot text generation with whichever provider the request selects. */
-export async function generateModelText(prompt: string, settings: Execution = {}, { json = false } = {}): Promise<string> {
+/** One-shot text generation with whichever provider the request selects. `signal` stops it before the 2 minute limit. */
+export async function generateModelText(prompt: string, settings: Execution = {}, { json = false, signal }: { json?: boolean; signal?: AbortSignal } = {}): Promise<string> {
   if (isDemo()) return mockText(prompt);
+  const timeout = AbortSignal.timeout(120_000);
+  const stop = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const provider = settings.provider ?? publicProviderConfig(process.env).provider;
   const model = modelNameFor(settings);
   if (isSharedKeyProvider(provider)) {
     const target = resolveChatProvider(process.env, settings.credential, { ...settings, provider });
-    return completeChat(target.url, target.headers, { model: target.model, messages: [{ role: 'user', content: prompt }], ...(json ? { response_format: { type: 'json_object' } } : {}) }, target.model!);
+    return completeChat(target.url, target.headers, { model: target.model, messages: [{ role: 'user', content: prompt }], ...(json ? { response_format: { type: 'json_object' } } : {}) }, target.model!, stop);
   }
   if (provider === 'bedrock') {
     const region = settings.region || process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION;
@@ -47,7 +49,7 @@ export async function generateModelText(prompt: string, settings: Execution = {}
     if (!model) throw new Error('Bedrock model ID is required.');
     if (!settings.credential && !process.env.AWS_BEARER_TOKEN_BEDROCK && !(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY)) throw new Error('Bedrock credentials are required.');
     const bedrock = createAmazonBedrock({ region, ...(settings.credential ? { apiKey: settings.credential } : {}) });
-    const result = await generateText({ model: bedrock(model), prompt, abortSignal: AbortSignal.timeout(120_000) });
+    const result = await generateText({ model: bedrock(model), prompt, abortSignal: stop });
     observeUsage({ model, inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, totalTokens: result.usage.totalTokens });
     return result.text;
   }
@@ -57,7 +59,7 @@ export async function generateModelText(prompt: string, settings: Execution = {}
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...(json ? { generationConfig: { responseMimeType: 'application/json' } } : {}) }),
-      signal: AbortSignal.timeout(120_000),
+      signal: stop,
     });
     const body = await response.json();
     if (!response.ok) throw new Error(errorText(body.error?.message, 'Gemini request failed.'));
@@ -73,5 +75,5 @@ export async function generateModelText(prompt: string, settings: Execution = {}
     : 'https://api.openai.com/v1/chat/completions';
   return completeChat(url,
     { 'Content-Type': 'application/json', [provider === 'azure-openai' ? 'api-key' : 'Authorization']: provider === 'azure-openai' ? key : 'Bearer ' + key },
-    { ...(provider === 'openai' ? { model } : {}), messages: [{ role: 'user', content: prompt }], ...(json ? { response_format: { type: 'json_object' } } : {}) }, model);
+    { ...(provider === 'openai' ? { model } : {}), messages: [{ role: 'user', content: prompt }], ...(json ? { response_format: { type: 'json_object' } } : {}) }, model, stop);
 }

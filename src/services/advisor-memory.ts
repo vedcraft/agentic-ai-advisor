@@ -111,3 +111,38 @@ export async function rememberMemory(scope: string, content: string, agentId = '
     return true;
   } catch { return false; }
 }
+
+// Organizational context for software delivery: its own Mem0 identity, apart from workspace memories.
+const ORG_CONTEXT = 'software-development-context';
+type OrgContext = { status: MemoryRecallResult['status'] | 'demo'; entries: { id: string; text: string }[] };
+
+export async function listOrgContext(overrideKey?: string, overrideProjectId?: string): Promise<OrgContext> {
+  if (isDemo()) return { status: 'demo', entries: [] };
+  const status = await projectStatus(overrideKey, overrideProjectId);
+  const mem0 = status === 'ready' ? client(overrideKey) : null;
+  if (!mem0) return { status, entries: [] };
+  try {
+    // ponytail: first 100 entries only; page through getAll if an account ever stores more.
+    const response = await mem0.getAll({ filters: { user_id: await memoryUserId(ORG_CONTEXT, overrideKey), app_id: APP_ID }, pageSize: 100, latestOnly: true });
+    return { status, entries: (response.results ?? []).map((item) => ({ id: item.id, text: item.memory ?? item.data?.memory ?? '' })).filter((item) => item.text.trim()) };
+  } catch {
+    return { status: 'unavailable', entries: [] };
+  }
+}
+
+/** Saved word for word: Mem0 must not rephrase a policy. */
+export const addOrgContext = (text: string, overrideKey?: string, overrideProjectId?: string) =>
+  isDemo() ? Promise.resolve(false) : rememberMemory(ORG_CONTEXT, text, 'org-context', overrideKey, overrideProjectId, false);
+
+export async function deleteOrgContext(id: string, overrideKey?: string, overrideProjectId?: string): Promise<boolean> {
+  // The server's Mem0 key is shared by all accounts, so only an ID from this account's own list may be deleted.
+  const { entries } = await listOrgContext(overrideKey, overrideProjectId);
+  const mem0 = client(overrideKey);
+  if (!mem0 || !entries.some((entry) => entry.id === id)) return false;
+  try { await mem0.delete(id); return true; } catch { return false; }
+}
+
+export async function recallOrgContext(query: string, overrideKey?: string, overrideProjectId?: string): Promise<string[]> {
+  if (isDemo()) return [];
+  return (await recallMemory(ORG_CONTEXT, query, overrideKey, overrideProjectId)).map((item) => item.text);
+}

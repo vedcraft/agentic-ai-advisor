@@ -12,7 +12,7 @@ const SCOPES = {
   memory: ['tracing', 'mem0'],
   chat: ['model', 'tracing', 'mem0', 'graph', 'tavily', 'exa', 'parallel', 'firecrawl'],
   'factory-chat': ['model', 'tracing', 'mem0', 'tavily', 'exa', 'parallel', 'firecrawl'],
-  'pod-run': ['model', 'tracing'],
+  'pod-run': ['model', 'tracing', 'mem0'],
   graph: ['graph'],
 } satisfies Record<string, ConnectionId[]>;
 

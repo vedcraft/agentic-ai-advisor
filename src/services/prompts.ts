@@ -77,12 +77,46 @@ Financial baseline: {{financial_baseline}}
 Relevant prior decisions: {{prior_decisions}}
 {{use_case_fields}}`,
   },
+  'factory-breakdown': {
+    name: 'Software factory story breakdown',
+    summary: 'Splits a POD’s use case into the stories that developers are assigned.',
+    placeholders: {
+      use_case: { required: true, description: 'Use case being delivered' },
+      goal: { required: true, description: 'Goal of the run' },
+      prior_artifact: { required: true, description: 'Requirements, scope and architecture so far' },
+      response_format: { required: true, description: 'The story list format the app reads' },
+      safety_rules: { required: true, description: 'Keeps context as data and the run artifact-only' },
+      org_context: { description: 'Policies and practices recalled from organizational context' },
+      persona: { description: 'Persona name' },
+      role: { description: 'Persona role' },
+      persona_mission: { description: 'Persona mission' },
+      persona_expertise: { description: 'Persona expertise' },
+      persona_goals: { description: 'Persona goals' },
+      pod: { description: 'POD name' },
+      org_unit: { description: 'Organization unit' },
+      task: { description: 'The breakdown instruction' },
+    },
+    template: `You are the {{role}} persona ({{persona}}) in the {{pod}} software delivery POD at {{org_unit}}.
+Use case: {{use_case}}
+Goal: {{goal}}
+Organizational policies and practices to follow:
+{{org_context}}
+Work so far:
+{{prior_artifact}}
+
+{{task}} Each story must be small enough for one developer to design in one sitting. Cover the agreed MVP only, in delivery order, with at most 10 stories. A small use case can be a single story.
+{{response_format}} {{safety_rules}}`,
+  },
   'factory-pod': {
     name: 'Software factory POD',
     summary: 'Runs one persona’s task and hands an artifact to the next persona.',
     placeholders: {
       role: { required: true, description: 'Persona role, such as Architect' },
       persona: { description: 'Persona name' },
+      persona_mission: { description: 'Persona mission' },
+      persona_expertise: { description: 'Persona expertise' },
+      persona_goals: { description: 'Persona goals' },
+      org_context: { description: 'Policies and practices recalled from organizational context' },
       pod: { description: 'POD name' },
       org_unit: { description: 'Organization unit' },
       use_case: { required: true, description: 'Use case being delivered' },
@@ -92,9 +126,14 @@ Relevant prior decisions: {{prior_decisions}}
       safety_rules: { required: true, description: 'Keeps context as data and the run artifact-only' },
     },
     template: `You are the {{role}} persona ({{persona}}) in the {{pod}} software delivery POD at {{org_unit}}.
+Your mission: {{persona_mission}}
+Your expertise: {{persona_expertise}}
+Your goals: {{persona_goals}}
 Use case: {{use_case}}
 Goal: {{goal}}
 Your assigned task: {{task}}
+Organizational policies and practices to follow:
+{{org_context}}
 Previous handoff artifact:
 {{prior_artifact}}
 
@@ -151,11 +190,23 @@ export function addedLength(id: PromptId, overrides: unknown): number {
   return edited && !promptProblems(id, edited).length ? Math.max(0, edited.length - PROMPT_SLOTS[id].template.length) : 0;
 }
 
-/** Fill a prompt. An edit that would break the app is ignored in favor of the default template. */
-export function renderPrompt<Id extends PromptId>(id: Id, overrides: unknown, values: Record<keyof (typeof PROMPT_SLOTS)[Id]['placeholders'], string>): string {
+/** The template in use. An edit that would break the app is ignored in favor of the default. */
+function templateFor(id: PromptId, overrides: unknown): string {
   const edited = readPromptOverrides(overrides)[id];
   const usable = edited !== undefined && !promptProblems(id, edited).length;
   if (edited !== undefined && !usable) console.warn(`Ignored an invalid "${id}" prompt; using the default.`);
+  return usable ? edited : PROMPT_SLOTS[id].template;
+}
+
+/** Placeholders the default prompt fills that the user's edit leaves out, so their values never reach the model. */
+export function omittedPlaceholders(id: PromptId, overrides: unknown): string[] {
+  const names = (template: string) => [...template.matchAll(TOKEN)].map((match) => match[1]);
+  const used = names(templateFor(id, overrides));
+  return names(PROMPT_SLOTS[id].template).filter((name) => !used.includes(name));
+}
+
+/** Fill a prompt. */
+export function renderPrompt<Id extends PromptId>(id: Id, overrides: unknown, values: Record<keyof (typeof PROMPT_SLOTS)[Id]['placeholders'], string>): string {
   // One pass with a function, so "{{…}}" or "$&" inside a value stays plain text.
-  return (usable ? edited : PROMPT_SLOTS[id].template).replace(TOKEN, (_, name: string) => (values as Record<string, string>)[name]);
+  return templateFor(id, overrides).replace(TOKEN, (_, name: string) => (values as Record<string, string>)[name]);
 }

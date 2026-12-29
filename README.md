@@ -4,6 +4,8 @@
 
 > Agentic AI and Generative AI Architecture Maturity Assessment + Technology Stack + Business Use-case ROI Analysis
 
+![Agentic AI Advisor overview: guidance across the agentic AI journey, a 14-layer reference architecture and the Advisor's own architecture](public/advisor-overview.png)
+
 ## Video Demo
 
 [![Watch the Agentic AI Advisor demo](https://img.youtube.com/vi/ea8hzalbQpc/maxresdefault.jpg)](https://youtu.be/ea8hzalbQpc)

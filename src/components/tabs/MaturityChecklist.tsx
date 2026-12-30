@@ -3,7 +3,7 @@
 'use client';
 
 import { LEVEL_LABELS } from '@/data';
-import { checklistItems, checklistLevel, missingForNextLevel } from '@/services/maturity-checklist';
+import { checklistItems, checklistLevel, missingForNextLevel, withAnswer } from '@/services/maturity-checklist';
 
 interface MaturityChecklistProps {
   layerNum: string;
@@ -28,7 +28,7 @@ export function MaturityChecklist({ layerNum, level, levelDescription, checked, 
   const overridden = checked !== undefined && result !== level;
   // Ticks above the first gap do not count yet, which would otherwise look like a mistake.
   const waiting = items.some((item) => item.level > result + 1 && ticked.includes(item.id));
-  const toggle = (id: string) => onCheck(ticked.includes(id) ? ticked.filter((item) => item !== id) : [...ticked, id]);
+  const toggle = (id: string) => onCheck(withAnswer(ticked, id, !ticked.includes(id)));
   const source = checked === undefined ? 'Not answered yet: starting value or set by hand' : overridden ? 'Set by hand' : 'From your checklist';
 
   return (
@@ -64,7 +64,7 @@ export function MaturityChecklist({ layerNum, level, levelDescription, checked, 
 
       <div className="mt-3 flex flex-wrap gap-2">
         {!ticked.length && <button type="button" aria-pressed={checked !== undefined} onClick={() => onCheck([])} className={secondaryButton}>{checked ? '✓ ' : ''}None of these</button>}
-        {checked !== undefined && <button type="button" onClick={() => onCheck(null)} className={secondaryButton}>Clear answers</button>}
+        {checked !== undefined && <button type="button" onClick={() => onCheck(null)} className={secondaryButton}>Clear answers and use the industry level</button>}
       </div>
 
       <div aria-live="polite" className="mt-5 border-t border-[var(--color-border)] pt-4">

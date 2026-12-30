@@ -187,11 +187,8 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     const preset = INDUSTRY_PRESETS[industry];
     return {
       industry,
-      // A layer with checklist answers keeps the level they give.
-      maturityLevels: preset ? preset.levels.map((level, index) => {
-        const checked = state.maturityChecks[LAYERS[index].num];
-        return checked ? checklistLevel(LAYERS[index].num, checked) : level;
-      }) : state.maturityLevels,
+      // A layer with checklist answers keeps its level, including one set by hand.
+      maturityLevels: preset ? preset.levels.map((level, index) => state.maturityChecks[LAYERS[index].num] ? state.maturityLevels[index] : level) : state.maturityLevels,
     };
   }),
   setScope: (scope) => set({ scope }),

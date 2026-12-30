@@ -25,7 +25,7 @@ type BuildingBlockGroup = {
 const groups: BuildingBlockGroup[] = [
   {
     id: 'discover',
-    label: 'Discover and reuse',
+    label: 'Catalog',
     title: 'Registries',
     description: 'Registries give teams one inventory of approved capabilities and the relationships between them.',
     blocks: [
@@ -65,7 +65,7 @@ const groups: BuildingBlockGroup[] = [
   },
   {
     id: 'operate',
-    label: 'Run with context',
+    label: 'Runtime',
     title: 'Runtime and context',
     description: 'The workflow and runtime engines coordinate agent work, while retrieval, memory, and a context graph provide grounded enterprise context.',
     blocks: [
@@ -94,7 +94,7 @@ const groups: BuildingBlockGroup[] = [
   },
   {
     id: 'govern',
-    label: 'Govern every action',
+    label: 'Governance',
     title: 'Policy and enforcement',
     description: 'Governance defines the rules. The agent gateway applies them at resource boundaries and records what happened.',
     blocks: [
@@ -117,7 +117,7 @@ const groups: BuildingBlockGroup[] = [
   },
   {
     id: 'improve',
-    label: 'Measure and improve',
+    label: 'Operations',
     title: 'Cost and evaluation',
     description: 'Track the cost of accepted outcomes and use observed results to improve agents, skills, policies, and models.',
     blocks: [

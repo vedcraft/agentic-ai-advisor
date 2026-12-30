@@ -2,9 +2,9 @@
 
 # Agentic AI Advisor (for Engineering Leaders)
 
-> Agentic AI and Generative AI Architecture Maturity Assessment + Technology Stack + Business Use-case ROI Analysis
+> Architecture maturity assessment, technology selection and use case ROI for agentic and generative AI
 
-![Agentic AI Advisor overview: guidance across the agentic AI journey, a 14-layer reference architecture and the Advisor's own architecture](public/advisor-overview.png)
+![Agentic AI Advisor overview: planning guidance, a 14-layer reference architecture and the Advisor's own architecture](public/advisor-overview.png)
 
 ## Video Demo
 
@@ -12,40 +12,39 @@
 
 ## About
 
-The **Agentic AI Advisor** is an engineering advisory toolkit that turns a handful of
-business inputs into a CxO-grade business case for adopting Agentic and Generative
-AI. In one workspace it produces:
+The **Agentic AI Advisor** helps enterprise architects and engineering leaders
+plan agentic and generative AI adoption. From your business inputs it produces:
 
 - **Business case & ROI** — per-use-case ROI, 3-year NPV, payback period, and
-  capacity freed, all derived from a live financial model.
+  capacity freed, calculated from stated assumptions that you should validate.
 - **Capability maturity assessment** — an eleven-layer evaluation of your current
   architecture and readiness.
-- **Technology stack picker** — vendor-neutral guidance on the stack to build.
-- **Executive one-pager** — a printable, share-ready summary for leadership.
-- **Tailored portfolio** — optional OpenAI, Gemini, or Azure OpenAI generation
+- **Technology stack picker** — vendor-neutral options for each capability layer.
+- **Executive summary** — a one-page printable summary.
+- **Generated use cases** — optional OpenAI, Gemini, or Azure OpenAI generation
   from business context, priorities, and constraints.
 - **Reference architecture** — a 14-layer builder, maturity-gap analysis,
   generated diagram, and bill of materials.
 
 ## Key Capabilities
 
-### Enterprise Reference Architecture Formulation
+### Reference Architecture
 
-> A guided workflow for engineering leaders to build, assess current-state architecture and organizational readiness, and formulate a target-state Agentic AI architecture.
+> A guided workflow to assess the current architecture and define a target architecture for agentic AI.
 
-- **11-Layer Maturity Assessment:** Evaluate current readiness and priority gaps across four core domains (Control Plane, Enterprise Context, Agentic Mesh, and Governance), mapped to an Agentic Transformation ladder.
-- **Architecture Decision Register (ADRs):** Review, compare, and record 41 high-impact decisions across cloud topology, sovereignty, gateways, model sourcing, and security with explicit trade-offs.
+- **11-Layer Maturity Assessment:** Record current and target maturity and the main gaps across four domains (Control Plane, Enterprise Context, Agentic Mesh, and Governance).
+- **Architecture Decision Register (ADRs):** Review, compare, and record 41 decisions across cloud topology, sovereignty, gateways, model sourcing, and security with explicit trade-offs.
 - **Vendor-Neutral Tech Stack Selection:** Map each of the 11 capability layers to preferred cloud and tooling options (Azure, AWS, GCP, or pluggable third-party providers) while maintaining portability.
-- **Decision-Backed 14-Layer Reference Architecture:** Automatically project your ADR and tech stack choices into a 5-plane, 14-layer target architecture diagram with a closed feedback loop.
-- **Executive Traceability:** Connect business case assumptions, maturity baselines, and target architecture decisions into a share-ready executive summary
+- **14-Layer Reference Architecture:** Generate a 5-plane, 14-layer target architecture diagram from your ADR and tech stack choices.
+- **Traceability:** The executive summary links business case assumptions, maturity baselines, and architecture decisions.
 
 ### Enterprise Control Plane Blueprint
 
-> Elevating enterprise-level building blocks for Agentic AI governance.
+> Building blocks for governing agents across the enterprise.
 
-A dedicated target operating architecture view for discovering, governing, and improving enterprise agents at scale. *(Blueprint view only: does not act as a live registry, gateway, policy editor, or runtime.)*
+A target architecture view for registering, governing, and operating enterprise agents. *(Blueprint view only: does not act as a live registry, gateway, policy editor, or runtime.)*
 
-- **Governed Operating Loop:** `Discover` → `Authorize` → `Execute` → `Observe` → `Improve`
+- **Operating Cycle:** `Discover` → `Authorize` → `Execute` → `Observe` → `Improve`
 - **Agent Registry & Control Center:** System of record for agent ownership, lifecycle, risk tier, guardrails, and scorecards.
 - **MCP Registry:** Governed inventory of MCP servers, exposed tools, endpoints, scopes, and version history.
 - **Enterprise Skills Registry:** Versioned, reusable skills mapped to approved MCP tools, instructions, and promotion evidence.
@@ -53,18 +52,18 @@ A dedicated target operating architecture view for discovering, governing, and i
 
 ### AI Software Factory
 
-> A guided, evidence-driven delivery loop based on Anthropic's **[AI-SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)** for building an AI-native software factory practices in an enterprise with **bounded autonomy**.
+> A guided delivery process based on Anthropic's **[AI-SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)** for using coding agents in enterprise software delivery with **bounded autonomy**.
 
-- **Six-Stage Governed Lifecycle:** Progress from *Plan, Design, Build, Test, Deploy,* and *Maintain* in a closed learning loop where humans govern every gate.
+- **Six-Stage Governed Lifecycle:** Progress from *Plan, Design, Build, Test, Deploy,* and *Maintain* with human approval at every gate.
 - **Artifact-Driven Handoffs:** Every stage commits a reviewed Markdown artifact (`intent.md` → `spec.md` → `plan.md + diff` → test/eval evidence → release record → incident record) that feeds the next stage with full traceability.
 - **Risk-Scored Scope Selection:** Evaluate candidate work areas across *Verify*, *Reproduce*, and *Blast Radius* before allowing agents to touch a repository.
-- **Decision-Model Charter Pressure-Testing:** Automatically assess autonomy tier (starting at supervised Level 4), pilot readiness, and missing evidence with a deterministic checklist fallback.
-- **Skills vs. Hard Guardrails:** Separate advisory skills from non-negotiable enforcement rules (required tests, protected paths, secret scanning, and release approvals).
-- **Vendor-Neutral Execution:** Ground the factory in Advisor-seeded use cases or your own enterprise scenarios without locking into a single model or CI/CD provider.
+- **Charter Review:** Use a decision model to assess autonomy tier (starting at supervised Level 4), pilot readiness, and missing evidence, with a deterministic checklist as fallback.
+- **Skills and Guardrails:** Separate advisory skills from enforced rules (required tests, protected paths, secret scanning, and release approvals).
+- **Vendor-Neutral Execution:** Start from an Advisor use case or your own scenario, without depending on a single model or CI/CD provider.
 
 ### In-Wizard AI Assistant (CopilotKit)
 
-> Always-on AI Assistant grounded in enterprise context using the **Enterprise Context Graph**.
+> An assistant in each wizard step that uses the **Enterprise Context Graph**.
 
 - A context-aware **CopilotKit** assistant runs alongside every guided wizard step (Use Cases, Maturity Assessment, ADRs, Tech Stack, Reference Architecture, and AI Software Factory stages).
 - It reads live workspace state via `useAgentContext`, invokes Zod-validated backend tools (`saveMemory`, `retrieveMemory`, `queryEnterpriseContextGraph`), and proposes structured updates via `useFrontendTool` with human-in-the-loop approval before committing stage artifacts.

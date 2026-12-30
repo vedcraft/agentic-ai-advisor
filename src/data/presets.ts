@@ -34,101 +34,88 @@ export const CONFIDENCE_MULTIPLIERS: Record<string, number> = {
 };
 
 /**
- * Industry-specific productivity multipliers based on IDC predictions and
- * cross-vendor maturity model analysis. These adjust the base ROI to reflect
- * industry-specific adoption curves, regulatory overhead, and automation potential.
+ * Industry productivity multipliers. These are model assumptions, not published
+ * benchmarks: replace them with your own figures before relying on the result. They
+ * adjust the base ROI for adoption time, regulatory overhead and automation potential.
  */
 export const INDUSTRY_ROI_MULTIPLIERS: Record<string, {
   productivityMultiplier: number;
   adoptionCurveMonths: number;   // additional months to baseline adoption
   regulatoryOverhead: number;     // 0-1 scale, reduces benefit by this factor
   automationCeiling: number;      // max % of FTE capacity that can be freed
-  idcPrediction: string;          // IDC/analyst prediction for context
 }> = {
   'Generic': {
     productivityMultiplier: 1.0,
     adoptionCurveMonths: 0,
     regulatoryOverhead: 0.05,
     automationCeiling: 0.70,
-    idcPrediction: 'Organizations with agentic systems achieve 25% higher productivity (IDC, 2028)',
   },
   'Financial services': {
     productivityMultiplier: 1.15,
     adoptionCurveMonths: 3,
     regulatoryOverhead: 0.20,
     automationCeiling: 0.55,
-    idcPrediction: 'Financial services leads agentic adoption but regulatory compliance adds 20% overhead',
   },
   'Retail': {
     productivityMultiplier: 1.25,
     adoptionCurveMonths: -1,
     regulatoryOverhead: 0.03,
     automationCeiling: 0.80,
-    idcPrediction: 'Retail sees fastest agentic ROI via customer-facing agents; 18% average conversion uplift (IDC)',
   },
   'Healthcare': {
     productivityMultiplier: 0.85,
     adoptionCurveMonths: 4,
     regulatoryOverhead: 0.25,
     automationCeiling: 0.45,
-    idcPrediction: 'Healthcare agentic adoption constrained by HIPAA/clinical validation; highest per-case value when deployed (IDC)',
   },
   'Manufacturing': {
     productivityMultiplier: 1.10,
     adoptionCurveMonths: 2,
     regulatoryOverhead: 0.10,
     automationCeiling: 0.75,
-    idcPrediction: 'Manufacturing sees highest ROI in predictive maintenance and supply-chain optimization agents (IDC)',
   },
   'Media & entertainment': {
     productivityMultiplier: 1.30,
     adoptionCurveMonths: -2,
     regulatoryOverhead: 0.02,
     automationCeiling: 0.85,
-    idcPrediction: 'Media sees fastest content generation ROI; 22% engagement lift from personalized recommendations (IDC)',
   },
   'Energy & utilities': {
     productivityMultiplier: 0.95,
     adoptionCurveMonths: 3,
     regulatoryOverhead: 0.15,
     automationCeiling: 0.60,
-    idcPrediction: 'Energy sector agentic adoption driven by asset monitoring and predictive maintenance',
   },
   'Government': {
     productivityMultiplier: 0.80,
     adoptionCurveMonths: 6,
     regulatoryOverhead: 0.30,
     automationCeiling: 0.40,
-    idcPrediction: 'Government adoption constrained by sovereignty requirements and procurement cycles (IDC)',
   },
   'Telecom': {
     productivityMultiplier: 1.20,
     adoptionCurveMonths: 1,
     regulatoryOverhead: 0.08,
     automationCeiling: 0.75,
-    idcPrediction: 'Telecom leads in network-scale agent deployment; 40% of B2B interactions agent-mediated by 2028 (IDC)',
   },
   'Insurance': {
     productivityMultiplier: 1.15,
     adoptionCurveMonths: 2,
     regulatoryOverhead: 0.18,
     automationCeiling: 0.60,
-    idcPrediction: 'Insurance sees highest per-case ROI in claims automation and underwriting agents',
   },
   'Life sciences': {
     productivityMultiplier: 0.90,
     adoptionCurveMonths: 5,
     regulatoryOverhead: 0.28,
     automationCeiling: 0.45,
-    idcPrediction: 'Life sciences agentic adoption focused on drug discovery and clinical trial optimization (IDC)',
   },
 };
 
 /**
  * Maturity readiness discount — maps overall capability readiness percentage
  * to a realization factor. Lower maturity = higher execution risk = lower
- * expected benefit realization. Based on cross-vendor maturity model analysis
- * (AWS, Google, Arsanjani).
+ * expected benefit realization. The factors are model assumptions.
  */
 export const MATURITY_REALIZATION_CURVE: { threshold: number; factor: number; label: string }[] = [
   { threshold: 80, factor: 1.0,  label: 'Full realization — production-ready foundation' },

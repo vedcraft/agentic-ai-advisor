@@ -35,7 +35,7 @@ export function Sidebar() {
       return {
         num: String(i + 1).padStart(2, '0'),
         name: uc.title,
-        sub: `${uc.dept} · ${uc.valueArea} · ${uc.headline}`,
+        sub: `${uc.dept} · ${uc.valueArea} · assumes ${uc.headline}`,
         badge: formatCurrency(metrics.annualBenefit, currency),
         showPlan: true,
         inPlan: planIncluded[i],

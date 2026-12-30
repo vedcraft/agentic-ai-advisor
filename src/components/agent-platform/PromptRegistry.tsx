@@ -54,7 +54,7 @@ export function PromptRegistry() {
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4">
         <div>
           <Link href="/agent-platform" className="text-[11px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">← Platform blueprint</Link>
-          <p className={cn('mt-1 text-[var(--color-primary)]', mono)}>Discover and reuse · Enterprise registry 04</p>
+          <p className={cn('mt-1 text-[var(--color-primary)]', mono)}>Catalog · Enterprise registry 04</p>
         </div>
         <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--color-text-secondary)]">Illustrative concept · sample data</span>
       </div>

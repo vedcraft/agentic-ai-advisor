@@ -209,7 +209,7 @@ export function calculateIndustryAdjustedMetrics(
     adjustedAnnualBenefit,
     paybackMonths: Math.max(0, adjustedPaybackMonths),
     capacityFreed: uc.kind === 'cost' ? adjustedCapacity : 0,
-    industryNote: industryData.idcPrediction,
+    industryNote: `Model assumptions, not benchmarks: ${industryData.productivityMultiplier.toFixed(2)}× productivity, ${Math.round(industryData.regulatoryOverhead * 100)}% regulatory overhead`,
     maturityNote: maturity.label,
     adjustedAdoptionMonths: effectiveAdoption,
   };

@@ -12,7 +12,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:journey": "node --test --experimental-strip-types tests/journey.test.ts tests/journey-state.test.ts tests/prompts.test.ts",
+    "test:journey": "node --test --experimental-strip-types tests/journey.test.ts tests/journey-state.test.ts tests/prompts.test.ts tests/maturity-checklist.test.ts",
     "test:adrs": "node --test --experimental-strip-types tests/adrs.test.ts"
   },
   "dependencies": {

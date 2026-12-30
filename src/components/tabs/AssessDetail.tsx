@@ -3,10 +3,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, LEVEL_LABELS } from '@/data';
-import { checklistItems } from '@/services/maturity-checklist';
+import { checklistItems, withAnswer } from '@/services/maturity-checklist';
 import { isPageEscape } from '@/lib/escape';
 import { MaturityChecklist } from './MaturityChecklist';
 import { MaturitySunburst } from './MaturitySunburst';
@@ -29,7 +30,7 @@ function ResponsibilityGuide({ layerNum, answered }: { layerNum: string; answere
             You complete this step yourself
           </h2>
           <p className="mt-1.5 max-w-[680px] text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
-            Answer the checklist for each layer to find its maturity level. Until you do, the level shown is a starting value, not an assessment of your organization, and AI did not set it.
+            Answer the checklist for each layer to find its maturity level. Until you do, the level shown is a typical starting value, or one you set or approved earlier. AI never changes it on its own.
           </p>
           <p className="mt-1.5 text-[12.5px] font-semibold text-[var(--color-text-primary)]">{answered} of {LAYERS.length} checklists answered</p>
         </div>
@@ -65,14 +66,16 @@ export function AssessDetail() {
   const items = layer ? checklistItems(layer.num) : [];
   useScreenFields([
     ...LAYERS.map((layer, index) => ({ id: `maturity${layer.num}`, label: `${layer.name} maturity`, value: LEVEL_LABELS[maturityLevels[index]], options: LEVEL_LABELS, set: (label: string) => setMaturityLevel(index, LEVEL_LABELS.indexOf(label)) })),
-    // Only the open layer's checklist, to keep the assistant's context short.
-    ...(layer ? [{
-      id: `checklist${layer.num}`, label: `${layer.name} checklist, true today. Sets the maturity level, so do not also change it`, multiple: true, options: items.map((item) => item.text),
-      value: items.filter((item) => maturityChecks[layer.num]?.includes(item.id)).map((item) => item.text),
-      set: (texts: string[]) => setMaturityChecks(selectedItemIndex, items.filter((item) => texts.includes(item.text)).map((item) => item.id)),
-    }] : []),
+    // Only the open layer's checklist, to keep the assistant's context short. One field per statement, so a
+    // proposal changes only the answers it names. Answers are read when applied: one approval can change several.
+    ...items.map((item) => ({
+      id: `checklist${layer.num}.${item.id}`, label: `${layer.name} checklist, sets the maturity level: ${item.text}`,
+      value: maturityChecks[layer.num]?.includes(item.id) ? 'True' : 'False', options: ['True', 'False'],
+      set: (answer: string) => setMaturityChecks(selectedItemIndex, withAnswer(useAdvisorStore.getState().maturityChecks[layer.num] ?? [], item.id, answer === 'True')),
+    })),
   ]);
   const root = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     // Escape returns from the layer details to the overview at the top.
     const back = (event: KeyboardEvent) => {
@@ -113,7 +116,7 @@ export function AssessDetail() {
         </div>
 
         {/* Title */}
-        <h2 className="font-[family-name:var(--font-heading)] font-semibold text-[22px] sm:text-[27px] tracking-[-0.015em] text-[var(--color-text-primary)] mt-[9px]">
+        <h2 ref={title} tabIndex={-1} className="font-[family-name:var(--font-heading)] font-semibold text-[22px] sm:text-[27px] tracking-[-0.015em] text-[var(--color-text-primary)] mt-[9px]">
           {layer.name}
         </h2>
 
@@ -132,7 +135,9 @@ export function AssessDetail() {
           onSetLevel={(level) => setMaturityLevel(selectedItemIndex, level)}
           nextLayer={LAYERS[selectedItemIndex + 1]?.name}
           onNext={() => {
-            setSelectedItem(selectedItemIndex + 1);
+            // The button is replaced with the next layer's, so keyboard focus moves to the new title.
+            flushSync(() => setSelectedItem(selectedItemIndex + 1));
+            title.current?.focus({ preventScroll: true });
             document.getElementById('layer-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
         />

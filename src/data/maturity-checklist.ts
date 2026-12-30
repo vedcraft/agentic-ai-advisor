@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Yes/no statements that decide each capability layer's maturity level. Saved answers use the position of a statement: append only, see docs/how-to.md.
 
-/** Layer number → statements for levels 1 to 4, in that order. They spell out `levelDescriptions` in layers.ts. No ";" in the text: the assistant uses it to separate answers. */
+/** Layer number → statements for levels 1 to 4, in that order. They spell out `levelDescriptions` in layers.ts. */
 export const MATURITY_CHECKLISTS: Record<string, [string[], string[], string[], string[]]> = {
   '01': [
     ['People or systems can call at least one agent or model, even if only by hand'],

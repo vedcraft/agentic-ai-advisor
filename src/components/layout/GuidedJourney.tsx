@@ -2,8 +2,11 @@
 // Six-step guided journey that reuses the tab components. Steps are defined in src/services/journey.ts.
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { isPageEscape } from '@/lib/escape';
+import { useModelSettingsStore } from '@/store/model-settings-store';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { JOURNEY_STEPS } from '@/services/journey';
 import type { JourneyStep } from '@/types';
@@ -16,7 +19,6 @@ import { ExecSummary } from '@/components/tabs/ExecSummary';
 import { GeneratedArchitectureDiagram } from '@/components/tabs/GeneratedArchitectureDiagram';
 import { ArchitectureDiagram } from '@/components/tabs/ArchitectureDiagram';
 import { TechnicalDetailsPanel } from './TechnicalDetailsPanel';
-import { ThemeToggle } from './ThemeToggle';
 import { TECHNICAL_DETAILS_ENABLED } from '@/services/feature-flags';
 
 function StepRail({ current, visited, onSelect }: { current: JourneyStep; visited: JourneyStep[]; onSelect: (step: JourneyStep) => void }) {
@@ -52,10 +54,24 @@ export function GuidedJourney() {
   const { orgName, journeyStep, journeyVisited, setJourneyStep, advanceJourney, backJourney, finishJourney, exitJourney, showTechnicalDetails, toggleTechnicalDetails } = useAdvisorStore();
   const step = JOURNEY_STEPS[journeyStep - 1];
   const [summaryPreview, setSummaryPreview] = useState(false);
+  const router = useRouter();
+  // Escape goes back one step, and from the first step to where the journey was opened.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const state = useAdvisorStore.getState();
+      if (!isPageEscape(event) || useModelSettingsStore.getState().open || state.recommendationStatus === 'generating') return;
+      if (summaryPreview) setSummaryPreview(false);
+      else if (state.journeyStep > 1) state.backJourney();
+      else if (state.journeyReturn) state.cancelJourney();
+      else router.push('/dashboard');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [router, summaryPreview]);
   const target = journeyStep === 1 ? <IntakeWizard onComplete={advanceJourney} /> : journeyStep === 2 ? <BusinessCaseWorkspace /> : journeyStep === 3 ? <AssessDetail /> : journeyStep === 4 ? (summaryPreview ? <ExecSummary /> : <ADRWorkspace />) : journeyStep === 5 ? <GuidedArchitectureWorkspace /> : <ExecSummary />;
 
   return <div className="flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
-    <header className="flex-none border-b border-[var(--color-wire)] bg-[var(--color-ink)] px-4 py-3.5 text-white sm:px-7"><div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4"><div className="min-w-0"><div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">Vedcraft · guided journey</div><div className="mt-1 truncate font-[family-name:var(--font-heading)] text-[17px] font-semibold">{orgName}</div></div><div className="flex flex-none items-center gap-2"><ThemeToggle />{TECHNICAL_DETAILS_ENABLED && <button type="button" onClick={toggleTechnicalDetails} aria-pressed={showTechnicalDetails} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Details</button>}<Link href="/dashboard" className="hidden rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10 sm:inline-block">Dashboard</Link><button type="button" onClick={exitJourney} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Exit to workspace</button></div></div></header>
+    <header className="flex-none border-b border-[var(--color-wire)] bg-[var(--color-ink)] px-4 py-3.5 text-white sm:px-7"><div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4"><div className="min-w-0"><div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">Vedcraft · guided journey</div><div className="mt-1 truncate font-[family-name:var(--font-heading)] text-[17px] font-semibold">{orgName}</div></div><div className="flex flex-none items-center gap-2">{TECHNICAL_DETAILS_ENABLED && <button type="button" onClick={toggleTechnicalDetails} aria-pressed={showTechnicalDetails} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Details</button>}<Link href="/dashboard" className="hidden rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10 sm:inline-block">Dashboard</Link><button type="button" onClick={exitJourney} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Exit to workspace</button></div></div></header>
     <TechnicalDetailsPanel />
     <StepRail current={journeyStep} visited={journeyVisited} onSelect={(next) => { setSummaryPreview(false); setJourneyStep(next); }} />
     <Guidance key={journeyStep} step={step} />

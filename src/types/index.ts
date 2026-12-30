@@ -231,7 +231,13 @@ export interface AppState {
   revealedUseCaseCount: number;
   showTechnicalDetails?: boolean;
   jevActivity?: JevActivity[];
+  /** The intake as it was when "Edit inputs" was clicked, to undo the edit. Not saved. */
+  inputsBeforeEdit?: IntakeInputs | null;
+  /** Where the guided journey was opened from in the workspace, to go back there. Not saved. */
+  journeyReturn?: Pick<AppState, 'activeTab' | 'selectedItemIndex' | 'intakeStep' | 'journeyStep' | 'journeyVisited' | 'journeyCompleted'> | null;
 }
+
+export type IntakeInputs = Pick<AppState, 'orgName' | 'organizationContext' | 'industry' | 'maturityLevels' | 'scope' | 'currency' | 'assumptions' | 'automateText' | 'goalsText' | 'constraintText' | 'desiredUseCaseCount'>;
 
 export interface JevActivity {
   id: string;
@@ -240,6 +246,7 @@ export interface JevActivity {
   createdAt: string;
   /** Sanitized System One state, questions, and typed answers for technical inspection. */
   trace?: { request: unknown; response: unknown };
+  call?: Pick<DecisionCall, 'provider' | 'model' | 'usage'>;
 }
 
 // === Computed / Derived Types ===

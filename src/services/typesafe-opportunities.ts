@@ -3,19 +3,28 @@
 import { selectedOptions } from './calculations';
 import { choice, noul, score, type Questions, type SystemOneResult } from '@typesafe-ai/sdk';
 import type { ArchSelection } from '@/types/architecture';
-import type { AdvisorRequest, UseCase } from '@/types';
+import type { AdvisorRequest, JevActivity, UseCase } from '@/types';
 import { ARCHITECTURE_LAYERS } from '../data/architecture-layers';
 import { ADRS } from '../data/adrs';
 import { LAYERS } from '../data/layers';
 import { LEVEL_LABELS } from '../data/presets';
 import { observe, observeUsage } from './observability';
 import { createDecisionModel, type DecisionModelConfig } from './decision-model';
+import { readReportedCost } from './typesafe-advisor';
 
-async function observedDecision(input: { state: unknown; questions: Questions }, config: DecisionModelConfig): Promise<SystemOneResult<Questions>> {
+/** What was asked and answered, and by which model, for the technical details panel. */
+type Inspection = Required<Pick<JevActivity, 'trace' | 'call'>>;
+
+async function observedDecision(input: { state: unknown; questions: Questions }, config: DecisionModelConfig): Promise<SystemOneResult<Questions> & Inspection> {
   return observe(`gen_ai.decision.${config.provider}`, { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': config.provider, 'gen_ai.request.model': config.model || config.deployment || config.provider }, async () => {
+    const started = performance.now();
     const response = await createDecisionModel(config).systemOne(input) as unknown as SystemOneResult<Questions>;
     observeUsage({ model: response.model, inputTokens: response.usage?.input_tokens, outputTokens: response.usage?.output_tokens });
-    return response;
+    const { input_tokens: inputTokens = 0, output_tokens: outputTokens = 0 } = response.usage ?? {};
+    return Object.assign(response, {
+      trace: { request: input, response: response.answers },
+      call: { provider: config.provider, model: response.model, usage: { inputTokens, outputTokens, costUsd: readReportedCost(response.usage), latencyMs: Math.round(performance.now() - started) } },
+    });
   });
 }
 
@@ -91,7 +100,7 @@ export async function rankAgentsSemantically(query: string, agents: AgentSearchC
     .map((item) => item.agent.id);
 }
 
-export async function evaluateArchitectureFit(input: { priorities: string; constraints: string; selections: ArchSelection[] }, config: DecisionModelConfig): Promise<Array<{ layerNum: string; optionId: string; score: number; confidence: number }>> {
+export async function evaluateArchitectureFit(input: { priorities: string; constraints: string; selections: ArchSelection[] }, config: DecisionModelConfig): Promise<{ fit: Array<{ layerNum: string; optionId: string; score: number; confidence: number }> } & Inspection> {
   const selected = input.selections.flatMap((selection) => {
     const layer = ARCHITECTURE_LAYERS.find((item) => item.num === selection.layerNum);
     const option = layer?.options.find((item) => item.id === selection.optionId);
@@ -100,10 +109,11 @@ export async function evaluateArchitectureFit(input: { priorities: string; const
   const questions: Questions = {};
   selected.forEach((_, index) => { questions[`selection_${index}`] = score(`Rate how well \`selections[${index}]\` supports \`business.priorities\` while respecting \`business.constraints\`.`, FIT_LEVELS); });
   const response = await observedDecision({ state: { business: { priorities: input.priorities, constraints: input.constraints }, selections: selected }, questions }, config);
-  return selected.flatMap((selection, index) => {
+  const fit = selected.flatMap((selection, index) => {
     const answer = response.answers[`selection_${index}`];
     return answer?.type === 'score' ? [{ layerNum: selection.layerNum, optionId: selection.optionId, score: answer.score, confidence: answer.confidence }] : [];
   });
+  return { fit, trace: response.trace, call: response.call };
 }
 
 export interface ReferenceArchitectureInput {
@@ -124,7 +134,7 @@ export interface ReferenceArchitectureAdvice {
   needsEvidence: boolean;
 }
 
-export async function recommendReferenceArchitecture(input: ReferenceArchitectureInput, config: DecisionModelConfig): Promise<{ advice: ReferenceArchitectureAdvice[]; trace: { request: unknown; response: unknown } }> {
+export async function recommendReferenceArchitecture(input: ReferenceArchitectureInput, config: DecisionModelConfig): Promise<{ advice: ReferenceArchitectureAdvice[] } & Inspection> {
   const state = {
     context: {
       organization: { ...input.organization, context: input.organization.context.slice(0, 1600) }, priorities: input.priorities.slice(0, 1600), constraints: input.constraints.slice(0, 1600),
@@ -146,7 +156,7 @@ export async function recommendReferenceArchitecture(input: ReferenceArchitectur
     if (option?.type !== 'choice' || evidence?.type !== 'noul') return [];
     return [{ layerNum: layer.num, optionId: option.choice === 'defer' ? undefined : String(option.choice), confidence: option.confidence, needsEvidence: evidence.noul >= 0.55 }];
   });
-  return { advice, trace: { request: { state, questions }, response: response.answers } };
+  return { advice, trace: response.trace, call: response.call };
 }
 
 export async function findPortfolioReviewCases(advisor: AdvisorRequest, useCases: UseCase[], config: DecisionModelConfig): Promise<Set<number>> {

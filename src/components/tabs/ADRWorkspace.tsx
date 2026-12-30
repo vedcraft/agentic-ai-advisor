@@ -108,10 +108,12 @@ export function ADRWorkspace() {
   const highImpact = rows.filter((row) => row.impact === 'High').length;
 
   useEffect(() => {
-    const back = (event: KeyboardEvent) => { if (isPageEscape(event)) setDetailIndex(null); };
-    window.addEventListener('keydown', back);
-    return () => window.removeEventListener('keydown', back);
-  }, []);
+    if (detailIndex === null) return;
+    // Captured and marked handled, so the guided journey does not go back as well.
+    const back = (event: KeyboardEvent) => { if (isPageEscape(event)) { event.preventDefault(); setDetailIndex(null); } };
+    window.addEventListener('keydown', back, true);
+    return () => window.removeEventListener('keydown', back, true);
+  }, [detailIndex]);
 
   if (detailIndex !== null) {
     return (

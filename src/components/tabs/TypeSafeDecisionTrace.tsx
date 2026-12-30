@@ -9,7 +9,7 @@ import type { DecisionTrace as DecisionTraceData } from '@/types';
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const whole = new Intl.NumberFormat('en-US');
 
-function providerLabel(provider: string) {
+export function providerLabel(provider: string) {
   if (provider === 'microsoft-decision-1') return 'Microsoft Decision-1';
   if (provider === 'jev') return 'Jev';
   if (provider === 'typesafe') return 'TypeSafe';
@@ -17,11 +17,11 @@ function providerLabel(provider: string) {
   return provider.replace(/[-_]/g, ' ');
 }
 
-function formatCost(value: number | undefined) {
+export function formatCost(value: number | undefined) {
   return value === undefined ? 'Not reported' : `$${value.toFixed(value < 0.01 ? 6 : 4)}`;
 }
 
-function formatLatency(value: number | undefined) {
+export function formatLatency(value: number | undefined) {
   return value === undefined ? 'Not captured' : value < 1_000 ? `${value} ms` : `${(value / 1_000).toFixed(2)} s`;
 }
 

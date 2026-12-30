@@ -34,19 +34,19 @@ export function AdvisorShell({ initialTab, startUseCaseJourney = false }: { init
   const isAdr = activeTab === 'adr';
   const isCase = activeTab === 'case';
 
-  if (!journeyHydrated) return <><JourneyPersistence /><WorkspacePersistence startUseCaseJourney={startUseCaseJourney} /><div className="flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-[var(--color-background)]" aria-busy="true"><span className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-text-label)]">Loading advisor</span></div></>;
-  if (journeyMode === 'guided') return <><JourneyPersistence /><WorkspacePersistence startUseCaseJourney={startUseCaseJourney} /><GuidedJourney /><AdvisorCopilot /></>;
+  if (!journeyHydrated) return <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><div className="flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-[var(--color-background)]" aria-busy="true"><span className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-text-label)]">Loading advisor</span></div></>;
+  if (journeyMode === 'guided') return <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><GuidedJourney /><AdvisorCopilot /></>;
 
   if (phase === 'intake') {
     return (
-      <><JourneyPersistence /><WorkspacePersistence startUseCaseJourney={startUseCaseJourney} /><div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
+      <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
         <IntakeWizard />
       </div><AdvisorCopilot /></>
     );
   }
 
   return (
-    <><JourneyPersistence /><WorkspacePersistence startUseCaseJourney={startUseCaseJourney} /><div className="flex flex-col h-[calc(100dvh-3.5rem)] overflow-hidden">
+    <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><div className="flex flex-col h-[calc(100dvh-3.5rem)] overflow-hidden">
       <Header />
       <TechnicalDetailsPanel />
       {isCase && <AssumptionsStrip />}

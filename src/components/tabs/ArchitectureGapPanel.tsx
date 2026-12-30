@@ -42,7 +42,7 @@ export function ArchitectureGapPanel() {
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error();
       setFit(result.data);
-      recordJevActivity({ label: 'Architecture business fit', detail: 'Selected options evaluated against priorities and constraints.' });
+      recordJevActivity({ label: 'Architecture business fit', detail: 'Selected options evaluated against priorities and constraints.', trace: result.trace, call: result.call });
       setFitStatus('idle');
     } catch { setFitStatus('error'); }
   };

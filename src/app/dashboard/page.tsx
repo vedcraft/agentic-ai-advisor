@@ -16,7 +16,7 @@ const journeys = [
   },
   {
     number: '02',
-    title: 'Measure Agentic AI Maturity Model',
+    title: 'Measure your Agentic AI maturity',
     purpose: 'See where your organization is ready and which capabilities need attention.',
     outcome: 'Capability baseline and priority gaps',
     action: 'Measure maturity',
@@ -64,7 +64,7 @@ export default function DashboardPage() {
               <h3 className="mt-3 max-w-[440px] font-[family-name:var(--font-heading)] text-xl font-semibold leading-tight tracking-[-0.025em] sm:text-[23px]">{journey.title}</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-[var(--color-text-secondary)]">{journey.purpose}</p>
               <div className="mt-4 border-t border-[var(--color-border)] pt-4">
-                <p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">You will leave with · {journey.outcome}</p>
+                <p className="text-xs text-[var(--color-text-secondary)]"><span className="font-semibold">You will leave with:</span> {journey.outcome}</p>
                 <span className="mt-4 inline-flex items-center text-sm font-semibold text-[var(--color-primary)] group-hover:underline">{journey.action} <span aria-hidden="true" className="ml-2">→</span></span>
               </div>
             </Link>
@@ -73,13 +73,7 @@ export default function DashboardPage() {
       </section>
 
       <ModelSetupBanner />
-
-      
-
-      <details id="workspaces" open className="scroll-mt-16 group mt-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-[family-name:var(--font-heading)] text-base font-semibold [&::-webkit-details-marker]:hidden">Saved workspaces <span className="text-sm text-[var(--color-primary)] group-open:rotate-180" aria-hidden="true">⌄</span></summary>
-        <div className="border-t border-[var(--color-border)] px-5 pb-5 [&_section]:mt-5"><WorkspaceManager /></div>
-      </details>
+      <WorkspaceManager />
     </div>
     <AdvisorCopilot home />
   </main>;

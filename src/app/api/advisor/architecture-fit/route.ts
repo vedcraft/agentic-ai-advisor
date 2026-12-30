@@ -14,7 +14,7 @@ async function handlePost(request: NextRequest) {
   if (!decision.apiKey) return NextResponse.json({ success: false, error: 'Contextual guidance needs a decision model key in AI settings.' }, { status: 503 });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Invalid architecture selection' }, { status: 400 });
-  try { return NextResponse.json({ success: true, data: await evaluateArchitectureFit(parsed.data, decision) }); }
+  try { const result = await evaluateArchitectureFit(parsed.data, decision); return NextResponse.json({ success: true, data: result.fit, trace: result.trace, call: result.call }); }
   catch { return NextResponse.json({ success: false, error: 'The decision model could not evaluate architecture fit' }, { status: 502 }); }
 }
 async function postRequest(request: NextRequest) { return observeRequest(request.headers, 'advisor.architecture_fit', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }

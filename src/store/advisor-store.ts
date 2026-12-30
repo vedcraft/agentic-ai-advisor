@@ -16,7 +16,8 @@ interface AdvisorActions {
   setPhase: (phase: AppPhase) => void;
   setIntakeStep: (step: IntakeStep) => void;
   hydrateJourney: (completed: boolean) => void;
-  startJourney: () => void;
+  startJourney: (fromWorkspace?: boolean) => void;
+  cancelJourney: () => void;
   exitJourney: () => void;
   setJourneyStep: (step: JourneyStep) => void;
   advanceJourney: () => void;
@@ -47,6 +48,8 @@ interface AdvisorActions {
   resetToIndustryPreset: (industry: string) => void;
   buildAdvisor: () => void;
   editInputs: () => void;
+  restoreInputs: () => void;
+  cancelEditInputs: () => void;
   startRecommendation: () => void;
   completeRecommendation: (recommendation: AdvisorRecommendation) => void;
   failRecommendation: (error: string) => void;
@@ -115,6 +118,8 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   recordJevActivity: (activity) => set((state) => ({ jevActivity: [...(state.jevActivity ?? []), { ...activity, id: crypto.randomUUID(), createdAt: new Date().toISOString() }].slice(-20) })),
   hydrateWorkspace: (workspaceId, snapshot) => set({
     ...snapshot,
+    inputsBeforeEdit: null,
+    journeyReturn: null,
     // Choices are stored by position. ADRs added since the workspace was saved stay open until the user decides.
     ...(snapshot.adrChoices && { adrChoices: ADRS.map((_, index) => snapshot.adrChoices?.[index] ?? -1) }),
     // Workspaces saved before the sandbox catalog have no choice; do not keep the previous workspace's.
@@ -128,6 +133,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   requireWorkspaceSelection: (workspaceSelectionRequired) => set({ workspaceHydrated: true, workspaceSelectionRequired }),
   // Keep these values in step with the initial state above.
   resetForNewWorkspace: () => set({
+    inputsBeforeEdit: null,
     workspaceId: undefined,
     workspaceHydrated: true,
     workspaceSelectionRequired: false,
@@ -155,7 +161,11 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   // different lengths (for example, ADRs have more entries than stack
   // layers). Reset it whenever the guided journey changes screens so an ADR
   // index can never leave the stack detail with no valid layer to render.
-  startJourney: () => set((state) => ({ ...startJourneyState(state), intakeStep: 0, selectedItemIndex: 0 })),
+  startJourney: (fromWorkspace = false) => set((state) => ({
+    ...startJourneyState(state), intakeStep: 0, selectedItemIndex: 0, inputsBeforeEdit: null,
+    journeyReturn: fromWorkspace ? { activeTab: state.activeTab, selectedItemIndex: state.selectedItemIndex, intakeStep: state.intakeStep, journeyStep: state.journeyStep, journeyVisited: state.journeyVisited, journeyCompleted: state.journeyCompleted } : null,
+  })),
+  cancelJourney: () => set((state) => ({ ...exitJourneyState(state), ...state.journeyReturn, journeyReturn: null })),
   exitJourney: () => set((state) => exitJourneyState(state)),
   setJourneyStep: (step) => set((state) => ({ ...setJourneyStepState(state, step), selectedItemIndex: 0 })),
   advanceJourney: () => set((state) => ({ ...advanceJourneyState(state), selectedItemIndex: 0 })),
@@ -235,8 +245,14 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     const preset = INDUSTRY_PRESETS[industry];
     return preset ? { maturityLevels: [...preset.levels] } : {};
   }),
-  buildAdvisor: () => set({ phase: 'advisor', activeTab: 'case', selectedItemIndex: 0 }),
-  editInputs: () => set({ phase: 'intake', intakeStep: 0, journeyMode: 'workspace' }),
+  buildAdvisor: () => set({ inputsBeforeEdit: null, phase: 'advisor', activeTab: 'case', selectedItemIndex: 0 }),
+  editInputs: () => set(({ orgName, organizationContext, industry, maturityLevels, scope, currency, assumptions, automateText, goalsText, constraintText, desiredUseCaseCount }) => ({
+    phase: 'intake', intakeStep: 0, journeyMode: 'workspace',
+    inputsBeforeEdit: { orgName, organizationContext, industry, maturityLevels, scope, currency, assumptions, automateText, goalsText, constraintText, desiredUseCaseCount },
+  })),
+  restoreInputs: () => set((state) => state.inputsBeforeEdit ?? {}),
+  // Back to the tab that was open, which editInputs leaves unchanged.
+  cancelEditInputs: () => set((state) => state.inputsBeforeEdit ? { ...state.inputsBeforeEdit, inputsBeforeEdit: null, phase: 'advisor' } : {}),
   startRecommendation: () => set((state) => recommendationStarted(state)),
   completeRecommendation: (recommendation) => set((state) => recommendationSucceeded(state, recommendation)),
   failRecommendation: (error) => set((state) => recommendationFailed(state, error)),

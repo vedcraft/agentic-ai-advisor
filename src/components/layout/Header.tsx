@@ -7,7 +7,6 @@ import { useAdvisorStore } from '@/store/advisor-store';
 import { INDUSTRY_PRESETS, LAYERS, ADRS } from '@/data';
 import { calculatePortfolioMetrics, calculateReadiness, calculateStackMix, formatCurrency } from '@/services/calculations';
 import type { TabId } from '@/types';
-import { ThemeToggle } from './ThemeToggle';
 import { TECHNICAL_DETAILS_ENABLED } from '@/services/feature-flags';
 
 const TABS: { id: TabId; label: string }[] = [
@@ -54,13 +53,12 @@ export function Header() {
             >
               Edit inputs
             </button>
-            <ThemeToggle />
             
             {TECHNICAL_DETAILS_ENABLED && <button type="button" onClick={toggleTechnicalDetails} aria-pressed={showTechnicalDetails} className="rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1 text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Technical details</button>}
             <Link href="/dashboard" className="rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1 text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Dashboard</Link>
             <button
               type="button"
-              onClick={startJourney}
+              onClick={() => startJourney(true)}
               className="rounded-full border border-[rgba(var(--color-signal-rgb),0.25)] bg-[var(--color-primary-bg)] px-3 py-1 text-[11px] font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)] hover:text-white"
             >
               Guided journey

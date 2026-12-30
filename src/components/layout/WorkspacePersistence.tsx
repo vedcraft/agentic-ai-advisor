@@ -7,7 +7,7 @@ import { accountStorageKey } from '@/lib/account-storage';
 import { useEffect, useRef } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useArchitectureStore } from '@/store/architecture-store';
-import type { AppState } from '@/types';
+import type { AppState, TabId } from '@/types';
 import type { ArchSelection } from '@/types/architecture';
 import { sessionAiKeyHeaders } from '@/services/session-ai-keys';
 import { useModelSettingsStore } from '@/store/model-settings-store';
@@ -54,7 +54,7 @@ async function saveRemote(id: string, data: string) {
 }
 
 /** `readOnly` loads the saved workspace into the store without ever writing one. */
-export function WorkspacePersistence({ startUseCaseJourney = false, readOnly = false }: { startUseCaseJourney?: boolean; readOnly?: boolean }) {
+export function WorkspacePersistence({ initialTab, startUseCaseJourney = false, readOnly = false }: { initialTab?: TabId; startUseCaseJourney?: boolean; readOnly?: boolean }) {
   const remoteChecked = useRef(false);
   useEffect(() => {
     remoteChecked.current = false;
@@ -62,6 +62,8 @@ export function WorkspacePersistence({ startUseCaseJourney = false, readOnly = f
     const hydrate = (id: string, advisor: Partial<AppState>) => {
       useAdvisorStore.getState().hydrateWorkspace(id, advisor);
       if (startUseCaseJourney) useAdvisorStore.getState().startJourney();
+      // The tab in the link wins over the screen the workspace was saved on.
+      else if (initialTab) { useAdvisorStore.getState().exitJourney(); useAdvisorStore.getState().setTab(initialTab); }
     };
     const load = async () => {
       const current = useAdvisorStore.getState();
@@ -92,7 +94,7 @@ export function WorkspacePersistence({ startUseCaseJourney = false, readOnly = f
     };
     void load();
     return () => { active = false; };
-  }, [startUseCaseJourney, readOnly]);
+  }, [initialTab, startUseCaseJourney, readOnly]);
 
   useEffect(() => {
     if (readOnly) return;

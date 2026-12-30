@@ -192,9 +192,9 @@ export async function evaluateAdvisorWithTypeSafe(
   };
 }
 
-function readReportedCost(usage: unknown): number | undefined {
+export function readReportedCost(usage: unknown): number | undefined {
   if (!usage || typeof usage !== 'object') return undefined;
-  const candidate = (usage as Record<string, unknown>).cost_usd ?? (usage as Record<string, unknown>).costUsd;
+  const candidate = (usage as Record<string, unknown>).cost_usd ?? (usage as Record<string, unknown>).costUsd ?? (usage as Record<string, unknown>).cost;
   return typeof candidate === 'number' && Number.isFinite(candidate) ? candidate : undefined;
 }
 

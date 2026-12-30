@@ -21,11 +21,14 @@ export function AssessDetail() {
     const back = (event: KeyboardEvent) => {
       if (!isPageEscape(event)) return;
       for (let element = root.current?.parentElement; element; element = element.parentElement) {
-        if (element.scrollTop) element.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!element.scrollTop) continue;
+        // Marked handled, so the guided journey does not go back as well.
+        event.preventDefault();
+        element.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
-    window.addEventListener('keydown', back);
-    return () => window.removeEventListener('keydown', back);
+    window.addEventListener('keydown', back, true);
+    return () => window.removeEventListener('keydown', back, true);
   }, []);
   if (!layer) return null;
 

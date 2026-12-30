@@ -22,7 +22,7 @@ async function handlePost(request: NextRequest) {
   if (!decision.apiKey) return NextResponse.json({ success: false, error: 'Contextual guidance needs a decision model key in AI settings.' }, { status: 503 });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Invalid reference architecture context' }, { status: 400 });
-  try { const result = await recommendReferenceArchitecture(parsed.data, decision); return NextResponse.json({ success: true, data: result.advice, trace: result.trace }); }
+  try { const result = await recommendReferenceArchitecture(parsed.data, decision); return NextResponse.json({ success: true, data: result.advice, trace: result.trace, call: result.call }); }
   catch { return NextResponse.json({ success: false, error: 'Could not refresh the reference architecture' }, { status: 502 }); }
 }
 async function postRequest(request: NextRequest) { return observeRequest(request.headers, 'advisor.reference_architecture', { 'gen_ai.provider.name': getDecisionModelConfig(request.headers).provider }, () => handlePost(request)); }

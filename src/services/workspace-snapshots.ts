@@ -36,13 +36,14 @@ export async function readWorkspace(clientId: string, kind: WorkspaceKind, overr
 }
 
 /** List the account's advisor workspaces. The row ID is a one-way hash, so only those that store their clientId can be opened. */
-export async function listWorkspaces(overrideUrl?: string): Promise<{ id: string; name: string; industry: string }[]> {
+export async function listWorkspaces(overrideUrl?: string): Promise<{ id: string; name: string; industry: string; tailored: boolean; updatedAt: string }[]> {
   const { owner } = await accountScope('advisor', '');
   const sql = await database(overrideUrl);
   if (!sql) return [];
-  const rows = await sql.query(`SELECT snapshot->>'clientId' AS id, snapshot->'advisor'->>'orgName' AS name, snapshot->'advisor'->>'industry' AS industry
+  const rows = await sql.query(`SELECT snapshot->>'clientId' AS id, snapshot->'advisor'->>'orgName' AS name, snapshot->'advisor'->>'industry' AS industry,
+      snapshot->'advisor'->>'recommendationStatus' AS status, updated_at
     FROM workspaces WHERE owner_user_id=$1::uuid AND kind='advisor' AND snapshot->>'clientId' IS NOT NULL ORDER BY updated_at DESC LIMIT 100`, [owner]);
-  return rows.map((row) => ({ id: row.id, name: row.name || 'Untitled workspace', industry: row.industry || 'Generic' }));
+  return rows.map((row) => ({ id: row.id, name: row.name || 'Untitled workspace', industry: row.industry || 'Generic', tailored: row.status === 'ready', updatedAt: new Date(row.updated_at).toISOString() }));
 }
 
 /** The journey step and any finished AI run that a snapshot shows, for the event history. */

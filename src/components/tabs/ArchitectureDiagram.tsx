@@ -47,7 +47,7 @@ export function ArchitectureDiagram() {
       if (!response.ok || !result.success) throw new Error();
       setAdvice(result.data);
       setAdviceSource('contextual');
-      recordJevActivity({ label: 'Reference architecture', detail: 'Contextual options suggested across fourteen architecture layers.', trace: result.trace });
+      recordJevActivity({ label: 'Reference architecture', detail: 'Contextual options suggested across fourteen architecture layers.', trace: result.trace, call: result.call });
     } catch {
       setAdvice(fallback);
       setAdviceSource('maturity');

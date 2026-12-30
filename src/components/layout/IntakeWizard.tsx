@@ -2,7 +2,7 @@
 // Collects business context and assumptions, then requests a portfolio.
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useScreenFields } from '@/store/screen-fields-store';
 import { useAssumptionFields } from '@/store/assumption-fields';
@@ -142,7 +142,29 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
     startRecommendation,
     completeRecommendation,
     failRecommendation,
+    inputsBeforeEdit,
+    cancelEditInputs,
   } = useAdvisorStore();
+  const root = useRef<HTMLDivElement>(null);
+
+  // After "Edit inputs", Escape first puts changed values back, and with nothing changed returns to the workspace.
+  const canCancel = Boolean(inputsBeforeEdit) && !generating && !researching;
+  useEffect(() => {
+    if (!canCancel) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as Element | null;
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || useModelSettingsStore.getState().open) return;
+      // The assistant has its own Escape, and on a dropdown it only closes the dropdown.
+      if (target instanceof HTMLSelectElement || (target !== document.body && !root.current?.contains(target))) return;
+      const state = useAdvisorStore.getState();
+      const before = state.inputsBeforeEdit;
+      if (!before) return;
+      const changed = (Object.keys(before) as (keyof typeof before)[]).some((key) => JSON.stringify(before[key]) !== JSON.stringify(state[key]));
+      if (changed) state.restoreInputs(); else state.cancelEditInputs();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [canCancel]);
 
   const list = (text: string) => text.split(';').map((part) => part.trim()).filter(Boolean);
   useScreenFields([
@@ -217,7 +239,7 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
     : 'You can fine-tune every assumption live in the business case.';
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[var(--color-card)]">
+    <div ref={root} className="flex-1 overflow-y-auto bg-[var(--color-card)]">
       <div className="mx-auto max-w-[920px] px-6 py-10 pb-16 sm:px-10 sm:pt-11">
         <div className="flex flex-col gap-2.5">
           <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.08em] text-[#B6B6BC]">
@@ -407,8 +429,9 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
         {!isStepOne && <SharedKeyNotice className="mt-5" />}
         {generationError && <p role="alert" className="mt-5 rounded-lg bg-[var(--color-primary-bg)] px-4 py-3 text-xs text-[var(--color-primary)]">{generationError}</p>}
         <div className="mt-[38px] flex flex-col gap-4 border-t border-[var(--color-border-light)] pt-[22px] max-sm:pb-16 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-xs text-[var(--color-text-muted)]">{footerNote}</div>
+          <div className="text-xs text-[var(--color-text-muted)]">{footerNote}{inputsBeforeEdit && <span className="mt-1 block">Press Esc to undo your changes, and again to go back.</span>}</div>
           <div className="flex flex-col gap-3 sm:flex-row">
+            {inputsBeforeEdit && <button type="button" disabled={!canCancel} onClick={cancelEditInputs} className="rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-[26px] py-3 font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-alt)] disabled:opacity-60">Cancel</button>}
             {isStepOne ? (
               <button
                 type="button"

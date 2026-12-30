@@ -137,7 +137,7 @@ export function ExecSummary() {
                     </span>
                   </div>
                   <div className="text-[10.5px] text-[var(--color-text-dim)] mt-1">
-                    {row.dept} · {row.lever}
+                    {row.dept} · Assumed effect {row.lever}
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 font-[family-name:var(--font-mono)] text-[10.5px] text-[#494949]">
                     <span>Invest {row.invest}</span>
@@ -153,7 +153,7 @@ export function ExecSummary() {
               <table className="w-full min-w-[640px] border-collapse">
                 <thead>
                   <tr className="text-left">
-                    {['Use case', 'Function', 'Lever', 'Annual benefit', 'Year-1 invest', 'Payback', '3-yr NPV'].map((h, i) => (
+                    {['Use case', 'Function', 'Assumed effect', 'Annual benefit', 'Year-1 invest', 'Payback', '3-yr NPV'].map((h, i) => (
                       <th
                         key={h}
                         className={`font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.06em] uppercase text-[#A0A0A6] pb-2.5 px-2 whitespace-nowrap ${i >= 2 ? 'text-right' : ''} ${i === 0 ? 'pl-0' : ''} ${i === 6 ? 'pr-0' : ''}`}
@@ -251,7 +251,7 @@ export function ExecSummary() {
                 </div>
                 <div className="text-[10px] text-[var(--color-text-dim)] mt-1.5">{industry} productivity multiplier</div>
                 <div className="text-[10.5px] text-[var(--color-text-secondary)] mt-1.5 leading-[1.45]">
-                  {industryData.idcPrediction}
+                  Model assumption, not a published benchmark. Validate before use.
                 </div>
               </div>
               {/* Regulatory overhead */}

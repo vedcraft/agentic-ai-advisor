@@ -13,7 +13,7 @@ import { gaMeasurementId } from '@/lib/analytics';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 
 const siteTitle = 'Vedcraft · Agentic AI Advisor';
-const siteDescription = 'Vedcraft’s publication-grade advisor for agentic AI business cases, capability maturity, and technology choices.';
+const siteDescription = 'Vedcraft’s advisor for agentic AI business cases, capability maturity, architecture decisions and technology choices.';
 const siteUrl = 'https://agentic-advisor.vedcraft.com';
 
 export const metadata: Metadata = {

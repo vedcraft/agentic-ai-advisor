@@ -87,6 +87,7 @@ export function BusinessCaseDetail() {
         </span>
         <span className="text-[13px] text-[var(--color-text-secondary)] max-w-[260px] leading-snug">
           {uc.metricLabel}
+          <span className="block text-[11px] text-[var(--color-text-dim)]">Assumption. Validate with your own data.</span>
         </span>
       </div>
 
@@ -151,7 +152,7 @@ export function BusinessCaseDetail() {
       <div className="grid gap-3.5 mt-6">
         {[
           { label: 'Problem', color: 'text-[var(--color-primary)]', text: uc.problem },
-          { label: 'Signal', color: 'text-[var(--color-warning)]', text: uc.signal },
+          { label: 'To verify', color: 'text-[var(--color-warning)]', text: uc.signal },
           { label: 'Opportunity', color: 'text-[var(--color-success)]', text: uc.opportunity },
         ].map((row) => (
           <div key={row.label} className="flex gap-3.5 items-start">

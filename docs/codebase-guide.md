@@ -28,7 +28,7 @@ Next.js route files in `src/app` compose pages and expose API handlers. Keep rou
 | Intake and assumptions | `components/layout/IntakeWizard.tsx` | `services/journey.ts`, `services/portfolio-input.ts`, `services/organization-research.ts` |
 | Recommendation lifecycle | `app/api/advisor/recommend/route.ts` | `services/recommendation-state.ts`, `services/typesafe-advisor.ts`, `services/calculations.ts` |
 | Financial results | `services/calculations.ts` | `data/use-cases.ts`, `data/presets.ts` |
-| Maturity and architecture gap | `components/tabs/AssessDetail.tsx` | `services/architecture-gap.ts`, `data/layers.ts` |
+| Maturity and architecture gap | `components/tabs/AssessDetail.tsx` | `services/maturity-checklist.ts`, `data/maturity-checklist.ts`, `services/architecture-gap.ts`, `data/layers.ts` |
 | Architecture choices and diagram | `components/tabs/ArchitectureDetail.tsx` | `store/architecture-store.ts`, `types/architecture.ts`, `data/architecture-layers.ts` |
 | Design decisions | `components/tabs/ADRWorkspace.tsx` | `services/adrs.ts`, `data/adrs.ts` |
 | VC Advisor chat | `components/layout/AdvisorCopilot.tsx` | `app/api/advisor/chat/route.ts`, `services/chat-provider.ts`, `services/advisor-memory.ts` |

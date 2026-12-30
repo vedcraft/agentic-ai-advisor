@@ -6,15 +6,72 @@ import { useEffect, useRef } from 'react';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, LEVEL_LABELS } from '@/data';
+import { checklistItems } from '@/services/maturity-checklist';
 import { isPageEscape } from '@/lib/escape';
+import { MaturityChecklist } from './MaturityChecklist';
 import { MaturitySunburst } from './MaturitySunburst';
 import { ContextGraphView } from './ContextGraphView';
 import { OpenDataStackView } from './OpenDataStackView';
 
+const RESPONSIBILITIES = [
+  { who: 'You', does: 'Tick what is true today', detail: 'Each of the 11 layers has a short checklist. Tick only what your organization already has in place.', tone: 'text-[var(--color-primary)]' },
+  { who: 'Calculated', does: 'Level, score and readiness', detail: 'Your ticks set each level by a fixed rule. The score and readiness follow from the levels. No AI is involved.', tone: 'text-[var(--color-text-label)]' },
+  { who: 'AI, only if you ask', does: 'Suggest answers in VC Advisor', detail: 'Describe your setup in the chat at the bottom right. Suggested ticks or levels are applied only after you approve them.', tone: 'text-[var(--color-success)]' },
+];
+
+/** Says who sets what on this screen, because the prefilled levels can look like an AI assessment. */
+function ResponsibilityGuide({ layerNum, answered }: { layerNum: string; answered: number }) {
+  return (
+    <section aria-labelledby="assess-guide" className="mb-5 rounded-[13px] border border-[var(--color-primary)] bg-[var(--color-card)] p-4 sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 id="assess-guide" className="font-[family-name:var(--font-heading)] text-[17px] font-semibold leading-tight text-[var(--color-text-primary)]">
+            You complete this step yourself
+          </h2>
+          <p className="mt-1.5 max-w-[680px] text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+            Answer the checklist for each layer to find its maturity level. Until you do, the level shown is a starting value, not an assessment of your organization, and AI did not set it.
+          </p>
+          <p className="mt-1.5 text-[12.5px] font-semibold text-[var(--color-text-primary)]">{answered} of {LAYERS.length} checklists answered</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => document.getElementById('maturity-rating')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="flex-none self-start rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-[11px] font-semibold text-[var(--color-primary-foreground)] hover:bg-[var(--color-signal-dark)]"
+        >
+          Open checklist {layerNum} ↓
+        </button>
+      </div>
+      <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {RESPONSIBILITIES.map((item) => (
+          <div key={item.who} className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+            <dt className={`font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.08em] ${item.tone}`}>{item.who}</dt>
+            <dd className="mt-1.5 text-[12px] leading-[1.5] text-[var(--color-text-secondary)]">
+              <span className="block font-semibold text-[var(--color-text-primary)]">{item.does}</span>
+              {item.detail}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-[11.5px] leading-[1.5] text-[var(--color-text-secondary)]">
+        The levels are used later: in the readiness figures, the architecture gap comparison, and the AI suggestions for the reference architecture.
+      </p>
+    </section>
+  );
+}
+
 export function AssessDetail() {
-  const { selectedItemIndex, maturityLevels, setMaturityLevel, setSelectedItem } = useAdvisorStore();
-  useScreenFields(LAYERS.map((layer, index) => ({ id: `maturity${layer.num}`, label: `${layer.name} maturity`, value: LEVEL_LABELS[maturityLevels[index]], options: LEVEL_LABELS, set: (label: string) => setMaturityLevel(index, LEVEL_LABELS.indexOf(label)) })));
+  const { selectedItemIndex, maturityLevels, maturityChecks, setMaturityLevel, setMaturityChecks, setSelectedItem } = useAdvisorStore();
   const layer = LAYERS[selectedItemIndex];
+  const items = layer ? checklistItems(layer.num) : [];
+  useScreenFields([
+    ...LAYERS.map((layer, index) => ({ id: `maturity${layer.num}`, label: `${layer.name} maturity`, value: LEVEL_LABELS[maturityLevels[index]], options: LEVEL_LABELS, set: (label: string) => setMaturityLevel(index, LEVEL_LABELS.indexOf(label)) })),
+    // Only the open layer's checklist, to keep the assistant's context short.
+    ...(layer ? [{
+      id: `checklist${layer.num}`, label: `${layer.name} checklist, true today. Sets the maturity level, so do not also change it`, multiple: true, options: items.map((item) => item.text),
+      value: items.filter((item) => maturityChecks[layer.num]?.includes(item.id)).map((item) => item.text),
+      set: (texts: string[]) => setMaturityChecks(selectedItemIndex, items.filter((item) => texts.includes(item.text)).map((item) => item.id)),
+    }] : []),
+  ]);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Escape returns from the layer details to the overview at the top.
@@ -38,6 +95,8 @@ export function AssessDetail() {
 
   return (
     <div ref={root} className="p-5 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
+      <ResponsibilityGuide layerNum={layer.num} answered={LAYERS.filter((item) => maturityChecks[item.num]).length} />
+
       {/* Radial maturity sunburst */}
       <div className="mb-8">
         <MaturitySunburst
@@ -63,6 +122,21 @@ export function AssessDetail() {
           {layer.sub}
         </p>
 
+        <MaturityChecklist
+          key={layer.num}
+          layerNum={layer.num}
+          level={currentLevel}
+          levelDescription={levelDesc}
+          checked={maturityChecks[layer.num]}
+          onCheck={(next) => setMaturityChecks(selectedItemIndex, next)}
+          onSetLevel={(level) => setMaturityLevel(selectedItemIndex, level)}
+          nextLayer={LAYERS[selectedItemIndex + 1]?.name}
+          onNext={() => {
+            setSelectedItem(selectedItemIndex + 1);
+            document.getElementById('layer-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+        />
+
         {/* Two info cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
           <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[13px] p-4">
@@ -85,45 +159,6 @@ export function AssessDetail() {
 
         {layer.num === '07' && <ContextGraphView />}
         {layer.num === '08' && <OpenDataStackView />}
-
-        {/* Maturity selector */}
-        <div className="mt-[26px]">
-          <div className="flex items-baseline justify-between">
-            <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-label)]">
-              Set current maturity
-            </div>
-            <div className="font-[family-name:var(--font-heading)] font-semibold text-base text-[var(--color-primary)]">
-              {LEVEL_LABELS[currentLevel]}
-            </div>
-          </div>
-          <div className="flex gap-[7px] mt-[11px]">
-            {LEVEL_LABELS.map((label, idx) => (
-              <button
-                key={idx}
-                onClick={() => setMaturityLevel(selectedItemIndex, idx)}
-                className={`flex-1 rounded-[9px] py-[11px] px-1.5 cursor-pointer text-[10.5px] font-medium leading-tight transition-colors ${
-                  idx <= currentLevel
-                    ? 'border border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
-                    : 'border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text-muted)] hover:border-[var(--color-border)] hover:text-[var(--color-text-secondary)]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* Level description — what this level looks like for this layer */}
-          {levelDesc && (
-            <div className="mt-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[10px] p-3">
-              <div className="font-[family-name:var(--font-mono)] text-[8.5px] font-bold tracking-[0.08em] uppercase text-[var(--color-text-label)]">
-                What &ldquo;{LEVEL_LABELS[currentLevel]}&rdquo; looks like here
-              </div>
-              <p className="text-[12px] leading-[1.5] text-[#2A2A2A] mt-1.5">
-                {levelDesc}
-              </p>
-            </div>
-          )}
-        </div>
 
         {/* Impact box */}
         <div className="mt-6 flex items-start gap-[11px] bg-[var(--color-ink)] rounded-[13px] p-[15px_18px]">

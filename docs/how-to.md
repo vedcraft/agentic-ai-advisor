@@ -10,6 +10,7 @@ Users' workspaces are saved in the browser and, optionally, in the database. Sev
 | --- | --- | --- | --- |
 | ADRs (`src/data/adrs.ts`) | ADR position → option position | Append ADRs or options at the end; edit wording | Reorder, insert or remove |
 | Capability layers (`src/data/layers.ts`) | layer position → level, and option position | Edit wording; append options | Reorder or remove layers or options |
+| Maturity checklist (`src/data/maturity-checklist.ts`) | layer number → level and position of each ticked statement | Edit wording without changing the meaning; append a statement to a level (this can lower saved results) | Reorder or remove statements |
 | Extra orchestration frameworks (layer 05) | `extraFrameworks`: option positions | Append options | Reorder or remove options |
 | Memory types (`src/data/memory.ts`) | type `id` → option position | Append options | Rename ids; reorder options |
 | Sandbox catalog (`src/data/sandboxes.ts`) | sandbox `id` | Add, reorder or edit options | Rename ids |

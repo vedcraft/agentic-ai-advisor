@@ -20,7 +20,7 @@ interface SidebarItem {
 }
 
 export function Sidebar() {
-  const { activeTab, selectedItemIndex, setSelectedItem, assumptions, planIncluded, togglePlanItem, maturityLevels, stackChoices, extraFrameworks, adrChoices, currency, useCases } = useAdvisorStore();
+  const { activeTab, selectedItemIndex, setSelectedItem, assumptions, planIncluded, togglePlanItem, maturityLevels, stackChoices, extraFrameworks, adrChoices, currency, useCases, maturityChecks } = useAdvisorStore();
   const architectureSelections = useArchitectureStore((state) => state.selections);
   const selectedLayerNum = useArchitectureStore((state) => state.selectedLayerNum);
   const setSelectedLayer = useArchitectureStore((state) => state.setSelectedLayer);
@@ -42,14 +42,14 @@ export function Sidebar() {
       };
     });
   } else if (activeTab === 'assess') {
-    listLabel = `${LAYERS.length} capability layers`;
+    listLabel = `${LAYERS.filter((l) => maturityChecks[l.num]).length} of ${LAYERS.length} checklists answered`;
     items = LAYERS.map((l, i) => {
       const lvl = maturityLevels[i];
       return {
         num: l.num,
         name: l.name,
         sub: l.sub,
-        badge: LEVEL_LABELS[lvl],
+        badge: `${maturityChecks[l.num] ? '✓ ' : ''}${LEVEL_LABELS[lvl]}`,
         dotColor: lvl >= 3 ? 'bg-[var(--color-success)]' : lvl === 2 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-primary)]',
       };
     });

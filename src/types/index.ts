@@ -212,6 +212,8 @@ export interface AppState {
   constraintText: string;
   desiredUseCaseCount?: number;
   maturityLevels: number[];
+  /** Ticked checklist statements by layer number. A layer without an entry has not been answered. */
+  maturityChecks: Record<string, string[]>;
   stackChoices: number[];
   extraFrameworks: number[];
   useCases: UseCase[];

@@ -65,7 +65,7 @@ export const MEMORY_TYPES: MemoryType[] = [
       { vendor: 'GCP', name: 'Gemini platform Memory Bank', note: 'Trial · GCP-managed, per-user long-term facts and preferences', status: 'GA' },
       { vendor: 'Azure', name: 'Foundry Agent Service memory', note: 'Trial · Azure-native session + semantic memory', status: 'Preview' },
       { vendor: 'Cognee', name: 'Cognee', note: 'Trial · knowledge graph + vector hybrid; multi-hop relational reasoning', status: 'Preview', category: 'third-party' },
-      { vendor: 'Neo4j', name: 'Neo4j AuraDB (Graph RAG)', note: 'Native vector index + Cypher traversal in one round-trip; earns its keep on many-to-many relationship queries', status: 'GA', category: 'third-party' },
+      { vendor: 'Neo4j', name: 'Neo4j AuraDB (Graph RAG)', note: 'Native vector index + Cypher traversal in one round-trip; suited to many-to-many relationship queries', status: 'GA', category: 'third-party' },
       { vendor: 'MongoDB', name: 'MongoDB Atlas', note: 'Unified document + vector store; one query filters structured metadata and searches by embedding', status: 'GA', category: 'third-party' },
       { vendor: 'LangMem', name: 'LangMem', note: 'Assess · LangGraph-native semantic store; small community (~1.5K stars)', status: 'Gap', category: 'third-party' },
     ],
@@ -76,7 +76,7 @@ export const MEMORY_TYPES: MemoryType[] = [
     label: 'Long-term · Episodic memory',
     tagline: 'The "what happened" store — specific past experiences, time-indexed',
     description:
-      'What happened in a prior session, what the user asked three weeks ago, how a similar task resolved last time — high-fidelity logs with timestamps and outcomes, retrieved as concrete precedent rather than distilled facts.',
+      'What happened in a prior session, what the user asked three weeks ago, how a similar task resolved last time — detailed logs with timestamps and outcomes, retrieved as concrete precedent rather than distilled facts.',
     example: 'Past conversation summaries, tool-call outcomes, task execution histories',
     secondaryLabel: 'Management style',
     secondaryOptions: EXPLICIT_IMPLICIT('episode'),

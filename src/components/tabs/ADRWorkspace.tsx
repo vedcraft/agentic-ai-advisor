@@ -137,9 +137,9 @@ export function ADRWorkspace() {
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-col gap-4 border-b border-[var(--color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Target architecture · decision register</div>
+            <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Decision register</div>
             <h2 className="mt-2 font-[family-name:var(--font-heading)] text-[25px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]">Architecture decisions</h2>
-            <p className="mt-2 max-w-[680px] text-[13px] leading-[1.5] text-[var(--color-text-secondary)]">Review the full decision set at a glance, then open any ADR to compare options, capture the trade-offs, and change the selected approach.</p>
+            <p className="mt-2 max-w-[680px] text-[13px] leading-[1.5] text-[var(--color-text-secondary)]">Open an ADR to compare options and trade-offs, or to change the selected option.</p>
           </div>
           <div className="flex flex-wrap gap-2 sm:justify-end">
             <Pill className="border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text-secondary)]">{rows.length} decisions</Pill>
@@ -158,10 +158,6 @@ export function ADRWorkspace() {
               setDetailIndex(index);
             }}
           />
-        </div>
-        <div className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-dashed border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-[11px] leading-[1.45] text-[var(--color-text-dim)]">
-          <span className="font-[family-name:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.08em] text-[var(--color-primary)]">How to use</span>
-          <span>Use this register to see the entire architecture conversation. Details mode is where you make or revise an individual decision; your selection updates this table immediately.</span>
         </div>
       </div>
     </div>

@@ -43,7 +43,7 @@ export function DarkFactoryControlsStep() {
       <DarkFactoryPersistence />
       <header className="border-b border-[#2A2A2A] bg-black px-5 py-4 text-white sm:px-8">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4">
-          <div><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">AI Software Factory · Guided Journey</p><p className="mt-1 font-[family-name:var(--font-heading)] text-[17px] font-semibold">Build · Accepted plan</p></div>
+          <div><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">AI Software Factory</p><p className="mt-1 font-[family-name:var(--font-heading)] text-[17px] font-semibold">Build · Accepted plan</p></div>
           <Link href="/dark-factory" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold">Overview</Link>
         </div>
       </header>

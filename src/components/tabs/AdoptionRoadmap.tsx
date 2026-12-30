@@ -4,28 +4,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 const PHASES = [
   {
-    phase: '0. Excite',
-    tag: 'Getting ready to deploy',
+    phase: '0. Prepare',
+    tag: 'No production agents',
     tier: null,
-    text: 'Identify stakeholders, define scope & rollout strategy for minimum viable agent deployment.',
+    text: 'Name owners, agree scope and constraints, and close identity, gateway and logging gaps for one pilot.',
   },
   {
-    phase: '1. Activate',
-    tag: 'Users have access',
-    tier: 'Basic capabilities',
-    text: 'AI agents with fundamental capabilities that are easy to engage and address basic workflows. Build user trust and adoption.',
+    phase: '1. Pilot',
+    tag: 'Limited users',
+    tier: 'Single-task agents',
+    text: 'Run read-only or human-approved agents on one workflow. Record quality, cost and incidents against a baseline.',
   },
   {
-    phase: '2. Expand',
-    tag: 'Building AI fluency',
-    tier: 'Advanced capabilities',
-    text: 'AI agents connected to one or many systems, enhancing capabilities and workflow impact. Drive sustained engagement and deploy new capabilities.',
+    phase: '2. Integrate',
+    tag: 'Several teams',
+    tier: 'Agents connected to systems of record',
+    text: 'Move agents to the shared gateway, tool registry and tracing. Grant write access per tool, with approval for high-risk actions.',
   },
   {
-    phase: '3. Transform',
-    tag: 'Reimagining workflows',
-    tier: 'Full agentic workflows',
-    text: 'Workflows fully managed by one or more AI agents that can handle complex tasks and pull data from multiple sources. Champion continuous innovation and promote success.',
+    phase: '3. Operate',
+    tag: 'Enterprise service',
+    tier: 'Multi-step workflows',
+    text: 'Run agents under service levels, cost budgets and evaluation gates. Review access on a schedule and retire unused agents.',
   },
 ];
 

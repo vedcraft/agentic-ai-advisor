@@ -92,7 +92,7 @@ export function RetrievedMemoryInsights() {
     return (
       <div className="mt-5 flex justify-end">
         <button type="button" onClick={() => setVisible(true)} className="text-[10px] font-semibold text-[var(--color-text-muted)] underline decoration-dotted underline-offset-4 hover:text-[var(--color-primary)]">
-          Show retrieved memory insights
+          Show saved memory
         </button>
       </div>
     );
@@ -106,7 +106,7 @@ export function RetrievedMemoryInsights() {
             Mem0 workspace memory
           </div>
           <h3 id="retrieved-memory-insights-title" className="mt-1.5 font-[family-name:var(--font-heading)] text-[15px] font-semibold text-[var(--color-text-primary)]">
-            Retrieved Memory Insights
+            Saved memory
           </h3>
           <p className="mt-1 text-[11px] leading-[1.45] text-[var(--color-text-dim)]">
             {status === 'project-mismatch'
@@ -114,7 +114,7 @@ export function RetrievedMemoryInsights() {
               : status === 'unavailable'
               ? 'Mem0 could not be reached. Check its project key and endpoint in Settings.'
               : status === 'loading' || isGenerating
-              ? 'We are checking earlier sessions for helpful details that can make this portfolio more relevant.'
+              ? 'Checking earlier sessions.'
               : insights.length > 0
                 ? 'These details are stored for this workspace. Your latest answers always take priority.'
                 : 'No memories were found for this workspace in the configured Mem0 project. An earlier project has separate memory.'}
@@ -140,7 +140,7 @@ export function RetrievedMemoryInsights() {
       ) : status === 'loading' || isGenerating ? (
         <div className="mt-4 flex items-center gap-2.5 rounded-[9px] border border-[#E2DFF4] bg-white p-3.5 text-[11px] text-[var(--color-text-secondary)]">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#6558B5] border-r-transparent" />
-          Looking for useful context from earlier sessions…
+          Checking earlier sessions…
         </div>
       ) : insights.length > 0 ? (
         <ol className="mt-4 grid gap-2.5 md:grid-cols-2">

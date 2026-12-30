@@ -94,7 +94,7 @@ export function DarkFactoryCharterStep() {
       <header className="border-b border-[#2A2A2A] bg-black px-5 py-4 text-white sm:px-8">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4">
           <div>
-            <p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">AI Software Factory · Guided Journey</p>
+            <p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">AI Software Factory</p>
             <p className="mt-1 font-[family-name:var(--font-heading)] text-[17px] font-semibold">Plan · Intent</p>
           </div>
           <div className="flex items-center gap-2">
@@ -119,8 +119,8 @@ export function DarkFactoryCharterStep() {
         <form onSubmit={saveCharter} className="space-y-6">
           <div className="max-w-[760px]">
             <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Stage 1 of 6 · Plan</p>
-            <h1 className="mt-2 font-[family-name:var(--font-heading)] text-[32px] font-semibold tracking-[-0.04em] sm:text-[40px]">Capture a shared intent</h1>
-            <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">Record the problem, desired outcome, constraints, and accountable owner in a human-readable artifact that the next stage can act on.</p>
+            <h1 className="mt-2 font-[family-name:var(--font-heading)] text-[32px] font-semibold tracking-[-0.04em] sm:text-[40px]">Intent</h1>
+            <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">Record the problem, target outcome, constraints and accountable owner.</p>
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-[#D8D5F0] bg-[#F8F7FF] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -204,7 +204,7 @@ export function DarkFactoryCharterStep() {
             <CardHeader className="border-b border-[var(--color-border)] px-6 py-5">
               <div>
                 <CardTitle className="text-base">Constraints and success</CardTitle>
-                <CardDescription className="mt-1">Record the non-negotiable boundaries and the outcome that earns the next investment.</CardDescription>
+                <CardDescription className="mt-1">Record fixed limits and how success is measured.</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="px-6 py-6">
@@ -239,7 +239,7 @@ export function DarkFactoryCharterStep() {
             <CardHeader className="px-5">
               <div>
                 <CardDescription className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--color-primary)]">Plan output</CardDescription>
-                <CardTitle className="mt-2 text-base">A decision-ready intent</CardTitle>
+                <CardTitle className="mt-2 text-base">Intent document</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="px-5">
@@ -263,7 +263,7 @@ export function DarkFactoryCharterStep() {
             <CardHeader className="px-5">
               <div>
               <CardDescription className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.12em] text-[#6558B5]">Decision-model support</CardDescription>
-                <CardTitle className="mt-2 text-sm">Pressure-test this charter</CardTitle>
+                <CardTitle className="mt-2 text-sm">Check this charter</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="px-5">

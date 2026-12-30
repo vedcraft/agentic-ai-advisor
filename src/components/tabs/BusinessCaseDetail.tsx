@@ -31,8 +31,8 @@ export function BusinessCaseDetail() {
         : 'Annual revenue under influence',
       accent: false,
     },
-    { value: `${assumptions.adoption} mo`, label: 'Time to first value', accent: false },
-    { value: assumptions.confidence, label: 'Confidence stance applied', accent: false },
+    { value: `${assumptions.adoption} mo`, label: 'Adoption period', accent: false },
+    { value: assumptions.confidence, label: 'Confidence applied', accent: false },
   ];
 
   // Calculation explanation
@@ -227,7 +227,7 @@ export function BusinessCaseDetail() {
           {inPlan ? 'Remove from plan' : 'Add to plan'}
         </button>
         <span className="text-[11.5px] text-[var(--color-text-muted)]">
-          Plan changes update the portfolio totals and exec summary instantly.
+          Changing the plan updates the totals and summary.
         </span>
       </div>
     </div>

@@ -41,13 +41,13 @@ export function ArtifactHandoff({ stage }: { stage: Stage }) {
   return (
     <section aria-label="Artifact handoff" className="mt-8 rounded-2xl border border-[var(--color-border)] bg-white p-5 sm:p-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Artifact handoff</p><h2 className="mt-1 font-[family-name:var(--font-heading)] text-xl font-semibold tracking-[-0.025em]">Every stage gives the next one something usable.</h2></div>
+        <div><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Artifact handoff</p><h2 className="mt-1 font-[family-name:var(--font-heading)] text-xl font-semibold tracking-[-0.025em]">Inputs and outputs of this stage</h2></div>
         <p className="text-xs text-[var(--color-text-muted)]">{organizationName || 'Your organization'} · {stageNames[stage - 1]}</p>
       </div>
       <div className="mt-5 grid gap-3 lg:grid-cols-[0.8fr_1.15fr_0.8fr]">
         <HandoffCard label="Receives" file={current.receivesFile} detail={current.receives} />
         <article className="rounded-xl border border-[rgba(var(--color-signal-rgb),0.28)] bg-[var(--color-primary-bg)] p-4"><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--color-primary)]">Commits · {current.producesFile}</p><p className="mt-2 text-xs leading-5 text-[var(--color-text-secondary)]">{current.produces}</p><pre className="mt-3 overflow-x-auto rounded-lg bg-white p-3 font-[family-name:var(--font-mono)] text-[10px] leading-5 whitespace-pre-wrap text-[var(--color-text-primary)]">{current.excerpt}</pre></article>
-        <HandoffCard label="Unlocks" file={stage === 6 ? 'intent.md' : handoffs[(stage + 1) as Stage].receivesFile} detail={current.next} />
+        <HandoffCard label="Used by" file={stage === 6 ? 'intent.md' : handoffs[(stage + 1) as Stage].receivesFile} detail={current.next} />
       </div>
       <ol className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6">{stageNames.map((name, index) => <li key={name} className={`rounded-lg border px-2 py-2 text-center font-[family-name:var(--font-mono)] text-[9px] font-bold ${index + 1 === stage ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white' : 'border-[var(--color-border)] text-[var(--color-text-muted)]'}`}>{String(index + 1).padStart(2, '0')} · {name}</li>)}</ol>
       <div className="mt-5 border-t border-[var(--color-border)] pt-5">

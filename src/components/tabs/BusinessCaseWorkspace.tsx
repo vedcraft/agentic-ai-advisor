@@ -146,19 +146,19 @@ export function BusinessCaseWorkspace({ detailIndex: controlledDetailIndex, onDe
         <div className="flex flex-col gap-4 border-b border-[var(--color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">
-              Business value · {isReferenceCatalog ? 'reference catalog' : 'tailored portfolio'}
+              {isReferenceCatalog ? 'Reference examples' : 'Generated from your inputs'}
             </div>
             <h2 className="mt-2 font-[family-name:var(--font-heading)] text-[25px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]">
-              {isGenerating ? 'Building your business cases' : isReferenceCatalog ? 'Reference use-case catalog' : 'Business case portfolio'}
+              {isGenerating ? 'Generating business cases' : isReferenceCatalog ? 'Reference use cases' : 'Business cases'}
             </h2>
             <p className="mt-2 max-w-[680px] text-[13px] leading-[1.5] text-[var(--color-text-secondary)]">
               {isGenerating
                 ? revealedUseCaseCount === 0
-                  ? 'Interpreting your priorities, evaluating reference patterns, and generating a tailored portfolio.'
-                  : `Scoring and adding each opportunity as it becomes ready — ${revealedUseCaseCount} of ${generationTotal} complete.`
+                  ? 'Generating use cases from your priorities and constraints.'
+                  : `${revealedUseCaseCount} of ${generationTotal} complete.`
                 : isReferenceCatalog
-                  ? 'Explore representative agentic AI patterns and their modeled value. These examples are a starting point—not recommendations generated from your current inputs.'
-                  : 'Compare every modeled opportunity at a glance, then open any business case to inspect its value drivers, assumptions, and agent workflow.'}
+                  ? 'Example use cases with estimated value. They are not based on your priorities or constraints.'
+                  : 'Open a case to see its calculation and agent workflow, or to add it to the plan.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 sm:justify-end">
@@ -183,10 +183,10 @@ export function BusinessCaseWorkspace({ detailIndex: controlledDetailIndex, onDe
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-primary)] border-r-transparent" />
                 <div>
                   <div className="font-[family-name:var(--font-heading)] text-[13px] font-semibold text-[var(--color-text-primary)]">
-                    {revealedUseCaseCount === 0 ? 'Generating tailored opportunities' : 'Revealing the portfolio'}
+                    {revealedUseCaseCount === 0 ? 'Generating use cases' : 'Adding use cases'}
                   </div>
                   <div className="mt-0.5 text-[10.5px] text-[var(--color-text-muted)]">
-                    {revealedUseCaseCount === 0 ? 'Enterprise Advisor AI Agent is analyzing your inputs.' : `${revealedUseCaseCount} of ${generationTotal} business cases ready`}
+                    {revealedUseCaseCount === 0 ? 'Waiting for the model.' : `${revealedUseCaseCount} of ${generationTotal} business cases ready`}
                   </div>
                 </div>
               </div>
@@ -200,7 +200,7 @@ export function BusinessCaseWorkspace({ detailIndex: controlledDetailIndex, onDe
         {recommendationStatus === 'error' && recommendationError && (
           <div className="mt-5 rounded-[12px] border border-amber-200 bg-amber-50 p-4 text-amber-950" role="status">
             <div className="font-[family-name:var(--font-heading)] text-[13px] font-semibold">
-              Tailored generation unavailable · {isReferenceCatalog ? 'reference catalog shown' : 'previous portfolio preserved'}
+              Generation failed. {isReferenceCatalog ? 'Showing reference use cases.' : 'Your previous cases are unchanged.'}
             </div>
             <div className="mt-1.5 text-[11.5px] leading-[1.5] text-amber-900">{recommendationError}</div>
           </div>
@@ -212,14 +212,6 @@ export function BusinessCaseWorkspace({ detailIndex: controlledDetailIndex, onDe
           </div>
         )}
         {!isGenerating && showTechnicalDetails && decisionTrace && <DecisionTrace trace={decisionTrace} />}
-        <div className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-dashed border-[#D7D7DB] bg-white p-3.5 text-[11px] leading-[1.45] text-[var(--color-text-dim)]">
-          <span className="font-[family-name:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.08em] text-[var(--color-primary)]">
-            How to use
-          </span>
-          <span>
-            Compare the modeled portfolio here, then open a business case to inspect its assumptions and add or remove it from the plan.
-          </span>
-        </div>
       </div>
     </div>
   );

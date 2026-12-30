@@ -125,7 +125,16 @@ export function WorkspacePersistence({ initialTab, startUseCaseJourney = false, 
       }
     });
     persist(false);
-    return () => { clearTimeout(timer); unsubscribeAdvisor(); unsubscribeArchitecture(); unsubscribeSettings(); };
+    // Deleted in another tab: leave, so this one cannot save it again.
+    const deleted = (event: StorageEvent) => {
+      const id = useAdvisorStore.getState().workspaceId;
+      if (!id || event.newValue !== null || event.key !== accountStorageKey(snapshotKey(id))) return;
+      stop();
+      window.location.assign('/dashboard#workspaces');
+    };
+    window.addEventListener('storage', deleted);
+    const stop = () => { clearTimeout(timer); unsubscribeAdvisor(); unsubscribeArchitecture(); unsubscribeSettings(); window.removeEventListener('storage', deleted); };
+    return stop;
   }, [readOnly]);
   return null;
 }

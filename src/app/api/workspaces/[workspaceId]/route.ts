@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// /api/workspaces/[workspaceId]: loads and saves one advisor or factory snapshot.
+// /api/workspaces/[workspaceId]: loads and saves one advisor or factory snapshot, and deletes an advisor workspace.
 import { isDeepStrictEqual } from 'node:util';
 import { NextRequest, NextResponse } from 'next/server';
+import { auth0 } from '@/lib/auth0';
+import { deleteWorkspaceData } from '@/services/account-data';
+import { readSavedConnection } from '@/services/saved-keys';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { DEFAULT_DARK_FACTORY_SNAPSHOT } from '@/store/dark-factory-store';
 import { databaseEnabled, readWorkspace, writeWorkspace, type WorkspaceKind } from '@/services/workspace-snapshots';
@@ -63,5 +66,23 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ saved: true });
   } catch {
     return NextResponse.json({ error: 'Workspace storage is unavailable.' }, { status: 503 });
+  }
+}
+
+/** Permanently delete an advisor workspace with its chat, history and memory. */
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ workspaceId: string }> }) {
+  const subject = (await auth0.getSession())?.user.sub;
+  if (!subject) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  const { workspaceId } = await params;
+  if (!uuidPattern.test(workspaceId) || request.nextUrl.searchParams.get('kind') !== 'advisor') return NextResponse.json({ error: 'Invalid workspace.' }, { status: 400 });
+  try {
+    const memoryDeleted = await deleteWorkspaceData(subject, workspaceId.toLowerCase(), {
+      databaseUrl: request.headers.get('x-neon-database-url') || undefined,
+      mem0ApiKey: request.headers.get('x-mem0-api-key') || (await readSavedConnection(subject, 'mem0'))?.mem0ApiKey,
+    });
+    return NextResponse.json({ deleted: true, memoryDeleted });
+  } catch (error) {
+    console.error('Could not delete a workspace.', error instanceof Error ? error.message : '');
+    return NextResponse.json({ error: 'The workspace could not be deleted.' }, { status: 502 });
   }
 }

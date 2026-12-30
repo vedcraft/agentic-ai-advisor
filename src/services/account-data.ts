@@ -161,6 +161,36 @@ export async function deleteAccountData(account: Account, options: DataRequestOp
   return { complete, appDataRemoved, results };
 }
 
+/**
+ * Delete one advisor workspace with its chat, history and memory, from every database this request can reach.
+ * Memory goes first: if it fails nothing else is removed, so the user can try again.
+ * Returns false when memory saved with a Mem0 key we no longer have was left behind.
+ */
+export async function deleteWorkspaceData(subject: string, clientId: string, options: Omit<DataRequestOptions, 'clientIds'>): Promise<boolean> {
+  const { found, overrideFailed } = await databases(options.databaseUrl);
+  if (overrideFailed) throw new Error('The connected database could not be reached.');
+  const owner = scopedId('user', subject);
+  const memoryId = scopedId('resource', subject, 'memory', clientId);
+  const sql = await database();
+  const keyIds = sql ? (await sql.query('SELECT key_id FROM user_memory_scopes WHERE user_id=$1::uuid AND memory_user_id=$2', [owner, memoryId])).map((row) => String(row.key_id)) : [];
+  // Demo memories are events on the workspace, so they go with it.
+  const clients = !keyIds.length && await isDemoSession() ? [] : memoryClients(options.mem0ApiKey);
+  for (const { id, mem0 } of clients) {
+    // Never call deleteAll without a userId: an unfiltered call targets other people's memories.
+    await mem0.deleteAll({ userId: memoryId });
+    if (sql) await sql.query('DELETE FROM user_memory_scopes WHERE user_id=$1::uuid AND memory_user_id=$2 AND key_id=$3', [owner, memoryId, id]);
+  }
+  const workspaceId = scopedId('resource', subject, 'advisor', clientId);
+  for (const target of found) {
+    await target.sql.transaction([
+      target.sql.query('DELETE FROM workspace_conversations WHERE workspace_id=$1::uuid AND owner_user_id=$2::uuid', [workspaceId, owner]),
+      // Its events are removed by their foreign key.
+      target.sql.query('DELETE FROM workspaces WHERE id=$1::uuid AND owner_user_id=$2::uuid', [workspaceId, owner]),
+    ]);
+  }
+  return keyIds.every((keyId) => clients.some((client) => client.id === keyId));
+}
+
 async function exportMemory(subject: string, options: DataRequestOptions) {
   const memories = new Map<string, unknown>();
   const warnings: string[] = [];

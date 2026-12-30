@@ -141,7 +141,7 @@ export function BusinessCaseWorkspace({ detailIndex: controlledDetailIndex, onDe
   }
 
   return (
-    <div className="min-h-full bg-[var(--color-surface-alt)] p-5 sm:p-[30px_40px_56px]">
+    <div className="min-h-full bg-[var(--color-surface-alt)] p-5 pb-24 sm:p-[30px_40px_88px]">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-col gap-4 border-b border-[var(--color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>

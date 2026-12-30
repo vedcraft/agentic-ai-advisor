@@ -10,89 +10,89 @@ export const ADRS: ADR[] = [
     num: '01',
     title: 'Model sovereignty & IP protection',
     context:
-      'When enterprises route workflows through shared commercial LLM providers (OpenAI, Anthropic, Google), they risk leaking institutional context and hard-won operational judgment into models that serve their entire industry. As Alex Karp and Satya Nadella have articulated: the scarce asset is no longer the model — it is the context the model learns from. Every claims decision, underwriting override, procurement negotiation, drug-discovery judgment, and fraud-detection pattern fed to a shared model becomes training signal that can dissolve competitive moats. The first adopter gets a productivity gain, but once every competitor runs the same model, the gain becomes the industry baseline and the model vendor captures the compounding learning. This ADR forces an explicit decision: where does the enterprise draw the line between workflows safe to run through shared models and workflows where institutional judgment must be kept sovereign?',
+      'When enterprises route workflows through shared commercial LLM providers (OpenAI, Anthropic, Google), prompts, corrections and decision patterns leave the organisation. Depending on contract terms, the provider may retain or learn from them. This matters most for proprietary decision logic such as claims decisions, underwriting overrides, procurement negotiation and fraud detection. The decision is which workflows may use shared models and which must run on infrastructure the enterprise controls.',
     domain: 'Intelligence & Models',
     layerRefs: ['02', '03', '09'],
     impact: 'High',
     drivers: [
-      'Risk of institutional know-how leaking into shared models that serve competitors',
-      'Value-capture asymmetry: enterprise contributes differentiated judgment, receives industry-average capability',
+      'Exposure of proprietary decision logic to shared model providers',
+      'Provider rights to retain or learn from prompts, corrections and usage patterns',
       'Regulatory and contractual limits on data residency, training opt-outs, and derived-judgment ownership',
-      'Competitive moat preservation: the spread between your operational judgment and the market\'s',
+      'Business impact if competitors gained the same decision logic',
       'Frontier model quality gap: self-hosted open-weight models vs. commercial providers on complex reasoning',
-      'Total cost of sovereign inference infrastructure (GPU CapEx, MLOps, talent)',
+      'Total cost of self-hosted inference (GPU CapEx, MLOps, staff)',
     ],
     options: [
       {
         id: '01-A',
         name: 'Cloud-provider models with contractual safeguards',
         description:
-          'Use commercial LLM APIs (OpenAI, Anthropic, Google, Azure OpenAI) for all workloads. Rely on enterprise agreements, no-train clauses, data processing addenda, and API isolation (dedicated endpoints, VPC peering) to protect IP. Accept that contractual protections cover the data but may not cover the derived judgment, task patterns, and workflow signals the provider observes at scale across your industry.',
+          'Use commercial LLM APIs (OpenAI, Anthropic, Google, Azure OpenAI) for all workloads. Rely on enterprise agreements, no-train clauses, data processing addenda, and API isolation (dedicated endpoints, VPC peering) to protect IP. Contracts cover the data but may not cover task patterns and usage signals the provider can observe.',
         pros: [
-          'Immediate access to frontier model quality — best reasoning, coding, and creative capability',
+          'Immediate access to frontier models for reasoning, coding and writing',
           'Zero GPU CapEx; no MLOps infrastructure or GPU talent required',
           'Provider handles scaling, reliability, safety alignment, and model updates',
-          'Enterprise-grade SLAs, SOC 2 compliance, and dedicated endpoint isolation available',
-          'Fastest path to production for any new agent use case',
+          'SLAs, SOC 2 compliance, and dedicated endpoint isolation available',
+          'No infrastructure to provision before the first deployment',
         ],
         cons: [
-          'No-train clauses protect input data but not the derived judgment: the provider sees which tasks you send, how you structure decisions, what corrections you make, and what patterns define your operations',
-          'If every competitor uses the same model, your operational edge — pricing intuition, fraud detection patterns, negotiation playbooks — becomes the industry baseline',
+          'No-train clauses cover input data, but the provider can still see which tasks you send, how decisions are structured and what you correct',
+          'Competitors can use the same models, so model choice alone gives no lasting advantage',
           'Provider deprecation cycles force re-validation of production agents on the vendor\'s schedule',
-          'The provider can enter your market using aggregate learnings from watching the industry (Anthropic in life sciences, OpenAI in legal/finance)',
-          'Concentrated dependency on 2–3 providers creates negotiating leverage and continuity risk',
+          'Model providers also sell industry products and may compete in your market',
+          'Dependency on 2–3 providers weakens your negotiating position and creates continuity risk',
         ],
-        when: 'Workflows where the task logic is commoditised (generic summarisation, translation, code generation), where no competitive moat depends on the judgment being exercised, or during pilot phases where speed-to-value outweighs sovereignty concerns.',
+        when: 'The task is generic (summarisation, translation, code generation), exposes no proprietary decision logic, or is a pilot with low-sensitivity data.',
         effort: 'Low',
       },
       {
         id: '01-B',
         name: 'Self-hosted sovereign models for sensitive workflows',
         description:
-          'Deploy open-weight models (Llama 4, Mistral, Qwen, DeepSeek, Falcon) on enterprise-controlled infrastructure for any workflow where institutional judgment is the product. Fine-tune on proprietary data. Keep all inference, training signal, corrections, overrides, and decision traces within the organisational perimeter. Use cloud APIs only for generic, non-differentiated tasks where leakage has zero competitive consequence.',
+          'Deploy open-weight models (Llama 4, Mistral, Qwen, DeepSeek, Falcon) on enterprise-controlled infrastructure for workflows that contain proprietary decision logic. Fine-tune on proprietary data. Keep inference, training data, corrections, overrides and decision traces inside the organisation. Use cloud APIs only for generic tasks.',
         pros: [
-          'Complete sovereignty: institutional know-how never leaves the perimeter and cannot be aggregated by a provider across competitors',
-          'The enterprise owns the learning curve — fine-tuned models improve from your data alone, not your industry\'s',
+          'Prompts, corrections and decision traces stay inside the organisation',
+          'Fine-tuned weights and training data belong to the enterprise',
           'Predictable cost at high inference volumes; no per-token pricing exposure',
-          'Full control over model versioning, update cadence, and deprecation — no forced migrations',
+          'You control model versions, updates and retirement dates',
           'Can be air-gapped for the highest-security or classified environments',
         ],
         cons: [
-          'Significant GPU CapEx and ongoing MLOps investment (vLLM, TGI, model serving, HA)',
-          'Open-weight models lag frontier commercial models on the most complex reasoning tasks — the quality gap is narrowing but real',
-          'Requires in-house ML engineering talent for fine-tuning, safety alignment, and evaluation',
-          'Slower adoption velocity: standing up sovereign infrastructure delays first use cases by weeks to months',
-          'Model security burden shifts to the enterprise — prompt injection, jailbreak, and weight-theft risks must be managed internally',
+          'High GPU CapEx and ongoing MLOps cost (vLLM, TGI, model serving, HA)',
+          'Open-weight models lag frontier commercial models on the most complex reasoning tasks',
+          'Requires in-house ML engineers for fine-tuning, safety alignment, and evaluation',
+          'Building the infrastructure delays the first use cases by weeks to months',
+          'The enterprise must manage prompt injection, jailbreak and weight-theft risks itself',
         ],
-        when: 'Workflows where the judgment exercised IS the competitive advantage — claims adjudication, proprietary trading signals, drug-discovery decisions, underwriting exceptions, procurement negotiation tactics, fraud-detection playbooks — and where leaking that judgment to a shared model would erode the enterprise\'s moat.',
+        when: 'Workflows contain proprietary decision logic whose disclosure would harm the business, such as claims adjudication, trading signals, drug discovery, underwriting exceptions or fraud detection.',
         effort: 'High',
       },
       {
         id: '01-C',
         name: 'Tiered sovereignty: classify workflows by IP sensitivity and route accordingly',
         description:
-          'Establish a formal workflow classification framework — Sovereign (institutional judgment, competitive moat), Sensitive (regulated data but commodity logic), and General (no IP or regulatory concern). Sovereign workflows run on self-hosted models with proprietary fine-tuning. Sensitive workflows use cloud APIs with enterprise agreements and data controls. General workflows use the cheapest available model. The classification is reviewed quarterly and enforced by the model selection layer (ADR-11).',
+          'Classify each workflow as Sovereign (proprietary decision logic), Sensitive (regulated data, generic logic) or General (no IP or regulatory concern). Sovereign workflows run on self-hosted models with proprietary fine-tuning. Sensitive workflows use cloud APIs with enterprise agreements and data controls. General workflows use the cheapest available model. The classification is reviewed quarterly and enforced by the model selection layer (ADR-11).',
         pros: [
-          'Protects the enterprise\'s most valuable judgment while capturing cloud-API productivity gains for commodity tasks',
-          'Explicit classification forces executive-level conversation: "Is this workflow our moat or our commodity?"',
-          'Cost-efficient: sovereign infrastructure only for the workflows that justify it',
-          'Progressive sovereignty: start with cloud APIs, promote workflows to sovereign tier as their strategic value becomes clear',
-          'Classification framework becomes a durable governance artefact that outlasts any specific model or provider',
+          'Keeps proprietary decision logic in-house and uses cloud APIs for generic tasks',
+          'Business owners must state which workflows are proprietary',
+          'Self-hosting cost applies only to workflows that need it',
+          'Workflows can start on cloud APIs and move to the sovereign tier if reclassified',
+          'The classification does not depend on a specific model or provider',
         ],
         cons: [
-          'Classification is subjective and politically charged — business units may resist having their workflows labelled "commodity"',
-          'Requires ongoing review as competitive dynamics shift — today\'s moat may become tomorrow\'s commodity',
+          'Classification involves judgment, and business units may dispute it',
+          'Classifications need regular review as the business and regulations change',
           'Operating two parallel inference stacks (sovereign + cloud) increases platform complexity and cost',
-          'Border cases ("sensitive but strategically important") will require escalation and judgment calls',
+          'Borderline cases need an escalation route',
           'Initial classification exercise is time-intensive across a large portfolio of agent use cases',
         ],
-        when: 'Default for enterprises with a meaningful portfolio of agent use cases where some workflows involve genuine competitive judgment and others are operationally valuable but commoditised. Requires executive sponsorship of the classification framework.',
+        when: 'The portfolio mixes proprietary and generic workflows, and an executive will own the classification.',
         effort: 'Medium',
       },
     ],
     defaultChoice: 2,
     consequences:
-      'Tiered sovereignty (option C) is the recommended default because it forces the most important strategic question: "If every competitor learned how we handle this decision, would we still be better than them?" Workflows that pass that test go to cloud APIs; workflows that fail it stay sovereign. The classification framework must be owned at the C-suite level — it is a business strategy decision disguised as a technical architecture choice. Coordinate with ADR-11 (model selection) to enforce tier routing, ADR-13 (data protection) for data-class alignment, and ADR-10 (model sourcing) for the model pool each tier draws from. Review the classification quarterly: the quality gap between frontier and open-weight models is closing, which will shift the cost-benefit calculus toward sovereign hosting over time.',
+      'Tiered sovereignty (option C) is the recommended default because it limits self-hosting to workflows that need it. For each workflow, ask whether the business would be harmed if a competitor learned how the decision is made. If yes, keep it sovereign; if no, use cloud APIs. An executive should own the classification, because it is a business decision. Coordinate with ADR-11 (model selection) to enforce tier routing, ADR-13 (data protection) for data-class alignment, and ADR-10 (model sourcing) for the model pool each tier draws from. Review the classification quarterly, including the quality and cost of open-weight models.',
     relatedAdrs: ['11', '10', '13', '07'],
   },
     {
@@ -175,7 +175,7 @@ export const ADRS: ADR[] = [
     ],
     defaultChoice: 1,
     consequences:
-      'Tiered autonomy establishes a durable governance framework that lets the organisation scale agent autonomy incrementally. Tier classifications must be reviewed as agent capabilities expand. Approval gate latency should be monitored to avoid becoming a throughput bottleneck.',
+      'Tiers let the organisation extend agent autonomy in steps. Review an agent\'s tier whenever its tools or permissions change. Monitor approval time so that gates do not delay work.',
     relatedAdrs: ['15', '14', '16'],
   },
     {
@@ -188,7 +188,7 @@ export const ADRS: ADR[] = [
     impact: 'High',
     drivers: [
       'Data residency and sovereignty requirements',
-      'Vendor lock-in risk and negotiating leverage',
+      'Vendor lock-in risk and negotiating position',
       'Latency sensitivity of real-time agent interactions',
       'Cost predictability vs. elasticity needs',
       'Regulatory compliance and audit boundaries',
@@ -198,11 +198,11 @@ export const ADRS: ADR[] = [
         id: '03-A',
         name: 'Single-cloud (all-in on one hyperscaler)',
         description:
-          'Commit fully to one cloud provider (AWS, Azure, or GCP) for all agentic AI infrastructure — LLM APIs, orchestration, data, and execution fabric — leveraging native managed services end-to-end.',
+          'Commit fully to one cloud provider (AWS, Azure, or GCP) for all agentic AI infrastructure — LLM APIs, orchestration, data and runtime — using its managed services throughout.',
         pros: [
           'Deepest native service integration (managed LLMs, vector DBs, pipelines)',
           'Simplified operations, unified IAM, and single support relationship',
-          'Best-in-class committed spend discounts and reserved capacity',
+          'Committed-spend discounts and reserved capacity',
           'Fastest time-to-value; no cross-cloud networking complexity',
           'Unified observability and audit trail within one control plane',
         ],
@@ -210,7 +210,7 @@ export const ADRS: ADR[] = [
           'High vendor lock-in; proprietary API surfaces constrain portability',
           'Single provider outage can take down the entire agentic platform',
           'Limited ability to adopt best-of-breed models or tools from rival clouds',
-          'Concentrated spend; limited negotiating leverage at contract renewal',
+          'Concentrated spend weakens your position at contract renewal',
           'May not satisfy multi-jurisdiction data residency mandates',
         ],
         when: 'Greenfield builds with no existing multi-cloud footprint, where speed and operational simplicity outweigh portability concerns and regulatory requirements allow single-region/single-cloud hosting.',
@@ -225,13 +225,13 @@ export const ADRS: ADR[] = [
           'Avoids deep vendor lock-in; workloads portable across providers',
           'Access to the best model and service from each provider simultaneously',
           'Resilience through geographic and provider diversification',
-          'Negotiating leverage across multiple vendor contracts',
+          'Alternative vendors when negotiating contracts',
           'Satisfies multi-jurisdiction residency requirements more easily',
         ],
         cons: [
-          'Significant operational complexity: multiple IAM systems, networking, and billing',
+          'High operational complexity: multiple IAM systems, networking, and billing',
           'Cross-cloud egress costs can erode economic benefits',
-          'Requires robust abstraction layer (LLM gateway, service mesh) to manage heterogeneity',
+          'Requires an abstraction layer (LLM gateway, service mesh) across providers',
           'Harder to achieve unified observability across providers',
           'Longer initial setup and governance overhead',
         ],
@@ -244,7 +244,7 @@ export const ADRS: ADR[] = [
         description:
           'Host the primary agentic AI infrastructure on-premises (private data centres or sovereign cloud) for sensitive workloads, using public cloud only for burst capacity, frontier model APIs that cannot be self-hosted, or non-sensitive pipelines.',
         pros: [
-          'Maximum data sovereignty and compliance posture for regulated industries',
+          'Full control of data location and access for regulated industries',
           'No data leaves the perimeter for sensitive workflows',
           'Long-term cost predictability on owned hardware at scale',
           'Aligns with existing on-prem security and audit frameworks',
@@ -254,7 +254,7 @@ export const ADRS: ADR[] = [
           'High CapEx and long procurement cycles for GPU/TPU infrastructure',
           'Limited access to managed frontier models (GPT-4o, Claude, Gemini)',
           'Slower iteration; on-prem capacity is fixed and hard to scale elastically',
-          'Requires significant in-house MLOps and infrastructure engineering capability',
+          'Requires in-house MLOps and infrastructure engineering capability',
           'Hybrid connectivity (VPN/Direct Connect) adds latency and operational risk',
         ],
         when: 'Highly regulated industries (defence, finance, healthcare) with strict data residency or air-gap requirements, or organisations that already operate large private GPU clusters and prioritise control over agility.',
@@ -306,9 +306,9 @@ export const ADRS: ADR[] = [
         id: 'B',
         name: 'Federated ownership',
         description:
-          'Product teams own their agent implementations end-to-end including deployment and operations; a shared SRE function provides tooling, standards, golden paths, and consultancy but does not operate product team agents.',
+          'Product teams own their agent implementations, including deployment and operations; a shared SRE function provides tooling, standards, golden paths, and consultancy but does not operate product team agents.',
         pros: [
-          'Maximum autonomy and velocity for product teams',
+          'Product teams can release without waiting for a central team',
           'SRE scales as an enablement function rather than a bottleneck',
           'Product teams have deep context on their own agent behaviour and failure modes',
           'Encourages best-practice adoption through inner-source tooling and templates',
@@ -347,7 +347,7 @@ export const ADRS: ADR[] = [
     ],
     defaultChoice: 2,
     consequences:
-      'The hybrid model creates a scalable, low-friction operating model. The platform/product boundary must be codified in a service contract before teams onboard. Incident runbooks must clearly define the triage handoff between platform SRE and product team on-call. Canary deployment gates for shared infrastructure changes should be automated to prevent regressions across all consuming teams.',
+      'Define the platform/product boundary in a service contract before teams onboard. Incident runbooks must clearly define the triage handoff between platform SRE and product team on-call. Canary deployment gates for shared infrastructure changes should be automated to prevent regressions across all consuming teams.',
     relatedAdrs: ['03', '05', '28'],
   },
 
@@ -364,7 +364,7 @@ export const ADRS: ADR[] = [
       'Blast-radius containment for runaway agent experiments',
       'Regulatory audit requirements for environment separation',
       'Cost attribution and chargeback to business units',
-      'Developer velocity vs. governance overhead trade-off',
+      'Delivery speed vs. governance overhead',
       'Multi-tenant isolation between lines of business',
     ],
     options: [
@@ -374,7 +374,7 @@ export const ADRS: ADR[] = [
         description:
           'All environments share a single platform (Kubernetes cluster, cloud project, agent orchestration layer) with isolation enforced purely through namespaces, resource tags, RBAC policies, and network policies. No physical separation between dev/test/prod.',
         pros: [
-          'Lowest infrastructure cost; maximises resource utilisation',
+          'Lowest infrastructure cost and highest resource utilisation',
           'Fastest developer onboarding; single control plane to manage',
           'Simpler observability pipeline — one set of tooling for all environments',
           'Easier resource sharing for common services (vector store, LLM gateway)',
@@ -437,7 +437,7 @@ export const ADRS: ADR[] = [
     ],
     defaultChoice: 2,
     consequences:
-      'The hybrid model (option C) is the recommended default for enterprise-scale deployments. It allows shared platform economics while providing LOB-level blast-radius containment. Requires investment in IaC-based sandbox provisioning and coordination with ADR-03 (cloud topology) and the observability layer to ensure unified monitoring across sandbox boundaries.',
+      'The hybrid model (option C) is the recommended default for enterprise-scale deployments. It shares platform cost while limiting the effect of a failure to one line of business. Requires investment in IaC-based sandbox provisioning and coordination with ADR-03 (cloud topology) and the observability layer to ensure unified monitoring across sandbox boundaries.',
     relatedAdrs: ['03', '14'],
   },
     {
@@ -504,7 +504,7 @@ export const ADRS: ADR[] = [
         id: '06-C',
         name: 'Hybrid: API gateway for synchronous + event bus for async/long-running',
         description:
-          'Deploy both an API gateway and an event streaming backbone. Short-lived, interactive agent tasks use the synchronous API path. Long-running, batch, or multi-step agent workflows are submitted as events and processed asynchronously. A status/polling or webhook mechanism bridges the two for callers that need eventual results.',
+          'Deploy both an API gateway and an event streaming platform. Short-lived, interactive agent tasks use the synchronous API path. Long-running, batch, or multi-step agent workflows are submitted as events and processed asynchronously. A status/polling or webhook mechanism bridges the two for callers that need eventual results.',
         pros: [
           'Right tool for each pattern: interactive tasks stay fast, batch tasks stay scalable',
           'Long-running agents do not block or timeout synchronous callers',
@@ -525,7 +525,7 @@ export const ADRS: ADR[] = [
     ],
     defaultChoice: 2,
     consequences:
-      'The hybrid model (option C) is the recommended default for enterprise agentic platforms. It accommodates the full spectrum of agent interaction patterns without forcing all workloads into a single integration style. Requires coordination with the entry & triggers layer to classify inbound requests and route them to the correct plane, and with ADR-20 (context/memory) to ensure long-running async tasks can reconstruct context on resumption.',
+      'The hybrid model (option C) is the recommended default for enterprise agentic platforms. It supports both synchronous and asynchronous agent workloads. Requires coordination with the entry & triggers layer to classify inbound requests and route them to the correct plane, and with ADR-20 (context/memory) to ensure long-running async tasks can reconstruct context on resumption.',
     relatedAdrs: ['07', '18'],
   },
     {
@@ -547,7 +547,7 @@ export const ADRS: ADR[] = [
       {
         id: 'custom-build',
         name: 'Custom-built gateway',
-        description: 'Build a bespoke gateway layer (e.g. NGINX/Envoy + custom middleware) that mediates all LLM calls, enforces policies, and integrates with internal observability.',
+        description: 'Build a custom gateway layer (e.g. NGINX/Envoy + custom middleware) that mediates all LLM calls, enforces policies, and integrates with internal observability.',
         pros: [
           'Full control over routing logic, caching strategy, and policy enforcement',
           'No vendor lock-in — runs on any cloud or on-premises',
@@ -555,7 +555,7 @@ export const ADRS: ADR[] = [
           'Deep integration with existing API management infrastructure',
         ],
         cons: [
-          'Significant engineering investment to build and maintain',
+          'High engineering cost to build and maintain',
           'Must independently implement semantic caching, token metering, and failover',
           'Slower time-to-value; diverts engineering from business-facing features',
           'Operational burden: SLA, patching, scaling are all on you',
@@ -590,7 +590,7 @@ export const ADRS: ADR[] = [
           'Cloud-agnostic: routes to any provider from a single control plane',
           'Purpose-built for LLM workloads with semantic caching, fallback chains, and cost tracking',
           'Faster than custom-build; more flexible than hyperscaler-native',
-          'Growing ecosystem of plugins and integrations',
+          'Growing number of plugins and integrations',
         ],
         cons: [
           'Introduces a third-party dependency and potential single point of failure',
@@ -603,7 +603,7 @@ export const ADRS: ADR[] = [
       },
     ],
     defaultChoice: 1,
-    consequences: 'The AI gateway is the single chokepoint for every LLM call — the decision here directly shapes cost visibility, security posture, and how quickly new models or protocols can be onboarded. A wrong choice either under-invests (no governance) or over-invests (building what you could buy).',
+    consequences: 'Every LLM call passes through the gateway, so this choice affects cost visibility, security controls, availability, and the effort to add models or protocols. Compare the cost of building and operating it with the cost of buying it.',
     relatedAdrs: ['24', '19'],
   },
     {
@@ -655,7 +655,7 @@ export const ADRS: ADR[] = [
           'Maximum throughput headroom during traffic spikes',
         ],
         cons: [
-          'Significant infrastructure cost — full capacity in every active region',
+          'High infrastructure cost — full capacity in every active region',
           'Distributed state consistency (agent memory, queues) is complex to maintain',
           'Requires careful conflict resolution for shared memory or workflow state',
           'Higher operational expertise requirement for multi-region coordination',
@@ -772,7 +772,7 @@ export const ADRS: ADR[] = [
     ],
     defaultChoice: 2,
     consequences:
-      'The hybrid model provides cost guardrails without sacrificing flexibility. Burst pool sizing should be reviewed quarterly against actual usage patterns. Teams must receive timely spend dashboards to make informed optimisation decisions. Token cost anomaly detection should be wired into the observability stack.',
+      'The hybrid model caps spend while allowing approved bursts. Burst pool sizing should be reviewed quarterly against actual usage patterns. Teams must receive timely spend dashboards to make informed optimisation decisions. Token cost anomaly detection should be wired into the observability stack.',
     relatedAdrs: ['07', '10'],
   },
 
@@ -828,7 +828,7 @@ export const ADRS: ADR[] = [
           'Model weights are owned; no vendor can deprecate or revoke access',
         ],
         cons: [
-          'Significant GPU CapEx or cloud compute cost for serving infrastructure',
+          'High GPU CapEx or cloud compute cost for serving infrastructure',
           'Open-weight models currently lag frontier commercial models on complex reasoning tasks',
           'Requires dedicated MLOps and infrastructure engineering capability',
           'Safety and alignment work (RLHF, guardrails) must be done in-house',
@@ -841,7 +841,7 @@ export const ADRS: ADR[] = [
         id: '10-C',
         name: 'Multi-model routing (hybrid: route by task to best-fit model)',
         description:
-          'Implement a model router (part of the LLM gateway, ADR-07) that selects the optimal model for each inference call based on task type, data classification, latency SLA, and cost budget. Frontier APIs for complex/creative tasks; smaller self-hosted models for high-volume, low-complexity, or sensitive-data tasks.',
+          'Implement a model router (part of the LLM gateway, ADR-07) that selects a model for each inference call based on task type, data classification, latency SLA, and cost budget. Frontier APIs for complex/creative tasks; smaller self-hosted models for high-volume, low-complexity, or sensitive-data tasks.',
         pros: [
           'Optimises cost by routing simple tasks to cheap/fast models',
           'Maintains frontier quality for tasks that genuinely require it',
@@ -886,7 +886,7 @@ export const ADRS: ADR[] = [
         id: '11-A',
         name: 'Automatic gateway-level selection',
         description:
-          'The AI gateway (ADR-07) inspects every inbound request — task type, token estimate, data classification label, caller identity, latency budget — and automatically selects the optimal model from the available pool. Agents and developers never specify a model; the gateway owns the decision end-to-end. Selection policies are configured centrally by the platform team.',
+          'The AI gateway (ADR-07) inspects every inbound request — task type, token estimate, data classification label, caller identity, latency budget — and selects a model from the approved pool. Agents and developers never specify a model. Selection policies are configured centrally by the platform team.',
         pros: [
           'Centralised optimisation — platform team can shift traffic across models without touching agent code',
           'Automatic cost reduction by routing simple tasks to cheaper, faster models',
@@ -945,13 +945,13 @@ export const ADRS: ADR[] = [
           'Cannot centrally shift traffic during incidents or cost overruns without code changes',
           'Inconsistent model choices across teams: same task type may hit three different models',
         ],
-        when: 'Small teams or early-stage platforms where developer velocity matters more than centralised governance, or specialised agents whose output quality is tightly coupled to a specific model version.',
+        when: 'Small teams or early-stage platforms where delivery speed matters more than central governance, or specialised agents whose output quality is tightly coupled to a specific model version.',
         effort: 'Low',
       },
     ],
     defaultChoice: 1,
     consequences:
-      'Rule-engine-based selection (option B) is the recommended default. It provides auditable, deterministic routing without the opacity of fully automatic selection or the governance gap of developer-specified models. The rule engine should sit within or alongside the AI gateway (ADR-07) and consume data classification labels from ADR-13. Rules must be version-controlled and testable. Invest in a simulation capability early — "what-if" analysis against historical traffic prevents rule changes from silently degrading quality. As the platform matures, high-confidence rules can be promoted to automatic gateway-level policies (option A) for commodity tasks. Publish a short list of approved models under stable names, state which roles may call each one, and keep provider keys in the gateway.',
+      'Rule-engine-based selection (option B) is the recommended default. Routing is deterministic and can be audited, unlike fully automatic selection or models chosen by developers. The rule engine should sit within or alongside the AI gateway (ADR-07) and consume data classification labels from ADR-13. Rules must be version-controlled and testable. Test rule changes against historical traffic before release to catch quality regressions. Rules that prove reliable can later become automatic gateway policies (option A) for generic tasks. Publish a short list of approved models under stable names, state which roles may call each one, and keep provider keys in the gateway.',
     relatedAdrs: ['07', '10', '13', '28'],
   },
     {
@@ -984,7 +984,7 @@ export const ADRS: ADR[] = [
         ],
         cons: [
           'Context window consumed by examples and instructions reduces space for task content',
-          'Performance ceiling is bounded by what the base model already knows',
+          'Performance is limited by what the base model already knows',
           'Prompt sensitivity: small phrasing changes can cause large output quality swings',
           'Domain-specific jargon, formats, or reasoning patterns may not be reliably elicited',
           'Prompt content is exposed in-context — a risk for proprietary IP in system prompts',
@@ -998,9 +998,9 @@ export const ADRS: ADR[] = [
         description:
           'Train model weights on domain-specific data to improve task performance, format adherence, or specialised reasoning. Full fine-tuning updates all parameters; LoRA/QLoRA update a small adapter layer, making it feasible on a single GPU for models up to 70B parameters.',
         pros: [
-          'Significantly higher domain task performance when labelled data is available',
+          'Higher domain task performance when labelled data is available',
           'Bakes domain knowledge into weights — reduces context window pressure',
-          'LoRA/QLoRA dramatically reduces compute and memory cost vs. full fine-tuning',
+          'LoRA/QLoRA reduces compute and memory cost vs. full fine-tuning',
           'Consistent output format and tone without verbose system prompts',
           'Enables smaller, cheaper models to match larger general-purpose ones on narrow tasks',
         ],
@@ -1039,7 +1039,7 @@ export const ADRS: ADR[] = [
     ],
     defaultChoice: 2,
     consequences:
-      'The hybrid approach (option C) is the recommended default. It preserves deployment velocity while creating a principled path to fine-tuning for high-value workflows. Requires the observability layer (ADR-28) to produce the quality signals that drive fine-tuning decisions, and alignment with ADR-10 to ensure fine-tuned adapters are deployed against the correct self-hosted base models.',
+      'The hybrid approach (option C) is the recommended default. Start with prompting, and fine-tune only the workflows where measured quality falls short. Requires the observability layer (ADR-28) to produce the quality signals that drive fine-tuning decisions, and alignment with ADR-10 to ensure fine-tuned adapters are deployed against the correct self-hosted base models.',
     relatedAdrs: ['10', '28'],
   },
 
@@ -1111,7 +1111,7 @@ export const ADRS: ADR[] = [
           'Combines all controls: (1) perimeter classification and redaction before data enters the agent, (2) in-flight DLP middleware across agent pipeline steps, (3) output filtering on agent responses before delivery to consumers, and (4) immutable audit logging of all data access and transformation events. Each layer independently catches what others miss.',
         pros: [
           'Layered controls mean no single failure exposes regulated data end-to-end',
-          'Comprehensive audit trail satisfies the most stringent regulatory requirements',
+          'Audit trail covers every stage of the pipeline',
           'Output filtering prevents sensitive data from reaching downstream consumers even if earlier layers fail',
           'Aligns with zero-trust data security principles applicable to agentic architectures',
           'Positions the organisation for the highest maturity level of agentic data governance',
@@ -1119,17 +1119,17 @@ export const ADRS: ADR[] = [
         cons: [
           'Highest implementation and operational complexity across all three options',
           'Cumulative latency of multiple classification passes may breach agent SLAs',
-          'Requires significant investment in tooling, policy definition, and ongoing maintenance',
+          'High cost for tooling, policy definition, and ongoing maintenance',
           'Risk of over-redaction: aggressive multi-layer controls may degrade agent task quality',
-          'Audit log volume at enterprise scale requires a robust log management and retention strategy',
+          'Audit log volume at enterprise scale requires log management and a retention policy',
         ],
-        when: 'Regulated industries (healthcare, financial services, government) with strict data handling mandates, high-sensitivity agentic use cases, or organisations that have experienced prior data incidents and require the strongest available control posture.',
+        when: 'Regulated industries (healthcare, financial services, government) with strict data handling mandates, high-sensitivity agentic use cases, or organisations that have experienced prior data incidents and need controls at every stage.',
         effort: 'High',
       },
     ],
     defaultChoice: 2,
     consequences:
-      'Defence-in-depth (option C) is the recommended default for enterprise agentic platforms handling any regulated data. While operationally complex, it is the only posture that provides evidence of control at every stage of the pipeline — essential for regulatory audit. Coordinate with ADR-27 (enterprise context graph) to ensure classified entities are consistently labelled across the knowledge graph, and with ADR-16 (observability) to ensure audit logs are immutable, queryable, and retained per policy. Right-to-erasure obligations require propagation into agent memory stores and retrieval indices.',
+      'Defence-in-depth (option C) is the recommended default for enterprise agentic platforms handling any regulated data. It is operationally complex, but it provides evidence of control at every stage for regulatory audit. Coordinate with ADR-27 (enterprise context graph) to ensure classified entities are consistently labelled across the knowledge graph, and with ADR-16 (observability) to ensure audit logs are immutable, queryable, and retained per policy. Right-to-erasure obligations require propagation into agent memory stores and retrieval indices.',
     relatedAdrs: ['15', '14', '16'],
   },
     {
@@ -1190,7 +1190,7 @@ export const ADRS: ADR[] = [
         name: 'Dual identity (user + agent)',
         description: 'Agents carry both: the originating user\'s delegated identity (for user-context-bound actions) and their own managed identity (for infrastructure and agent-to-agent actions). Permissions are the intersection of both.',
         pros: [
-          'Strongest security model: agent scope = intersection of user + agent permissions',
+          'Narrowest permissions: agent scope = intersection of user + agent permissions',
           'Supports both user-initiated and background/autonomous workflows',
           'Full audit trail with both user and agent attribution',
           'Enables fine-grained conditional access policies',
@@ -1201,18 +1201,18 @@ export const ADRS: ADR[] = [
           'Token management and permission intersection add latency',
           'Governance burden: must manage both user and agent permission sets',
         ],
-        when: 'You need the strongest security posture: agents that respect user context when present but can also operate autonomously with their own scoped identity.',
+        when: 'Agents act both on behalf of users and on their own, and each case needs separate, scoped permissions.',
         effort: 'High',
       },
     ],
     defaultChoice: 2,
-    consequences: 'Identity is the foundation of all downstream security decisions — tools, data access, and guardrails all depend on knowing who (or what) is making the request. An under-specified identity model creates ungovernable agents; an over-specified one blocks legitimate automation.',
+    consequences: 'Tool access, data access and guardrails all depend on knowing who or what is making the request. If identity is too coarse, actions cannot be attributed or revoked; if permissions are too narrow, legitimate automation is blocked.',
     relatedAdrs: ['07', '15'],
   },
     {
     num: '15',
     title: 'Guardrails implementation pattern',
-    context: 'Every production agent needs guardrails — the question is whether they are embedded in the agent prompt, enforced at the gateway, implemented as a separate guardrails service, or layered across all three. The pattern choice affects latency, coverage, and how quickly new policies can be deployed.',
+    context: 'The decision is whether guardrails are embedded in the agent prompt, enforced at the gateway, implemented as a separate guardrails service, or layered across all three. The pattern choice affects latency, coverage, and how quickly new policies can be deployed.',
     domain: 'Security & Governance',
     layerRefs: ['09'],
     impact: 'High',
@@ -1227,7 +1227,7 @@ export const ADRS: ADR[] = [
       {
         id: 'prompt-embedded',
         name: 'Prompt-embedded guardrails',
-        description: 'Safety rules, content policies, and behavioral constraints are encoded directly in the agent\'s system prompt. The model self-polices based on instructions.',
+        description: 'Safety rules, content policies, and behavioral constraints are encoded directly in the agent\'s system prompt. The model is expected to follow them; nothing outside it enforces them.',
         pros: [
           'Zero additional infrastructure — just prompt text',
           'No extra latency — guardrails are part of the generation',
@@ -1278,12 +1278,12 @@ export const ADRS: ADR[] = [
           'Requires coordination between prompt, gateway, and service teams',
           'Over-engineering risk for simple use cases',
         ],
-        when: 'You are building high-stakes agents (financial, healthcare, legal) where a single guardrail layer is insufficient for regulatory or risk requirements.',
+        when: 'Agents work in regulated or high-risk domains (financial, healthcare, legal) where a single guardrail layer is insufficient for regulatory or risk requirements.',
         effort: 'High',
       },
     ],
     defaultChoice: 2,
-    consequences: 'Guardrails are the primary trust mechanism for autonomous agents. Under-investing leaves you exposed to prompt injection, data leakage, and regulatory non-compliance. The pattern must match the risk profile of the agent\'s actions — an agent that reads is different from an agent that writes.',
+    consequences: 'Weak guardrails expose the organisation to prompt injection, data leakage and non-compliance. Match the pattern to the risk of the agent\'s actions: an agent that writes needs stricter controls than one that only reads.',
     relatedAdrs: ['07', '27'],
   },
     {
@@ -1330,12 +1330,12 @@ export const ADRS: ADR[] = [
         pros: [
           'Complete audit trail — every decision is fully reconstructable',
           'Satisfies the most stringent regulatory explainability requirements',
-          'Enables rich forensics and root-cause analysis for incidents',
+          'Supports forensics and root-cause analysis for incidents',
           'Full data for offline evaluation, red-teaming, and model improvement',
           'Guardrail invocation logs enable detection of adversarial patterns',
         ],
         cons: [
-          'Significant storage cost — LLM reasoning traces are large and verbose',
+          'High storage cost — LLM reasoning traces are large and verbose',
           'PII and confidential data in prompts/outputs requires careful access controls and masking',
           'High ingestion pipeline throughput requirement',
           'Long retention of full traces increases data breach exposure',
@@ -1362,13 +1362,13 @@ export const ADRS: ADR[] = [
           'More complex logging pipeline — multiple schemas and routing rules to maintain',
           'Auditors may challenge tier boundaries and demand justification',
         ],
-        when: 'Default for most enterprises with mixed workload risk profiles — maximises compliance coverage at sustainable cost.',
+        when: 'Default for most enterprises with mixed workload risk profiles — full logging is limited to the workflows that need it.',
         effort: 'Medium',
       },
     ],
     defaultChoice: 2,
     consequences:
-      'Tiered logging ensures full regulatory coverage for high-risk workflows while keeping storage costs manageable. Tier classification must be part of the agent onboarding process. Log stores must be write-once with access controls limiting reads to authorised audit roles. Exportable audit packages should be validated against regulator requirements before the platform goes live. Keep prompt, answer and tool content out of general traces and logs by default; capture it only in the tier that needs it.',
+      'Tiered logging captures full detail for high-risk workflows and limits storage cost for the rest. Tier classification must be part of the agent onboarding process. Log stores must be write-once with access controls limiting reads to authorised audit roles. Exportable audit packages should be validated against regulator requirements before the platform goes live. Keep prompt, answer and tool content out of general traces and logs by default; capture it only in the tier that needs it.',
     relatedAdrs: ['15', '28', '02'],
   },
 
@@ -1376,14 +1376,14 @@ export const ADRS: ADR[] = [
     {
     num: '17',
     title: 'Agent framework selection',
-    context: 'The agent framework is the development and runtime layer that provides the reasoning loop, tool invocation, state management, and deployment model. The choice between a cloud-native framework, an open-source framework, or a minimal custom harness has deep implications for portability, feature depth, and long-term maintainability.',
+    context: 'The agent framework is the development and runtime layer that provides the reasoning loop, tool invocation, state management, and deployment model. The choice between a cloud-native framework, an open-source framework, or a minimal custom harness affects portability, available features and maintenance effort.',
     domain: 'Orchestration',
     layerRefs: ['05'],
     impact: 'High',
     drivers: [
       'Cloud portability: must agents run across multiple cloud providers?',
       'Feature completeness: checkpointing, human-in-the-loop, streaming, memory',
-      'Community and ecosystem maturity',
+      'Community size and available integrations',
       'Learning curve and developer experience',
       'Production readiness: managed hosting, scaling, monitoring',
     ],
@@ -1393,7 +1393,7 @@ export const ADRS: ADR[] = [
         name: 'Cloud-native framework',
         description: 'Adopt the primary cloud provider\'s agent framework: Azure\'s Microsoft Agent Framework (MAF), AWS\'s Strands Agents, or GCP\'s Agent Development Kit (ADK).',
         pros: [
-          'Deepest integration with the provider\'s ecosystem (identity, tools, monitoring)',
+          'Integrates with the provider\'s identity, tools and monitoring',
           'Managed runtime with built-in scaling, checkpointing, and deployment',
           'First-party support, documentation, and enterprise SLA',
           'Fastest path for teams already invested in one cloud',
@@ -1401,7 +1401,7 @@ export const ADRS: ADR[] = [
         cons: [
           'Tied to the provider\'s feature roadmap and release cadence',
           'Portability is limited — switching clouds means rewriting framework code',
-          'May lag open-source in cutting-edge features (new patterns, protocols)',
+          'May support new patterns and protocols later than open source',
           'Community is smaller and cloud-specific',
         ],
         when: 'Your organisation is committed to a primary cloud, values managed infrastructure and SLA, and portability across clouds is not a near-term requirement.',
@@ -1413,8 +1413,8 @@ export const ADRS: ADR[] = [
         description: 'Use a cloud-agnostic open-source agent framework. LangGraph provides graph-based orchestration with checkpointing; CrewAI offers role-based multi-agent patterns; AutoGen (community) provides conversation-driven agents.',
         pros: [
           'Cloud-agnostic: runs on any provider or on-premises',
-          'Rapid innovation and cutting-edge pattern support',
-          'Large community, rich ecosystem of integrations and examples',
+          'New patterns are usually supported early',
+          'Large community with many integrations and examples',
           'Full source code control for customisation and debugging',
         ],
         cons: [
@@ -1429,9 +1429,9 @@ export const ADRS: ADR[] = [
       {
         id: 'minimal-custom',
         name: 'Minimal custom harness',
-        description: 'Build a thin, bespoke agent loop directly on the LLM API (e.g. OpenAI function calling, Anthropic tool use) with just the abstractions your use case needs — no full framework.',
+        description: 'Build a small custom agent loop directly on the LLM API (e.g. OpenAI function calling, Anthropic tool use) with just the abstractions your use case needs — no full framework.',
         pros: [
-          'Maximum control and minimal abstraction overhead',
+          'Full control with little abstraction overhead',
           'No framework dependency risk or version upgrade burden',
           'Smallest possible surface area — easier to audit and secure',
           'Can be optimised precisely for your workload profile',
@@ -1447,7 +1447,7 @@ export const ADRS: ADR[] = [
       },
     ],
     defaultChoice: 1,
-    consequences: 'The agent framework is the stickiest technology decision in the stack — once agents, tools, and workflows are built on a framework, migration cost is substantial. Choosing a framework also implicitly selects a community, a pattern vocabulary, and a pace of innovation.',
+    consequences: 'Changing framework later means rebuilding agents, tools and workflows, so migration cost is high. The choice also sets which patterns, integrations and release cycle your teams depend on.',
     relatedAdrs: ['18', '19'],
   },
     {
@@ -1510,7 +1510,7 @@ export const ADRS: ADR[] = [
         pros: [
           'No single bottleneck or point of failure',
           'Highly flexible: agents can join/leave the mesh dynamically',
-          'Mirrors real-world team collaboration patterns',
+          'Matches how teams already divide work',
           'Best fit for event-driven, asynchronous, and long-running workflows',
         ],
         cons: [
@@ -1519,18 +1519,18 @@ export const ADRS: ADR[] = [
           'Consensus and conflict resolution add complexity',
           'Risk of infinite loops or deadlocks without careful design',
         ],
-        when: 'You are building a large-scale, event-driven agent ecosystem where agents must operate autonomously, and you have mature A2A protocol infrastructure.',
+        when: 'Many agents work from events without a central coordinator, and you already run A2A protocol infrastructure.',
         effort: 'High',
       },
     ],
     defaultChoice: 1,
-    consequences: 'The orchestration pattern is deeply structural — migrating from single-agent to multi-agent later requires re-architecting agent boundaries, communication, and state management. Start with the simplest pattern that meets your scale requirements and evolve deliberately. When one agent hands work to another, pass only the task and the facts it needs, not the whole conversation.',
+    consequences: 'Migrating from single-agent to multi-agent later requires re-architecting agent boundaries, communication, and state management. Start with the simplest pattern that meets your scale requirements. When one agent hands work to another, pass only the task and the facts it needs, not the whole conversation.',
     relatedAdrs: ['17', '19'],
   },
     {
     num: '19',
     title: 'Tool exposure & registry pattern',
-    context: 'Agents act on the world through tools. The decision is how tools are discovered, registered, governed, and exposed to agents — via a centralised registry with MCP, via inline tool definitions per agent, or via a service mesh with API gateway mediation.',
+    context: 'Agents act on other systems through tools. The decision is how tools are discovered, registered, governed, and exposed to agents — via a centralised registry with MCP, via inline tool definitions per agent, or via a service mesh with API gateway mediation.',
     domain: 'Integration',
     layerRefs: ['06'],
     impact: 'Medium',
@@ -1566,7 +1566,7 @@ export const ADRS: ADR[] = [
         name: 'Centralised registry with MCP',
         description: 'All tools are registered in a central catalog and exposed as MCP (Model Context Protocol) servers. Agents discover tools from the registry at runtime and invoke them via the standard MCP protocol.',
         pros: [
-          'Single pane of glass for all tools: discovery, versioning, deprecation',
+          'One catalog for all tools: discovery, versioning, deprecation',
           'MCP is becoming the cross-vendor standard for tool exposure',
           'Per-tool auth scopes and input validation enforced centrally',
           'Agents can dynamically discover and adopt new tools without redeployment',
@@ -1585,7 +1585,7 @@ export const ADRS: ADR[] = [
         name: 'API gateway-mediated tools',
         description: 'Tools are exposed as APIs behind an API gateway (e.g. APIM, Kong). The gateway handles auth, rate limiting, and versioning. Agents call tools as standard API requests, with the gateway providing the governance layer.',
         pros: [
-          'Leverages existing API management infrastructure and expertise',
+          'Reuses existing API management infrastructure and expertise',
           'Mature governance: auth, rate limits, versioning, deprecation',
           'Works with any agent framework — no protocol dependency',
           'API gateway provides observability, caching, and throttling',
@@ -1601,7 +1601,7 @@ export const ADRS: ADR[] = [
       },
     ],
     defaultChoice: 1,
-    consequences: 'The tool registry pattern determines how quickly new capabilities can be safely added to the agent ecosystem and how much governance overhead each new tool incurs. Under-governing tools is a security risk; over-governing them slows innovation. List the tools each agent may use by name, and treat an empty list as no access, not access to everything.',
+    consequences: 'The tool registry pattern determines how long it takes to add a tool safely and how much review each one needs. Too little control is a security risk; too much delays delivery. List the tools each agent may use by name, and treat an empty list as no access, not access to everything.',
     relatedAdrs: ['07', '18', '40', '41'],
   },
 
@@ -1662,9 +1662,9 @@ export const ADRS: ADR[] = [
       {
         id: 'full-memory-lifecycle',
         name: 'Full memory lifecycle with governance',
-        description: 'A comprehensive memory architecture with typed memory stores (semantic, episodic, procedural), explicit retention policies, user consent flows, memory consolidation, and audit trails.',
+        description: 'A memory architecture with typed memory stores (semantic, episodic, procedural), explicit retention policies, user consent flows, memory consolidation, and audit trails.',
         pros: [
-          'Enterprise-grade governance: retention, consent, audit, and right-to-forget',
+          'Governance built in: retention, consent, audit, and right-to-forget',
           'Typed memories allow specialised retrieval (facts vs. experiences vs. how-tos)',
           'Memory consolidation prevents unbounded growth and contradiction',
           'Supports regulatory compliance (GDPR, CCPA) by design',
@@ -1675,7 +1675,7 @@ export const ADRS: ADR[] = [
           'Over-engineering risk if agent use cases are simple or low-frequency',
           'Memory consolidation logic is an active research area — expect iteration',
         ],
-        when: 'You are building enterprise-grade agents at scale where compliance, auditability, and governed personalisation are non-negotiable requirements.',
+        when: 'Compliance, audit and controlled personalisation are requirements across many agents.',
         effort: 'High',
       },
     ],
@@ -1686,7 +1686,7 @@ export const ADRS: ADR[] = [
     {
     num: '21',
     title: 'Memory processing (short-term)',
-    context: 'Short-term memory is how an agent retains and processes context within and across turns during an active session — sliding-window management, conversation summarisation, knowledge extraction from the current interaction, and working-memory search. The decision is whether to adopt a managed memory-processing service or build a custom solution from composable primitives.',
+    context: 'Short-term memory is how an agent retains and processes context within and across turns during an active session — sliding-window management, conversation summarisation, knowledge extraction from the current interaction, and working-memory search. The decision is whether to adopt a managed memory-processing service or build your own.',
     domain: 'Data & Retrieval',
     layerRefs: ['04'],
     impact: 'High',
@@ -1719,13 +1719,13 @@ export const ADRS: ADR[] = [
           'Pricing can be opaque or per-session at scale',
           'Integration glue required if the platform does not natively support your agent framework',
         ],
-        when: 'You want production-grade short-term memory quickly, your agent framework integrates with (or can adapt to) the platform\'s API, and you are comfortable delegating summarisation and extraction quality to the platform.',
+        when: 'You need short-term memory without building it, your agent framework integrates with (or can adapt to) the platform\'s API, and you are comfortable delegating summarisation and extraction quality to the platform.',
         effort: 'Low',
       },
       {
         id: 'custom-memory-processing',
         name: 'Custom memory processing solution',
-        description: 'Build a bespoke short-term memory layer using composable primitives: custom sliding-window logic, your own summarisation prompts (or fine-tuned models), explicit knowledge-extraction pipelines (entity recognition, fact extraction, decision logging), and hand-built working-memory search (embedding-based or structured).',
+        description: 'Build a custom short-term memory layer from separate components: custom sliding-window logic, your own summarisation prompts (or fine-tuned models), explicit knowledge-extraction pipelines (entity recognition, fact extraction, decision logging), and hand-built working-memory search (embedding-based or structured).',
         pros: [
           'Full control over summarisation quality, extraction rules, and eviction policies',
           'Can implement domain-specific extraction (e.g. medical entities, legal clauses, financial figures)',
@@ -1735,7 +1735,7 @@ export const ADRS: ADR[] = [
           'Can implement novel techniques (attention-based recall, importance scoring, contradiction detection)',
         ],
         cons: [
-          'Significant engineering investment to build summarisation, extraction, and search from scratch',
+          'High engineering cost to build summarisation, extraction, and search from scratch',
           'Must independently solve token-budget management, sliding-window logic, and compaction',
           'Summarisation quality depends on your prompt engineering or fine-tuning expertise',
           'Ongoing maintenance: every improvement is an internal engineering effort',
@@ -1747,13 +1747,13 @@ export const ADRS: ADR[] = [
       },
     ],
     defaultChoice: 0,
-    consequences: 'Short-term memory processing is on the critical path of every agent turn — it directly affects response quality, latency, and token cost. A managed service gets you to production faster but constrains customisation; a custom solution gives full control but diverts engineering from agent features. The choice also constrains long-term memory (ADR-22): managed platforms often bundle both, making it harder to mix and match.',
+    consequences: 'Short-term memory processing runs on every agent turn, so it affects response quality, latency and token cost. A managed service is quicker to deploy but limits customisation; a custom one gives full control but uses engineering time. The choice also constrains long-term memory (ADR-22): managed platforms often bundle both, making it harder to mix and match.',
     relatedAdrs: ['20', '23', '22'],
   },
     {
     num: '22',
     title: 'Memory storage (long-term)',
-    context: 'Long-term memory is how agents persist knowledge, preferences, and learnings across sessions — the durable store that turns a stateless agent into one that improves over time. The decision is which storage paradigm to adopt: a file-based system with agentic RAG for retrieval, a database-backed store with native semantic search, or a managed memory platform that handles storage and retrieval together.',
+    context: 'Long-term memory is how agents persist knowledge, preferences, and learnings across sessions. The decision is which storage approach to adopt: a file-based system with agentic RAG for retrieval, a database-backed store with native semantic search, or a managed memory platform that handles storage and retrieval together.',
     domain: 'Data & Retrieval',
     layerRefs: ['04', '08'],
     impact: 'High',
@@ -1797,7 +1797,7 @@ export const ADRS: ADR[] = [
           'Scales to millions of memory entries with managed indexing and sharding',
           'Structured metadata enables precise filtering (user ID, memory type, timestamp, tags)',
           'Built-in multi-tenancy, access control, and retention-policy support in managed offerings',
-          'Battle-tested infrastructure: backups, replication, monitoring are standard database ops',
+          'Established infrastructure: backups, replication, monitoring are standard database ops',
         ],
         cons: [
           'Memories are opaque — not easily browsed, diffed, or reviewed by humans',
@@ -1832,13 +1832,13 @@ export const ADRS: ADR[] = [
       },
     ],
     defaultChoice: 1,
-    consequences: 'Long-term memory storage is the most durable decision in the memory stack — migrating memories between storage paradigms requires re-ingestion, re-embedding, and re-validation. File-based storage prioritises auditability and human governance; database storage prioritises scale and semantic recall; managed platforms trade control for speed. The choice must align with your compliance posture (retention, right-to-forget) and your short-term memory processing decision (ADR-21).',
+    consequences: 'Memory storage is hard to change later: moving between approaches requires re-ingestion, re-embedding, and re-validation. File-based storage prioritises auditability and human governance; database storage prioritises scale and semantic recall; managed platforms trade control for speed. The choice must meet your compliance requirements (retention, right-to-forget) and your short-term memory processing decision (ADR-21).',
     relatedAdrs: ['21', '20', '23'],
   },
     {
     num: '23',
     title: 'Memory management backing store',
-    context: 'Once you decide to persist agent memory beyond the context window (ADR-20), the next architectural decision is how and where that memory is stored. The three paradigms — filesystem-based "LLM wiki" pages, database-backed vector/relational stores, and a hybrid of both — differ fundamentally in query semantics, governance surface, and operational complexity.',
+    context: 'Once you decide to persist agent memory beyond the context window (ADR-20), the next architectural decision is how and where that memory is stored. The three approaches — filesystem-based "LLM wiki" pages, database-backed vector/relational stores, and a hybrid of both — differ fundamentally in query semantics, governance surface, and operational complexity.',
     domain: 'Data & Retrieval',
     layerRefs: ['04'],
     impact: 'High',
@@ -1896,9 +1896,9 @@ export const ADRS: ADR[] = [
       {
         id: 'hybrid-memory',
         name: 'Hybrid (filesystem + database)',
-        description: 'Combine both paradigms: use filesystem-based wiki pages for human-curated, long-lived knowledge (procedures, policies, domain guides) and a vector/relational store for high-volume, agent-generated memories (user preferences, interaction summaries, learned facts). A routing layer directs reads and writes to the appropriate backend.',
+        description: 'Combine both: use filesystem-based wiki pages for human-curated, long-lived knowledge (procedures, policies, domain guides) and a vector/relational store for high-volume, agent-generated memories (user preferences, interaction summaries, learned facts). A routing layer directs reads and writes to the appropriate backend.',
         pros: [
-          'Best of both worlds: human-readable wiki for curated knowledge, DB for scale and semantic search',
+          'Readable wiki for curated knowledge, database for scale and semantic search',
           'Curated knowledge is version-controlled and reviewable; transient memories are queryable',
           'Different retention and governance policies per memory tier',
           'Wiki pages serve as "ground truth" that agent-generated memories cannot contradict',
@@ -1916,13 +1916,13 @@ export const ADRS: ADR[] = [
       },
     ],
     defaultChoice: 2,
-    consequences: 'The memory backing store shapes how agents learn, how engineers govern what agents know, and how compliant the memory layer is. A filesystem-only approach keeps things auditable but hits a scale ceiling; a DB-only approach scales but makes memories opaque. Most production deployments evolve toward a hybrid — the question is whether to design for it upfront or migrate later.',
+    consequences: 'The backing store affects how memories are searched, reviewed and deleted. Files are easy to audit but limited in scale; a database scales but its contents are harder to review. If you expect to need both, design for the hybrid now to avoid a later migration.',
     relatedAdrs: ['20', '24'],
   },
     {
     num: '24',
     title: 'Search & retrieval strategy',
-    context: 'RAG-powered agents depend on retrieval quality. The architectural decision is which retrieval paradigm to adopt as the default: sparse keyword search (BM25), dense vector search, or a hybrid approach that combines both.',
+    context: 'RAG-powered agents depend on retrieval quality. The decision is which retrieval method to adopt as the default: sparse keyword search (BM25), dense vector search, or a hybrid approach that combines both.',
     domain: 'Data & Retrieval',
     layerRefs: ['04'],
     impact: 'High',
@@ -1977,8 +1977,8 @@ export const ADRS: ADR[] = [
         name: 'Hybrid search (BM25 + vector + reranker)',
         description: 'Run both sparse (BM25) and dense (vector) retrievals in parallel, merge results via reciprocal rank fusion (RRF) or a learned score combiner, then rerank the top-k with a cross-encoder model.',
         pros: [
-          'Best of both worlds: exact-match precision and semantic recall',
-          'Reranker dramatically improves top-5 relevance for complex queries',
+          'Combines exact-match precision with semantic recall',
+          'Reranker improves top-5 relevance for complex queries',
           'Resilient to query type variation — works for keywords, NL, and mixed queries',
           'Industry benchmarks consistently show hybrid + rerank outperforms either alone',
         ],
@@ -1993,7 +1993,7 @@ export const ADRS: ADR[] = [
       },
     ],
     defaultChoice: 2,
-    consequences: 'Retrieval is the foundation of agent accuracy — every downstream generation is bounded by what the retriever surfaces. Under-investing here (BM25-only) creates a ceiling on answer quality that no amount of prompt engineering can overcome; over-investing (full hybrid) without evaluation loops wastes compute on marginal gains.',
+    consequences: 'An agent cannot use content the retriever does not return, so retrieval limits answer quality regardless of prompt or model. BM25 alone misses differently worded matches. Full hybrid retrieval adds compute and latency, so measure the gain before adopting it.',
     relatedAdrs: ['20', '17'],
   },
     {
@@ -2015,7 +2015,7 @@ export const ADRS: ADR[] = [
       {
         id: 'agentic-rag',
         name: 'Agentic RAG',
-        description: 'An agent orchestrates the retrieval process: it formulates queries, evaluates retrieved results, decides whether to refine, re-query, or use tools to fill gaps, and iterates until the answer meets a quality threshold. The agent is the retriever, not just the consumer of retrieval.',
+        description: 'An agent orchestrates the retrieval process: it formulates queries, evaluates retrieved results, decides whether to refine, re-query, or use tools to fill gaps, and iterates until the answer meets a quality threshold.',
         pros: [
           'Self-correcting: agent detects poor retrieval and reformulates queries autonomously',
           'Handles complex, multi-step research questions that single-shot RAG cannot',
@@ -2045,13 +2045,13 @@ export const ADRS: ADR[] = [
           'Enables multi-hop reasoning over relationships (ADR-27) natively',
         ],
         cons: [
-          'Expensive upfront: entity extraction, graph construction, and community summarisation require significant LLM compute',
+          'Expensive upfront: entity extraction, graph construction, and community summarisation require heavy LLM compute',
           'Graph must be rebuilt or incrementally updated when the corpus changes',
           'Overkill for simple factual lookups where vector search is sufficient',
           'Community detection and summarisation parameters require careful tuning',
           'Less mature tooling and fewer production references than standard RAG',
         ],
-        when: 'Your corpus is richly interconnected, users ask relationship and summarisation questions, and you can invest in the upfront graph construction cost.',
+        when: 'Your corpus has many linked entities, users ask relationship and summarisation questions, and you can invest in the upfront graph construction cost.',
         effort: 'High',
       },
       {
@@ -2060,30 +2060,30 @@ export const ADRS: ADR[] = [
         description: 'Combine agentic RAG, GraphRAG, and traditional vector retrieval behind a router. The agent evaluates the query type and routes to the best retrieval path: vector search for factual lookups, graph traversal for relationship queries, community summaries for global questions, and iterative refinement for complex research.',
         pros: [
           'Covers the full query spectrum: factual, relational, global, and multi-step',
-          'Agent-driven routing adapts to each query rather than forcing one paradigm',
+          'Agent-driven routing adapts to each query rather than using one method for all',
           'Graph and vector paths complement each other — each catches what the other misses',
           'Supports progressive enhancement: start with vector, add graph and agentic layers over time',
           'Most resilient: if one retrieval path fails, others can compensate',
         ],
         cons: [
-          'Highest architectural complexity: three retrieval paradigms to build and maintain',
+          'Highest architectural complexity: three retrieval methods to build and maintain',
           'Router logic ("which path for this query?") is itself a non-trivial classification problem',
           'Operational cost of maintaining vector indices, graph stores, and agent loops in parallel',
           'Latency varies widely depending on which path the router selects',
-          'Risk of over-engineering for corpora that are simple enough for one paradigm',
+          'Risk of over-engineering for corpora that are simple enough for one method',
         ],
         when: 'Your enterprise has diverse knowledge types (documents, structured data, relationship-heavy entities), diverse query patterns, and the engineering capacity to build and operate a multi-path retrieval system.',
         effort: 'High',
       },
     ],
     defaultChoice: 0,
-    consequences: 'The RAG architecture pattern determines the ceiling of what agents can answer and how much infrastructure you must operate. Agentic RAG trades latency for quality on complex queries; GraphRAG trades upfront compute for relationship and summarisation capabilities; hybrid maximises coverage but at the highest operational cost. Start with the simplest pattern that serves your query distribution and add complexity only when retrieval quality demands it.',
+    consequences: 'The pattern determines which questions agents can answer and how much infrastructure you operate. Agentic RAG trades latency for quality on complex queries; GraphRAG trades upfront compute for relationship and summarisation capabilities; hybrid covers the most query types at the highest operational cost. Start with the simplest pattern that serves your query distribution and add complexity only when retrieval quality demands it.',
     relatedAdrs: ['24', '27', '20'],
   },
     {
     num: '26',
     title: 'RAG engine sourcing',
-    context: 'RAG is the foundational pattern for grounding agents with proprietary content — enterprise documents, policies, product catalogs, and domain-specific knowledge that the base LLM has never seen. Before building retrieval pipelines, the strategic decision is whether to adopt a managed out-of-the-box RAG solution from a cloud provider, deploy an open-source RAG engine, or build a fully custom RAG engine from composable primitives.',
+    context: 'RAG gives agents access to enterprise content the base model was not trained on, such as documents, policies and product catalogs. The decision is whether to adopt a managed RAG service from a cloud provider, deploy an open-source RAG engine, or build your own.',
     domain: 'Data & Retrieval',
     layerRefs: ['04', '08'],
     impact: 'High',
@@ -2115,7 +2115,7 @@ export const ADRS: ADR[] = [
           'Feature gaps between providers (e.g. multi-modal support, custom metadata filtering)',
           'Black-box retrieval: harder to debug why a specific document was or was not returned',
         ],
-        when: 'Speed-to-value is the priority, your data sources are supported out of the box, and you are comfortable with the cloud provider\'s pricing and feature roadmap.',
+        when: 'You need a working service soon, your data sources have built-in connectors, and you are comfortable with the cloud provider\'s pricing and feature roadmap.',
         effort: 'Low',
       },
       {
@@ -2125,7 +2125,7 @@ export const ADRS: ADR[] = [
         pros: [
           'Full control over every pipeline stage: parsing, chunking, embedding model, retrieval logic',
           'Cloud-agnostic: runs on any provider, on-premises, or air-gapped environments',
-          'Active open-source communities with rapid innovation and new features',
+          'Active open-source communities with frequent releases',
           'No per-query pricing — cost is infrastructure only, predictable at scale',
           'Extensible: custom document parsers, embedding models, and retrieval strategies',
         ],
@@ -2136,15 +2136,15 @@ export const ADRS: ADR[] = [
           'No managed SLA — uptime and reliability are your responsibility',
           'Framework version upgrades can introduce breaking API changes',
         ],
-        when: 'You need deep control over the retrieval pipeline, have unique data formats or compliance requirements, and can invest engineering capacity in operating the infrastructure.',
+        when: 'You need control over each retrieval stage, have unique data formats or compliance requirements, and can invest engineering capacity in operating the infrastructure.',
         effort: 'Medium',
       },
       {
         id: 'custom-build',
         name: 'Custom-built RAG engine',
-        description: 'Build a bespoke RAG engine from primitives: custom document parsers, your own chunking logic, direct embedding API calls, a self-managed vector store (pgvector, Qdrant, Milvus), and hand-written retrieval + reranking code. No framework abstraction — full control at every layer.',
+        description: 'Build a custom RAG engine: custom document parsers, your own chunking logic, direct embedding API calls, a self-managed vector store (pgvector, Qdrant, Milvus), and hand-written retrieval + reranking code. No framework abstraction — full control at every layer.',
         pros: [
-          'Maximum flexibility: optimise every stage for your exact corpus and query patterns',
+          'Every stage can be tuned to your corpus and query patterns',
           'No framework dependency — immune to upstream breaking changes or abandonment',
           'Can implement proprietary chunking, domain-specific embeddings, or novel retrieval algorithms',
           'Smallest possible surface area: only the code you need, nothing else',
@@ -2155,14 +2155,14 @@ export const ADRS: ADR[] = [
           'Must solve every problem the frameworks already handle: parsing, metadata, hybrid search, reranking',
           'Ongoing maintenance burden: every improvement is an internal engineering effort',
           'Knowledge is siloed — harder to hire developers familiar with your custom system',
-          'Risk of under-investing in solved problems (chunking quality, embedding selection) while chasing bespoke features',
+          'Risk of neglecting basics (chunking quality, embedding selection) while building custom features',
         ],
         when: 'Your domain has unique requirements that no managed or open-source solution can meet (e.g. proprietary document formats, novel retrieval algorithms, air-gapped environments with no external dependencies).',
         effort: 'High',
       },
     ],
     defaultChoice: 0,
-    consequences: 'This is a build-vs-buy decision that determines how fast your first RAG-grounded agent reaches production and how much engineering capacity is consumed by retrieval infrastructure vs. business-facing agent features. Managed solutions get you to value fastest but constrain customisation; custom builds maximise control but divert months of engineering from the use cases that generate ROI.',
+    consequences: 'This build-or-buy decision sets the lead time for the first RAG agent and the engineering effort spent on retrieval. Managed services are quickest to deploy but limit customisation; custom builds give full control but can take months of engineering.',
     relatedAdrs: ['24', '25', '23'],
   },
     {
@@ -2215,7 +2215,7 @@ export const ADRS: ADR[] = [
           'Graph ingestion pipeline is separate from document embedding pipeline',
           'Query routing (when to use graph vs. vector) requires additional logic',
         ],
-        when: 'You have significant relationship-heavy data, multi-hop queries are a core use case, and you can invest in ontology modelling.',
+        when: 'Your data has many relationships, multi-hop queries are a core use case, and you can invest in ontology modelling.',
         effort: 'High',
       },
       {
@@ -2234,12 +2234,12 @@ export const ADRS: ADR[] = [
           'Over-engineering for use cases that do not require deep relationship reasoning',
           'Requires organisational buy-in and data-modelling expertise',
         ],
-        when: 'Relationships and lineage are central to your business (defence, pharma, supply chain), and you need an enterprise-grade ontology with governance and write-back.',
+        when: 'Relationships and lineage are central to your business (defence, pharma, supply chain), and you need a governed ontology with write-back.',
         effort: 'High',
       },
     ],
     defaultChoice: 0,
-    consequences: 'A knowledge graph is a high-investment, high-reward decision. The ROI depends on how relationship-heavy your data and queries are — deploying a graph without relationship-intensive use cases is wasted infrastructure; ignoring it when you need multi-hop reasoning creates a permanent accuracy ceiling.',
+    consequences: 'A knowledge graph is costly to build and maintain. It is justified when queries follow several relationships, such as dependencies or lineage. Without such queries it adds cost for no gain; where they are common, document retrieval alone will miss answers.',
     relatedAdrs: ['24', '20', '29', '35'],
   },
 
@@ -2262,7 +2262,7 @@ export const ADRS: ADR[] = [
       {
         id: 'offline-benchmarks',
         name: 'Offline benchmark evaluation',
-        description: 'Curate golden datasets (question–answer pairs, expected tool calls) and run agents against them in CI/CD. Score with automated metrics (accuracy, faithfulness, relevance) and fail the pipeline if scores regress.',
+        description: 'Curate reference datasets (question–answer pairs, expected tool calls) and run agents against them in CI/CD. Score with automated metrics (accuracy, faithfulness, relevance) and fail the pipeline if scores regress.',
         pros: [
           'Deterministic quality gate: no deployment without passing evals',
           'Catches regressions from prompt, model, or tool changes before production',
@@ -2270,7 +2270,7 @@ export const ADRS: ADR[] = [
           'Can be run cheaply at high frequency in CI',
         ],
         cons: [
-          'Golden datasets are expensive to curate and maintain',
+          'Reference datasets are expensive to curate and maintain',
           'Offline evals cannot capture production distribution drift',
           'Automated metrics are proxies — they miss nuanced quality issues',
           'Does not evaluate real-user experience or edge cases',
@@ -2300,9 +2300,9 @@ export const ADRS: ADR[] = [
       {
         id: 'continuous-eval-loop',
         name: 'Continuous eval loop (offline + online + gating)',
-        description: 'Combine offline benchmarks in CI/CD with online production evals. Offline evals gate deployment; online evals gate rollout expansion. Production traces feed back into the eval dataset, closing the loop.',
+        description: 'Combine offline benchmarks in CI/CD with online production evals. Offline evals gate deployment; online evals gate rollout expansion. Production traces are added to the eval dataset.',
         pros: [
-          'Comprehensive: catches regressions before deployment and drift after',
+          'Catches regressions before deployment and drift after',
           'Production traces continuously enrich the offline eval dataset',
           'Canary + eval gating minimises blast radius of bad deployments',
           'Supports regulatory evidence of continuous quality assurance',
@@ -2313,12 +2313,12 @@ export const ADRS: ADR[] = [
           'Eval dataset curation becomes a continuous process, not a one-time effort',
           'Diminishing returns if agent use cases are low-risk or low-frequency',
         ],
-        when: 'You are operating agents at scale in high-stakes domains and need both pre-deployment confidence and post-deployment quality monitoring.',
+        when: 'You run many agents in high-risk domains and need both pre-deployment confidence and post-deployment quality monitoring.',
         effort: 'High',
       },
     ],
     defaultChoice: 2,
-    consequences: 'Without a deliberate eval strategy, agent quality is anecdotal — you cannot prove improvement, catch regressions, or satisfy auditors. The eval strategy also determines how fast you can safely iterate on prompts, models, and tools.',
+    consequences: 'Without evaluations there is no evidence of improvement, regressions go unnoticed, and auditors cannot be answered. Evaluations also decide how quickly prompts, models and tools can be changed safely.',
     relatedAdrs: ['15', '34'],
   },
 

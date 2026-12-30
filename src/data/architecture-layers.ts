@@ -43,7 +43,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       {
         id: 'data-federation',
         label: 'Data Federation',
-        description: 'Zero-copy access to data warehouses',
+        description: 'Queries data in place, without copying it',
         impliedLevel: 4,
         tradeoffs: ['No duplication', 'Query-time overhead', 'Governance complexity'],
       },
@@ -52,7 +52,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
   {
     num: '02',
     name: 'Unified Data Platform',
-    purpose: 'Central system of context and reference',
+    purpose: 'Store data used for context and reference',
     maturityRefs: ['08'],
     adrRefs: ['36', '30'],
     options: [
@@ -73,9 +73,9 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       {
         id: 'lakehouse',
         label: 'Lakehouse',
-        description: 'Unified lake + warehouse capabilities',
+        description: 'Warehouse queries and transactions on lake storage',
         impliedLevel: 4,
-        tradeoffs: ['Best of both worlds', 'Platform complexity', 'Higher cost'],
+        tradeoffs: ['One store for both workloads', 'Platform complexity', 'Higher cost'],
       },
       {
         id: 'live-state-store',
@@ -119,7 +119,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
   {
     num: '04',
     name: 'Knowledge Layer',
-    purpose: 'Structured understanding of data',
+    purpose: 'Index and model data so agents can find it',
     maturityRefs: ['04', '07'],
     adrRefs: ['29', '35', '27'],
     options: [
@@ -140,7 +140,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       {
         id: 'knowledge-graph',
         label: 'Knowledge Graph',
-        description: 'Entities + relationships with reasoning',
+        description: 'Entities and relationships for multi-hop queries',
         impliedLevel: 4,
         tradeoffs: ['Explainability', 'Graph query complexity', 'Maintenance'],
       },
@@ -190,8 +190,8 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       },
       {
         id: 'intelligent-context',
-        label: 'Intelligent Context',
-        description: 'LLM-driven classification and enrichment',
+        label: 'LLM-Based Enrichment',
+        description: 'LLM classifies and tags content',
         impliedLevel: 4,
         tradeoffs: ['Rich metadata', 'Model cost', 'Latency'],
       },
@@ -281,7 +281,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       {
         id: 'stochastic-planning',
         label: 'Stochastic Planning',
-        description: 'LLM-driven intent classification + dynamic pathfinding',
+        description: 'LLM classifies intent and plans the steps at run time',
         impliedLevel: 4,
         tradeoffs: ['Flexible', 'Unpredictable', 'Debugging complexity'],
       },
@@ -311,16 +311,16 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       {
         id: 'autonomous-agents',
         label: 'Autonomous Agents',
-        description: 'Self-initiated, goal-driven agents',
+        description: 'Start and complete tasks within policy limits',
         impliedLevel: 5,
-        tradeoffs: ['Proactive', 'Trust challenges', 'High complexity'],
+        tradeoffs: ['Proactive', 'Needs strict limits and audit', 'High complexity'],
       },
       {
         id: 'ambient-agents',
         label: 'Ambient Agents',
-        description: 'Context-aware, proactive recommendations',
+        description: 'Monitor events and suggest actions',
         impliedLevel: 4,
-        tradeoffs: ['User-friendly', 'Privacy concerns', 'Moderate complexity'],
+        tradeoffs: ['No prompt needed', 'Privacy concerns', 'Moderate complexity'],
       },
       {
         id: 'instructional-agents',
@@ -357,7 +357,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         label: 'Full AI Gateway',
         description: 'Load balancing, caching, rate limiting, cost tracking',
         impliedLevel: 4,
-        tradeoffs: ['Advanced features', 'Platform complexity', 'Latency overhead'],
+        tradeoffs: ['Central policy and cost control', 'Platform complexity', 'Latency overhead'],
       },
     ],
   },
@@ -378,9 +378,9 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       {
         id: 'adversarial-defense',
         label: 'Adversarial Defense',
-        description: 'Robust against input perturbations and evasion',
+        description: 'Detects altered or evasive inputs',
         impliedLevel: 4,
-        tradeoffs: ['Comprehensive', 'Performance cost', 'Complex tuning'],
+        tradeoffs: ['Wider attack coverage', 'Added latency', 'Complex tuning'],
       },
       {
         id: 'audit-observability',
@@ -417,7 +417,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         label: 'MCP Servers',
         description: 'Model Context Protocol for skills/tools/resources',
         impliedLevel: 4,
-        tradeoffs: ['Standardized', 'Ecosystem maturity', 'Discovery overhead'],
+        tradeoffs: ['Standardized', 'Tooling still maturing', 'Discovery overhead'],
       },
     ],
   },
@@ -445,7 +445,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
       {
         id: 'custom-apps',
         label: 'Custom Web/Mobile Apps',
-        description: 'Bespoke React/native applications',
+        description: 'Applications your teams build and maintain',
         impliedLevel: 4,
         tradeoffs: ['Full control', 'Development cost', 'Maintenance burden'],
       },
@@ -491,7 +491,7 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
         label: 'Business Outcome Scorecards',
         description: 'Baseline, target, owner and unit cost for each use case',
         impliedLevel: 3,
-        tradeoffs: ['Proves value', 'Needs a baseline', 'Attribution effort'],
+        tradeoffs: ['Evidence of benefit', 'Needs a baseline', 'Attribution effort'],
       },
     ],
   },
@@ -499,9 +499,9 @@ export const ARCHITECTURE_LAYERS: ArchLayer[] = [
 
 /** Planes that group the layers in the generated reference architecture. */
 export const ARCHITECTURE_PLANES = [
-  { num: '1', title: 'Intent & Governance', label: ['Intent &', 'Governance'], subtitle: 'Guardrails, policy and trust by design', layers: ['06', '11'], color: 'var(--color-primary)' },
-  { num: '2', title: 'Enterprise Factory Control Plane', label: ['Factory Control', 'Plane'], subtitle: 'Model routing, intelligence and observability', layers: ['10', '07', '14'], color: 'var(--color-success)' },
+  { num: '1', title: 'Intent & Governance', label: ['Intent &', 'Governance'], subtitle: 'Guardrails and access policy', layers: ['06', '11'], color: 'var(--color-primary)' },
+  { num: '2', title: 'Enterprise Factory Control Plane', label: ['Factory Control', 'Plane'], subtitle: 'Model routing, AI models and observability', layers: ['10', '07', '14'], color: 'var(--color-success)' },
   { num: '3', title: 'Agent & Deterministic Service Mesh', label: ['Agent & Service', 'Mesh'], subtitle: 'Coordinate agents, services and actions', layers: ['08', '09', '12'], color: '#6b60bd' },
   { num: '4', title: 'Context & Memory Plane', label: ['Context &', 'Memory Plane'], subtitle: 'Shared meaning, live state and durable memory', layers: ['01', '02', '03', '04', '05'], color: '#1686a7' },
-  { num: '5', title: 'Interaction & Outcomes Plane', label: ['Interaction &', 'Outcomes'], subtitle: 'Oversight and proven results', layers: ['13'], color: 'var(--color-warning)' },
+  { num: '5', title: 'Interaction & Outcomes Plane', label: ['Interaction &', 'Outcomes'], subtitle: 'User channels and human oversight', layers: ['13'], color: 'var(--color-warning)' },
 ] as const;

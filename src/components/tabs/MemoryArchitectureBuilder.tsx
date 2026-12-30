@@ -22,7 +22,7 @@ export function MemoryArchitectureBuilder() {
   return (
     <div className="mt-7">
       <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-label)]">
-        Build your memory architecture
+        Agent memory architecture
       </div>
       <p className="text-[12.5px] leading-[1.5] text-[var(--color-text-secondary)] mt-1.5 max-w-[680px]">
         Per the CoALA taxonomy (Sumers et al., Princeton 2023), agent memory splits into one in-context

@@ -61,7 +61,7 @@ export function Header() {
               onClick={() => startJourney(true)}
               className="rounded-full border border-[rgba(var(--color-signal-rgb),0.25)] bg-[var(--color-primary-bg)] px-3 py-1 text-[11px] font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)] hover:text-white"
             >
-              Guided journey
+              Guided steps
             </button>
           </div>
         </div>

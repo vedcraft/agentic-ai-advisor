@@ -39,7 +39,7 @@ function loadChats(id?: string): Chats {
   } catch { /* Browser storage is optional. */ }
   return { activeId: fallback.id, threads: [fallback] };
 }
-const prompts = ['Where is our largest value opportunity?', 'Which capability gaps matter first?', 'What should we do next?'];
+const prompts = ['Which use case has the highest NPV, and why?', 'Which capability gaps block the selected use cases?', 'Which architecture decisions are still open?'];
 const tabs: Array<{ id: TabId; label: string }> = [
   { id: 'case', label: 'Business case' }, { id: 'assess', label: 'Capability' },
   { id: 'architecture', label: 'Architecture' }, { id: 'summary', label: 'Exec summary' },
@@ -203,7 +203,7 @@ export function AdvisorCopilot({ home = false }: { home?: boolean }) {
         {loadedKey === storageKey && currentThread ? <CopilotThread key={storageKey} threadId={currentThread.id} messages={messages} onMessages={saveMessages} onBusyChange={setPending}
           request={{ keyScope: 'chat', scope: state.workspaceId || (home ? 'home' : undefined), knowledgeBase: searchWiki, webSearch: searchWeb, home }}
           context={context()} placeholder={home ? 'Ask about agentic AI…' : 'Ask about this page…'}
-          welcome={(ask) => <div className="px-4 pt-4"><p className="text-xs text-[var(--color-text-secondary)]">{home ? 'Ask about agentic AI concepts, patterns, and platforms.' : 'Ask about the modeled portfolio, maturity gaps, architecture choices, or next steps.'}</p><div className="mt-4 space-y-2">{(home ? homePrompts : prompts).map((prompt) => <button type="button" key={prompt} onClick={() => ask(prompt)} className="block w-full rounded-lg border border-[var(--color-border)] p-2.5 text-left text-xs hover:border-[var(--color-primary)]">{prompt}</button>)}</div></div>}>
+          welcome={(ask) => <div className="px-4 pt-4"><p className="text-xs text-[var(--color-text-secondary)]">{home ? 'Ask about agentic AI concepts, patterns, and platforms.' : 'Ask about use cases, maturity gaps or architecture decisions.'}</p><div className="mt-4 space-y-2">{(home ? homePrompts : prompts).map((prompt) => <button type="button" key={prompt} onClick={() => ask(prompt)} className="block w-full rounded-lg border border-[var(--color-border)] p-2.5 text-left text-xs hover:border-[var(--color-primary)]">{prompt}</button>)}</div></div>}>
           {(!home || state.workspaceId) && <AdrApproval />}
         </CopilotThread> : <div className="flex-1" />}
         <div className="border-t border-[var(--color-border)] p-3 max-sm:group-has-[textarea:focus]:hidden"><button type="button" onClick={openSettings} className="mb-2 text-[11px] font-semibold text-[var(--color-primary)]">AI settings</button><SearchToggles /></div>

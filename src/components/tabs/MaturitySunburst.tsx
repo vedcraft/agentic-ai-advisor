@@ -27,21 +27,21 @@ const DOMAINS: DomainDef[] = [
     label: 'Enterprise context',
     shortLabel: 'Context',
     color: 'var(--color-ink)',
-    narrative: 'Grounded knowledge, memory and data products',
+    narrative: 'Retrieval, memory, context graph and data platform',
     layers: [3, 6, 7],
   },
   {
-    label: 'Agentic mesh',
-    shortLabel: 'Mesh',
+    label: 'Agent runtime',
+    shortLabel: 'Runtime',
     color: '#636366',
-    narrative: 'Orchestration, tools and execution fabric',
+    narrative: 'Orchestration, tools and execution environment',
     layers: [4, 5, 10],
   },
   {
-    label: 'Enterprise governance',
+    label: 'Governance',
     shortLabel: 'Govern',
     color: '#A0A0A6',
-    narrative: 'Security, observability and operating control',
+    narrative: 'Security, observability and evaluation',
     layers: [8, 9],
   },
 ];
@@ -57,7 +57,7 @@ const SHORT_LAYER_LABELS = [
   'Data platform',
   'Security',
   'Observability',
-  'Execution fabric',
+  'Execution',
 ];
 
 const SIZE = 660;
@@ -75,100 +75,6 @@ const RING_GAP = 2;
 const RING_WIDTH = (LABEL_INNER_R - INNER_R) / MAX_LEVEL;
 const SEGMENT_GAP = 0.9;
 const DOMAIN_GAP = 4.5;
-
-const TRANSFORMATION_STAGES = [
-  { label: 'Do a task', threshold: 0 },
-  { label: 'Do my job', threshold: 30 },
-  { label: 'Provide a service', threshold: 55 },
-  { label: 'Run the enterprise', threshold: 75 },
-];
-
-const INTELLIGENT_ENTERPRISE_LAYERS = [
-  {
-    label: 'Enterprise Context Graph',
-    sub: 'Business rules, workflows and domain context',
-    group: 'Intelligent OS',
-    layers: [3, 6, 7],
-  },
-  {
-    label: 'Foundational Services',
-    sub: 'Gateway, MCP, controls and operational telemetry',
-    group: 'Intelligent OS',
-    layers: [1, 5, 8, 9],
-  },
-  {
-    label: 'AI & ML Capabilities',
-    sub: 'Reasoning, retrieval and domain task intelligence',
-    group: 'Intelligent OS',
-    layers: [2, 3],
-  },
-  {
-    label: 'Business Studio',
-    sub: 'Design, orchestration and lifecycle governance',
-    group: 'Agents & App',
-    layers: [0, 4, 10],
-  },
-  {
-    label: 'Solutions',
-    sub: 'Industry and cross-industry agents at scale',
-    group: 'Solutions',
-    layers: [0, 4, 5],
-  },
-];
-
-const VALUE_PRINCIPLES = [
-  'Sovereignty',
-  'Accelerated value',
-  'Interoperability',
-  'Hybrid intelligence',
-  'Industry ready',
-];
-
-const DARK_FACTORY_STEPS = [
-  {
-    label: 'Define the slice',
-    detail: 'Pick one product or repo family and a small backlog with explicit acceptance criteria.',
-  },
-  {
-    label: 'Ground the graph',
-    detail: 'Ingest Jira, specs, code, APIs and CI logs so the factory has traceable context.',
-  },
-  {
-    label: 'Configure workflows',
-    detail: 'Set triggers, queues, retries and line routing for planning, build and test.',
-  },
-  {
-    label: 'Run and scale',
-    detail: 'Start in PR-only mode, measure pass rate and rework, then add lines once gates hold.',
-  },
-];
-
-const DARK_FACTORY_CAPABILITIES = [
-  {
-    title: 'Enterprise Context Graph',
-    detail: 'Codified knowledge, standards, ADRs and security constraints as grounding context.',
-  },
-  {
-    title: 'Structured Backlog',
-    detail: 'Machine-readable stories, dependencies and definition of done for autonomous pickup.',
-  },
-  {
-    title: 'Agent Orchestration Platform',
-    detail: 'Decompose work, route tasks and manage parallel assembly lines end-to-end.',
-  },
-  {
-    title: 'DevOps Connectors',
-    detail: 'Git, PR, build, test and release hooks wired into the factory line.',
-  },
-  {
-    title: 'Human-in-the-Loop Governance',
-    detail: 'Approval checkpoints for code review, security sign-off and defect triage.',
-  },
-  {
-    title: 'Observability & Metrics',
-    detail: 'Throughput, defect escape, cycle time and cost-per-unit for calibration.',
-  },
-];
 
 interface MaturitySunburstProps {
   maturityLevels: number[];
@@ -268,16 +174,6 @@ function levelColor(level: number) {
   return 'var(--color-text-muted)';
 }
 
-function averageForLayers(maturityLevels: number[], layerIndexes: number[]) {
-  return layerIndexes.reduce((sum, layerIndex) => sum + (maturityLevels[layerIndex] ?? 0), 0) / layerIndexes.length;
-}
-
-function transformationStageIndex(readinessPct: number) {
-  return TRANSFORMATION_STAGES.reduce((currentIndex, stage, index) => (
-    readinessPct >= stage.threshold ? index : currentIndex
-  ), 0);
-}
-
 export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer }: MaturitySunburstProps) {
   const idPrefix = useId().replace(/:/g, '');
   const readiness = calculateReadiness(maturityLevels);
@@ -285,21 +181,19 @@ export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer 
   const overallScore = maturityLevels.reduce((sum, level) => sum + level, 0) / maturityLevels.length;
   const selectedLayer = LAYERS[selectedIndex];
   const selectedLevel = maturityLevels[selectedIndex] ?? 0;
-  const currentStageIndex = transformationStageIndex(readiness.pct);
 
   return (
     <section className="overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_18px_44px_rgba(20,20,20,0.06)]">
       <div className="relative flex flex-col gap-3 border-b border-[var(--color-border-light)] bg-[var(--color-card)] px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
-        <span className="absolute left-0 top-0 h-full w-[3px] bg-[var(--color-primary)]" />
         <div>
           <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-[var(--color-primary)]">
-            Intelligent OS
+            Baseline architecture
           </div>
           <h3 className="mt-1 font-[family-name:var(--font-heading)] text-[22px] font-semibold leading-tight text-[var(--color-text-primary)]">
-            Intelligent Enterprise capability maturity
+            Capability maturity
           </h3>
           <p className="mt-1 max-w-[620px] text-[12px] leading-[1.45] text-[var(--color-text-secondary)]">
-            Context, control plane, agentic mesh and solutions aligned to an intelligent enterprise operating model.
+            Current maturity of 11 capability layers, scored 0 to 4. Select a layer to rate it.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-none sm:items-center">
@@ -317,98 +211,6 @@ export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer 
             </div>
             <div className="font-[family-name:var(--font-heading)] text-[22px] font-semibold leading-none text-[var(--color-text-primary)]">
               {readiness.pct}%
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-b border-[var(--color-border-light)] bg-[var(--color-paper)] px-3 py-3 sm:px-5">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          {INTELLIGENT_ENTERPRISE_LAYERS.map((layer) => {
-            const avgScore = averageForLayers(maturityLevels, layer.layers);
-            return (
-              <div key={layer.label} className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="font-[family-name:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">
-                      {layer.group}
-                    </div>
-                    <div className="mt-1 font-[family-name:var(--font-heading)] text-[12px] font-semibold leading-tight text-[var(--color-text-primary)]">
-                      {layer.label}
-                    </div>
-                  </div>
-                  <div className="font-[family-name:var(--font-heading)] text-[20px] font-semibold leading-none text-[var(--color-primary)]">
-                    {avgScore.toFixed(1)}
-                  </div>
-                </div>
-                <p className="mt-2 text-[10.5px] leading-[1.4] text-[var(--color-text-secondary)]">
-                  {layer.sub}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="grid gap-3 lg:grid-cols-[1fr_1.1fr]">
-          <div className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-3">
-            <div className="flex items-center justify-between gap-3">
-              {['Intelligent OS', 'Agents & App', 'Solutions'].map((label, index) => (
-                <div key={label} className="flex flex-1 flex-col items-center">
-                  <div className={`relative h-[46px] w-[54px] ${index === 0 ? 'text-[var(--color-primary)]' : 'text-[var(--color-ink)]'}`}>
-                    <span className="absolute left-[8px] top-[24px] h-[14px] w-[36px] rounded-[4px] border border-current bg-[var(--color-card)]" />
-                    <span className="absolute left-[6px] top-[17px] h-[14px] w-[36px] rounded-[4px] border border-current bg-[var(--color-card)]" />
-                    <span className="absolute left-[4px] top-[10px] h-[14px] w-[36px] rounded-[4px] border border-current bg-[var(--color-card)]" />
-                    {index === 0 && <span className="absolute left-[6px] top-[38px] h-[3px] w-[38px] bg-[var(--color-primary)]" />}
-                  </div>
-                  <div className={`mt-1 rounded-full border px-3 py-[5px] text-center font-[family-name:var(--font-heading)] text-[11px] font-semibold ${
-                    index === 0
-                      ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
-                      : 'border-[var(--color-ink)] text-[var(--color-ink)]'
-                  }`}>
-                    {label}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center font-[family-name:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.08em] text-[var(--color-text-label)]">
-              <span>Modular foundation</span>
-              <span>Agentic mesh</span>
-              <span>Industry outcomes</span>
-            </div>
-          </div>
-
-          <div className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-3">
-            <div className="flex items-center justify-between">
-              <div className="font-[family-name:var(--font-mono)] text-[8.5px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">
-                Agentic transformation
-              </div>
-              <div className="text-[11px] text-[var(--color-text-secondary)]">
-                {TRANSFORMATION_STAGES[currentStageIndex].label}
-              </div>
-            </div>
-            <div className="mt-3 grid grid-cols-4 items-end gap-2">
-              {TRANSFORMATION_STAGES.map((stage, index) => {
-                const isActive = index <= currentStageIndex;
-                const height = 26 + index * 16;
-
-                return (
-                  <div key={stage.label} className="flex min-w-0 flex-col items-stretch gap-1.5">
-                    <div
-                      className={`flex items-end justify-center rounded-t-[2px] px-1 pb-2 text-center font-[family-name:var(--font-heading)] text-[10.5px] font-medium leading-tight text-white ${
-                        isActive ? 'bg-[var(--color-primary)]' : 'bg-[#4A4A4E]'
-                      }`}
-                      style={{ height }}
-                    >
-                      {stage.label}
-                    </div>
-                    <div className="h-[2px] bg-[var(--color-ink)]" />
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-2 flex items-center justify-between font-[family-name:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.08em] text-[var(--color-text-label)]">
-              <span>Value</span>
-              <span>Complexity to achieve</span>
             </div>
           </div>
         </div>
@@ -597,7 +399,7 @@ export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer 
               letterSpacing="0.14em"
               fill="var(--color-primary)"
             >
-              AGENTIC AI
+              MATURITY
             </text>
             <text
               x={CX}
@@ -608,7 +410,7 @@ export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer 
               fontWeight="600"
               fill="var(--color-text-primary)"
             >
-              Capability
+              Average
             </text>
             <text
               x={CX}
@@ -619,7 +421,7 @@ export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer 
               fontWeight="600"
               fill="var(--color-text-primary)"
             >
-              Score
+              score
             </text>
             <text
               x={CX}
@@ -715,68 +517,6 @@ export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer 
         </aside>
       </div>
 
-      <div className="border-t border-[var(--color-border-light)] bg-[#0B0B0C] px-4 py-5 sm:px-5">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-[var(--color-primary-light)]">
-                Dark Factory
-              </div>
-              <h4 className="mt-1 font-[family-name:var(--font-heading)] text-[18px] font-semibold text-white">
-                Parallel assembly lines for autonomous delivery
-              </h4>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {VALUE_PRINCIPLES.map((principle) => (
-                <span
-                  key={principle}
-                  className="rounded-full border border-white/15 bg-[var(--color-card)]/5 px-3 py-[5px] font-[family-name:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.1em] text-white/75"
-                >
-                  {principle}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {DARK_FACTORY_STEPS.map((step, index) => (
-              <div key={step.label} className="rounded-[8px] border border-white/10 bg-[var(--color-card)]/5 p-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--color-primary)] bg-[var(--color-primary)] text-[10px] font-bold text-white">
-                    {index + 1}
-                  </span>
-                  <div className="font-[family-name:var(--font-heading)] text-[13px] font-semibold text-white">
-                    {step.label}
-                  </div>
-                </div>
-                <p className="mt-2 text-[11.5px] leading-[1.45] text-white/70">
-                  {step.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {DARK_FACTORY_CAPABILITIES.map((capability, index) => (
-              <div key={capability.title} className="rounded-[8px] border border-white/10 bg-[#111113] p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="font-[family-name:var(--font-heading)] text-[13px] font-semibold text-white">
-                      {capability.title}
-                    </div>
-                    <p className="mt-1 text-[11px] leading-[1.45] text-white/65">
-                      {capability.detail}
-                    </p>
-                  </div>
-                  <span className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--color-primary-light)]">
-                    0{index + 1}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

@@ -84,9 +84,9 @@ export function GovernanceDeepDive() {
 
       <section className="border-b border-[var(--color-border)] bg-white px-5 py-12 sm:px-10 sm:py-16">
         <div className="mx-auto max-w-[1240px]">
-          <p className={sectionLabel}>Agent governance · Deep dive</p>
-          <h1 className="mt-4 max-w-[900px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[54px]">Manage the fleet. Govern the lifecycle. Protect every action.</h1>
-          <p className="mt-5 max-w-[790px] text-[15px] leading-7 text-[var(--color-text-secondary)]">A practical control model for agents that act across people, tools, data, and other agents. Each agent is discoverable, accountable, identifiable, and constrained at runtime.</p>
+          <p className={sectionLabel}>Building block 08</p>
+          <h1 className="mt-4 max-w-[900px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[54px]">Agent governance and access control</h1>
+          <p className="mt-5 max-w-[790px] text-[15px] leading-7 text-[var(--color-text-secondary)]">Controls for agents that call tools, data and other agents. Each agent has a registry entry, an owner, its own identity and runtime limits.</p>
           <nav aria-label="Governance sections" className="mt-8 flex flex-wrap gap-2">{[{ id: 'framework', label: 'Three pillars' }, { id: 'identity', label: 'Four identities' }, { id: 'flow', label: 'Runtime control' }, { id: 'perspectives', label: 'Industry perspectives' }].map((item) => <a key={item.id} href={`#${item.id}`} className="rounded-full border border-[var(--color-border)] px-4 py-2 text-[11px] font-semibold transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">{item.label}</a>)}</nav>
         </div>
       </section>

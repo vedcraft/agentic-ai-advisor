@@ -162,7 +162,7 @@ export function WorkspaceManager() {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 id="workspaces-heading" ref={heading} tabIndex={-1} className="outline-none font-[family-name:var(--font-heading)] text-xl font-semibold">Your workspaces</h2>
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Each one keeps its own inputs, business cases and decisions. The maturity journey above uses the one you opened last.</p>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Each keeps its own inputs, business cases and decisions. The maturity assessment uses the one you opened last.</p>
       </div>
       <button type="button" disabled={Boolean(openingId)} aria-haspopup="dialog" onClick={() => useStartDialog.setState({ mode: 'new' })} className={primary}>New workspace</button>
     </div>
@@ -171,7 +171,7 @@ export function WorkspaceManager() {
     {workspaces.length > 0 && <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{workspaces.map((workspace) => <li key={workspace.id} className="flex flex-col">
       <button type="button" disabled={Boolean(openingId)} onClick={() => void open(workspace.id, '/workspace', workspace.remote)} className={`flex w-full flex-1 flex-col rounded-xl border bg-[var(--color-background)] p-4 text-left hover:border-[var(--color-primary)] disabled:opacity-60 ${workspace.id === lastId ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]'}`}>
         <span className="flex w-full items-start justify-between gap-2"><span className="min-w-0 break-words text-sm font-semibold">{workspace.name}</span>{workspace.id === lastId && <span className="flex-none rounded-full bg-[var(--color-primary-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--color-primary)]">Last opened</span>}</span>
-        <span className="mt-1 text-xs text-[var(--color-text-secondary)]">{workspace.industry} · {workspace.tailored ? 'Tailored cases' : 'Reference cases'}</span>
+        <span className="mt-1 text-xs text-[var(--color-text-secondary)]">{workspace.industry} · {workspace.tailored ? 'Generated cases' : 'Reference cases'}</span>
         {workspace.updatedAt && <span className="mt-1 text-xs text-[var(--color-text-secondary)]">Saved {new Date(workspace.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>}
         {workspace.localOnly && <span className="mt-1 text-xs text-[var(--color-text-secondary)]">In this browser only</span>}
         <span className="mt-auto pt-3 text-sm font-semibold text-[var(--color-primary)]">{openingId === workspace.id ? 'Opening…' : <>Continue <span aria-hidden="true">→</span></>}</span>

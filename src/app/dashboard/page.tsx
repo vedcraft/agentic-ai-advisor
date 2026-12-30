@@ -7,34 +7,34 @@ import { JourneyLink, WorkspaceManager } from '@/components/dashboard/WorkspaceM
 const journeys = [
   {
     number: '01',
-    title: 'Build Agentic AI use cases for your enterprise',
-    purpose: 'Find the opportunities worth pursuing and turn them into a business case.',
-    outcome: 'Use case portfolio and investment case',
+    title: 'Use cases and business case',
+    purpose: 'Record scope, priorities and constraints. Compare use cases by cost, benefit and feasibility.',
+    outcome: 'Use case portfolio, NPV and payback',
     action: 'Build use cases',
     href: '/workspace?journey=use-cases',
   },
   {
     number: '02',
-    title: 'Measure your Agentic AI maturity',
-    purpose: 'See where your organization is ready and which capabilities need attention.',
-    outcome: 'Capability baseline and priority gaps',
-    action: 'Measure maturity',
+    title: 'Capability maturity assessment',
+    purpose: 'Rate 11 capability layers against defined levels, from entry points to runtime.',
+    outcome: 'Baseline maturity and capability gaps',
+    action: 'Assess maturity',
     href: '/workspace?tab=assess',
   },
   {
     number: '03',
-    title: 'Build Agentic AI Platform in your enterprise',
-    purpose: 'Design the shared platform, governance, and runtime your agents will need.',
-    outcome: 'Platform blueprint and target architecture choices',
-    action: 'Design the platform',
+    title: 'Agent platform architecture',
+    purpose: 'Review the registries, gateway, identity, runtime and governance controls that agents share.',
+    outcome: 'Platform building blocks and their controls',
+    action: 'View the platform',
     href: '/agent-platform',
   },
   {
     number: '04',
-    title: 'Build End-to-end Software AI Factory',
-    purpose: 'Connect planning, building, testing, and release in a governed delivery loop.',
-    outcome: 'Software factory operating model',
-    action: 'Build the factory',
+    title: 'Software delivery with agents',
+    purpose: 'Define the artifact, approval and evidence required at each stage, from plan to maintain.',
+    outcome: 'Intent, specification and plan documents',
+    action: 'Define the lifecycle',
     href: '/dark-factory',
   },
 ] as const;
@@ -44,14 +44,13 @@ export default function DashboardPage() {
 
     <div className="mx-auto max-w-[1180px] px-6 pb-16 pt-5 sm:px-10 sm:pt-6">
       <div>
-        <h1 className="font-[family-name:var(--font-heading)] text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-[30px]">From enterprise opportunity to AI delivery.</h1>
-        <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">Follow these four journeys in order, or open the one you need today. Each journey leads to a concrete decision or plan.</p>
+        <h1 className="font-[family-name:var(--font-heading)] text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-[30px]">Agentic AI architecture workspace</h1>
+        <p className="mt-1 text-sm leading-6 text-[var(--color-text-secondary)]">Work through the four areas in order, or open the one you need.</p>
       </div>
 
       <section className="mt-5" aria-labelledby="journeys-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-          <h2 id="journeys-heading" className="font-[family-name:var(--font-heading)] text-xl font-semibold">Four journeys</h2>
-          <p className="text-xs text-[var(--color-text-muted)]">Opportunity → Readiness → Platform → Delivery</p>
+          <h2 id="journeys-heading" className="font-[family-name:var(--font-heading)] text-xl font-semibold">Work areas</h2>
         </div>
         <ol className="grid gap-4 md:grid-cols-2">
           {journeys.map((journey, index) => <li key={journey.number}>
@@ -63,7 +62,7 @@ export default function DashboardPage() {
               <h3 className="mt-3 max-w-[440px] font-[family-name:var(--font-heading)] text-xl font-semibold leading-tight tracking-[-0.025em] sm:text-[23px]">{journey.title}</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-[var(--color-text-secondary)]">{journey.purpose}</p>
               <div className="mt-4 border-t border-[var(--color-border)] pt-4">
-                <p className="text-xs text-[var(--color-text-secondary)]"><span className="font-semibold">You will leave with:</span> {journey.outcome}</p>
+                <p className="text-xs text-[var(--color-text-secondary)]"><span className="font-semibold">Output:</span> {journey.outcome}</p>
                 <span className="mt-4 inline-flex items-center text-sm font-semibold text-[var(--color-primary)] group-hover:underline">{journey.action} <span aria-hidden="true" className="ml-2">→</span></span>
               </div>
             </JourneyLink>

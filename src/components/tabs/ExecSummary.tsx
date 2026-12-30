@@ -77,7 +77,7 @@ export function ExecSummary() {
           <div className="bg-[var(--color-ink)] text-white p-5 sm:p-[26px_32px] flex flex-col sm:flex-row items-start justify-between gap-5 sm:gap-6">
             <div className="min-w-0">
               <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--color-primary-light)]">
-                Executive business case
+                Business case and architecture summary
               </div>
               <h2 className="font-[family-name:var(--font-heading)] font-semibold text-[22px] sm:text-[28px] tracking-[-0.015em] mt-[9px] leading-[1.1]">
                 Agentic AI for {orgName}
@@ -93,9 +93,6 @@ export function ExecSummary() {
               >
                 Print / save PDF
               </button>
-              <div className="font-[family-name:var(--font-mono)] text-[9.5px] text-white/55 mt-3">
-                Prepared by Agentic AI Advisor
-              </div>
               <div className="font-[family-name:var(--font-mono)] text-[9.5px] text-white/55 mt-3">
                 {today ?? '—'}
               </div>
@@ -189,7 +186,7 @@ export function ExecSummary() {
               Prioritization matrix
             </div>
             <p className="text-[11.5px] text-[var(--color-text-dim)] mb-3.5">
-              Every use case plotted by feasibility and speed to value; bubble size is business value. The shaded corner is the priority zone.
+              Feasibility against speed to value. Bubble size is business value. The shaded corner is highest priority.
             </p>
             <PrioritizationMatrix useCases={useCases} />
           </div>
@@ -214,18 +211,10 @@ export function ExecSummary() {
                 </span>
                 <span className="text-xs text-[var(--color-text-dim)]">{readiness.label}</span>
               </div>
-              {readiness.gaps.length > 0 && (
-                <div className="text-xs text-[var(--color-text-secondary)] mt-3 leading-[1.5]">
-                  <span className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.06em] uppercase text-[var(--color-primary)]">
-                    Priority gaps ·{' '}
-                  </span>
-                  {readiness.gaps.join(', ')}
-                </div>
-              )}
             </div>
             <div className="p-5 sm:p-[22px_32px]">
               <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-label)]">
-                Recommended platform mix
+                Selected platform mix
               </div>
               <div className="flex flex-wrap gap-[18px] mt-3 font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--color-text-primary)]">
                 <span>Azure {stackMix.azure}</span>
@@ -234,7 +223,7 @@ export function ExecSummary() {
                 {stackMix.cross > 0 && <span>Other {stackMix.cross}</span>}
               </div>
               <div className="text-xs text-[var(--color-text-secondary)] mt-3 leading-[1.5]">
-                {stackMix.note} · vendor-neutral across all {LAYERS.length} layers.
+                {stackMix.note} · {LAYERS.length} layers
               </div>
             </div>
           </div>
@@ -242,7 +231,7 @@ export function ExecSummary() {
           {/* Maturity gap analysis */}
           <div className="p-5 sm:p-[22px_32px] border-t border-[var(--color-border-light)]">
             <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-label)] mb-3">
-              Risk adjustment & maturity impact
+              Risk adjustment
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               {/* Realization factor */}
@@ -280,7 +269,7 @@ export function ExecSummary() {
             {readiness.gaps.length > 0 && (
               <div className="mt-3.5">
                 <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.08em] uppercase text-[var(--color-primary)] mb-2">
-                  Critical capability gaps
+                  Capability gaps
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {readiness.gaps.map((gap) => {

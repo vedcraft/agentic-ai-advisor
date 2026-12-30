@@ -67,7 +67,7 @@ export function AssessDetail() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
           <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[13px] p-4">
             <div className="font-[family-name:var(--font-mono)] text-[8.5px] font-bold tracking-[0.08em] uppercase text-[var(--color-success)]">
-              What good looks like
+              Target state
             </div>
             <p className="text-[12.5px] leading-[1.5] text-[#2A2A2A] mt-[9px]">
               {layer.best}
@@ -75,7 +75,7 @@ export function AssessDetail() {
           </div>
           <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[13px] p-4">
             <div className="font-[family-name:var(--font-mono)] text-[8.5px] font-bold tracking-[0.08em] uppercase text-[var(--color-warning)]">
-              Common gap
+              Common gap in the baseline
             </div>
             <p className="text-[12.5px] leading-[1.5] text-[#2A2A2A] mt-[9px]">
               {layer.gap}
@@ -128,7 +128,7 @@ export function AssessDetail() {
         {/* Impact box */}
         <div className="mt-6 flex items-start gap-[11px] bg-[var(--color-ink)] rounded-[13px] p-[15px_18px]">
           <span className="font-[family-name:var(--font-mono)] text-[8px] font-bold tracking-[0.08em] uppercase text-[var(--color-primary-light)] flex-none pt-0.5">
-            Why it matters
+            Architecture impact
           </span>
           <span className="text-xs leading-[1.5] text-white/80">
             {layer.impact}
@@ -139,7 +139,7 @@ export function AssessDetail() {
         {signals && signals.length > 0 && (
           <div className="mt-5">
             <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-label)] mb-3">
-              Industry framework signals
+              Maturity framework references
             </div>
             <div className="flex flex-col gap-2">
               {signals.map((signal, idx) => (

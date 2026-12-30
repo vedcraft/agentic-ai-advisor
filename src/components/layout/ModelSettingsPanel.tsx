@@ -278,7 +278,7 @@ function SettingsForm({ demo }: { demo?: boolean }) {
         <div className="max-w-2xl">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">AI &amp; Integrations</p>
           <h1 className="mt-1 font-[family-name:var(--font-heading)] text-[23px] font-semibold tracking-tight">Settings</h1>
-          <p className={lead}>Configure model providers, integrations, observability, and the prompts behind your advisor.</p>
+          <p className={lead}>Model providers, integrations, observability and prompts.</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="sm:hidden"><ThemeToggle /></span>

@@ -25,7 +25,7 @@ export function ArchitectureGapPanel() {
             Maturity Gap Analysis
           </h3>
           <p className="text-[var(--color-text-secondary)]">
-            Select architecture options above to see how they align with your current capability maturity.
+            Select options above to compare the maturity they require with your baseline.
           </p>
         </div>
       </div>
@@ -64,14 +64,14 @@ export function ArchitectureGapPanel() {
     <div className="bg-[var(--color-surface)] border-t border-[var(--color-border)] p-8">
       <div className="max-w-7xl mx-auto">
         <h3 className="text-xl font-semibold text-[var(--color-text-primary)] mb-4">
-          Capability Maturity Alignment
+          Required vs. baseline maturity
         </h3>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => void evaluateFit()} disabled={fitStatus === 'loading'} className="rounded-full border border-[var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] disabled:opacity-50">
             {fitStatus === 'loading' ? 'Evaluating business fit…' : 'Refresh contextual fit'}
           </button>
-          {fit && <span className="text-xs text-[var(--color-text-secondary)]">{fit.filter((item) => item.score >= 3 && item.confidence >= 0.5).length} selections strongly support your stated priorities.</span>}
-          {fitStatus === 'error' && <span className="text-xs text-[var(--color-warning)]">Business-fit evaluation is unavailable; maturity analysis remains deterministic.</span>}
+          {fit && <span className="text-xs text-[var(--color-text-secondary)]">{fit.filter((item) => item.score >= 3 && item.confidence >= 0.5).length} selections support your stated priorities.</span>}
+          {fitStatus === 'error' && <span className="text-xs text-[var(--color-warning)]">Business fit is unavailable. The maturity comparison does not depend on it.</span>}
         </div>
 
         {/* Summary bar */}

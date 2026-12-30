@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 const journeySteps = [
-  { number: '01', title: 'Plan', detail: 'Capture a human-reviewed intent, its constraints, and the outcome it must prove.', output: 'intent.md' },
-  { number: '02', title: 'Design', detail: 'Turn accepted intent into a requirements and design specification guided by policy.', output: 'spec.md' },
-  { number: '03', title: 'Build', detail: 'Create an accepted implementation plan, then use skills and guardrails while building.', output: 'plan.md + tested diff' },
-  { number: '04', title: 'Test', detail: 'Give every agent session a feedback loop and protect the checks with continuous evals.', output: 'Evidence from tests and evals' },
-  { number: '05', title: 'Deploy', detail: 'Use layered review and approval gates so the agent can act up to, but not through, production.', output: 'Reviewed PR and release record' },
-  { number: '06', title: 'Maintain', detail: 'Detect control-band breaches and write the diagnosis back into the next intent.', output: 'Incident record → next intent' },
+  { number: '01', title: 'Plan', detail: 'Record the problem, constraints and success measure.', output: 'intent.md' },
+  { number: '02', title: 'Design', detail: 'Turn the approved intent into requirements and a design.', output: 'spec.md' },
+  { number: '03', title: 'Build', detail: 'Approve the implementation plan, then build within its file boundary and guardrails.', output: 'plan.md + tested diff' },
+  { number: '04', title: 'Test', detail: 'Run tests, builds and evaluations. Keep the results.', output: 'Evidence from tests and evals' },
+  { number: '05', title: 'Deploy', detail: 'Review behavior, security and compliance. A person approves the production release.', output: 'Reviewed PR and release record' },
+  { number: '06', title: 'Maintain', detail: 'Monitor thresholds. Record each breach as a new intent.', output: 'Incident record → next intent' },
 ] as const;
 
 // What the POD studio does today, in order, and what it does not do yet.
@@ -29,7 +29,7 @@ export function DarkFactoryKickoff() {
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4">
           <div>
             <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">AI Software Factory</p>
-            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">AI-native, evidence-driven software delivery</p>
+            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Software delivery with agents and approval gates</p>
           </div>
           <Link href="/" className="rounded-full border border-[var(--color-border)] bg-white px-4 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Dashboard</Link>
         </div>
@@ -40,11 +40,10 @@ export function DarkFactoryKickoff() {
         <div className="absolute -bottom-36 left-[12%] h-[340px] w-[340px] rounded-full bg-[#F1F0FF] blur-[100px]" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <p className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Intent · Evidence · Governance</p>
-            <h1 className="mt-5 max-w-[760px] font-[family-name:var(--font-heading)] text-[42px] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[64px]">Turn software delivery into an AI-native loop.</h1>
-            <p className="mt-6 max-w-[720px] text-base leading-7 text-[var(--color-text-secondary)] sm:text-lg">When code is no longer the bottleneck, the surrounding lifecycle must keep pace. Build an AI Software Factory where every stage creates a reviewed artifact, and every artifact advances the next stage.</p>
+            <h1 className="max-w-[760px] font-[family-name:var(--font-heading)] text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px]">Software delivery lifecycle with agents</h1>
+            <p className="mt-6 max-w-[720px] text-base leading-7 text-[var(--color-text-secondary)] sm:text-lg">Six stages from plan to maintain. Each produces a document or test result that a person reviews before the next stage starts.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dark-factory/charter" className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Start with intent →</Link>
+              <Link href="/dark-factory/charter" className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Create intent →</Link>
               <Link href="/dark-factory/pods" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Open POD studio · early preview →</Link>
               <Link href="#how-it-works" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">What works today</Link>
             </div>
@@ -54,17 +53,11 @@ export function DarkFactoryKickoff() {
             <CardHeader className="border-b border-[var(--color-border)] px-6 py-5">
               <div>
                 <CardDescription className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Operating principle</CardDescription>
-                <CardTitle className="mt-2 text-xl text-[var(--color-text-primary)]">Humans govern the loop</CardTitle>
+                <CardTitle className="mt-2 text-xl text-[var(--color-text-primary)]">People approve, agents execute</CardTitle>
               </div>
-              <span className="rounded-full border border-[rgba(var(--color-signal-rgb),0.18)] bg-[var(--color-primary-bg)] px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Bounded autonomy</span>
             </CardHeader>
             <CardContent className="px-6 py-5">
-              <p className="text-sm leading-6 text-[var(--color-text-secondary)]">Agents accelerate every stage. People remain accountable for judgment, approval, and the risk decisions that move work forward.</p>
-              <div className="mt-5 grid grid-cols-3 gap-2">
-                {['Commit artifacts', 'Enforce gates', 'Learn from outcomes'].map((item) => (
-                  <div key={item} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-3 text-center text-[11px] font-semibold text-[var(--color-text-primary)]">{item}</div>
-                ))}
-              </div>
+              <p className="text-sm leading-6 text-[var(--color-text-secondary)]">Agents draft, build and test within set limits. A named person approves each stage and owns the risk decision.</p>
             </CardContent>
           </Card>
         </div>
@@ -73,9 +66,8 @@ export function DarkFactoryKickoff() {
       <section id="journey" className="scroll-mt-6 px-6 py-14 sm:px-10 sm:py-18">
         <div className="mx-auto max-w-[1240px]">
           <div className="max-w-[760px]">
-            <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Guided enterprise journey</p>
-            <h2 className="mt-3 font-[family-name:var(--font-heading)] text-[30px] font-semibold tracking-[-0.035em] sm:text-[40px]">Six stages, one learning loop</h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">Each stage commits an artifact the next can read. Together, the artifacts create a traceable audit trail from intent through production learning.</p>
+            <h2 className="mt-3 font-[family-name:var(--font-heading)] text-[30px] font-semibold tracking-[-0.035em] sm:text-[40px]">Stages and outputs</h2>
+            <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">Each output is the input to the next stage. Together they form the audit trail.</p>
           </div>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -115,16 +107,6 @@ export function DarkFactoryKickoff() {
         </div>
       </section>
 
-      <section className="px-6 py-12 sm:px-10">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-5 rounded-2xl border border-[rgba(var(--color-signal-rgb),0.18)] bg-[var(--color-primary-bg)] p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
-          <div>
-            <p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">First artifact</p>
-            <h2 className="mt-2 font-[family-name:var(--font-heading)] text-2xl font-semibold">Begin with an intent</h2>
-            <p className="mt-2 max-w-[700px] text-sm leading-6 text-[var(--color-text-secondary)]">Capture the problem, desired outcome, constraints, and open questions in a shared artifact that people and agents can both act on.</p>
-          </div>
-          <Link href="/dark-factory/charter" className="inline-flex flex-none rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Create intent →</Link>
-        </div>
-      </section>
     </main>
   );
 }

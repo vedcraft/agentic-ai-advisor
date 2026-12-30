@@ -26,7 +26,7 @@ const groups: BuildingBlockGroup[] = [
   {
     id: 'discover',
     label: 'Discover and reuse',
-    title: 'Make every agent, tool, skill, and prompt findable',
+    title: 'Registries',
     description: 'Registries give teams one inventory of approved capabilities and the relationships between them.',
     blocks: [
       {
@@ -66,12 +66,12 @@ const groups: BuildingBlockGroup[] = [
   {
     id: 'operate',
     label: 'Run with context',
-    title: 'Give workflows a controlled execution path',
+    title: 'Runtime and context',
     description: 'The workflow and runtime engines coordinate agent work, while retrieval, memory, and a context graph provide grounded enterprise context.',
     blocks: [
       {
         number: '05',
-        title: 'Technical Enablers',
+        title: 'Retrieval and Memory',
         purpose: 'A RAG engine retrieves cited enterprise knowledge. A memory engine manages permitted working and long-lived context with retention rules.',
         capabilities: ['Permission-aware retrieval', 'Citations and freshness', 'Memory lifecycle and deletion'],
         connection: 'Feeds relevant context into an agent run without bypassing source permissions.',
@@ -95,7 +95,7 @@ const groups: BuildingBlockGroup[] = [
   {
     id: 'govern',
     label: 'Govern every action',
-    title: 'Put access and policy on the execution path',
+    title: 'Policy and enforcement',
     description: 'Governance defines the rules. The agent gateway applies them at resource boundaries and records what happened.',
     blocks: [
       {
@@ -118,7 +118,7 @@ const groups: BuildingBlockGroup[] = [
   {
     id: 'improve',
     label: 'Measure and improve',
-    title: 'Close the loop on cost and quality',
+    title: 'Cost and evaluation',
     description: 'Track the cost of accepted outcomes and use observed results to improve agents, skills, policies, and models.',
     blocks: [
       {
@@ -178,8 +178,8 @@ export function EnterpriseAgentPlatform() {
       <header className="border-b border-[var(--color-border)] bg-white px-5 py-4 sm:px-10">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4">
           <div>
-            <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Agentic AI Advisor Playbook</p>
-            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Enterprise agent platform blueprint</p>
+            <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">Reference architecture</p>
+            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Agent platform</p>
           </div>
           <Link href="/" className="rounded-full border border-[var(--color-border)] bg-white px-4 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Dashboard</Link>
         </div>
@@ -188,13 +188,13 @@ export function EnterpriseAgentPlatform() {
       <section className="border-b border-[var(--color-border)] bg-white px-5 py-12 sm:px-10 sm:py-16">
         <div className="mx-auto max-w-[1240px]">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Architecture blueprint</span>
+            <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Building blocks</span>
             <span className="text-xs text-[var(--color-text-muted)]">11 building blocks · 4 capability groups</span>
           </div>
-          <h1 className="mt-5 max-w-[860px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[55px]">An enterprise control plane for agents</h1>
-          <p className="mt-5 max-w-[800px] text-[16px] leading-7 text-[var(--color-text-secondary)]">A common way to discover agents, tools, skills, and prompts, govern what they can access, run workflows with trusted context, and improve performance from measured outcomes.</p>
-          <p className="mt-4 max-w-[800px] text-[12px] leading-5 text-[var(--color-text-dim)]">This page describes a target operating architecture. It is not a live registry, gateway, policy editor, or runtime.</p>
-          <Link href="/workspace?tab=architecture" className="mt-6 inline-flex rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Build your target architecture →</Link>
+          <h1 className="mt-5 max-w-[860px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[55px]">Agent platform reference architecture</h1>
+          <p className="mt-5 max-w-[800px] text-[16px] leading-7 text-[var(--color-text-secondary)]">The shared services agents need: registries, identity, gateway, runtime, context, cost control and evaluation.</p>
+          <p className="mt-4 max-w-[800px] text-[12px] leading-5 text-[var(--color-text-dim)]">This is a reference model, not a running platform.</p>
+          <Link href="/workspace?tab=architecture" className="mt-6 inline-flex rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Define your target architecture →</Link>
           <nav aria-label="Building block groups" className="mt-8 flex flex-wrap gap-2">
             {groups.map((group) => <a key={group.id} href={`#${group.id}`} className="rounded-full border border-[var(--color-border)] bg-white px-4 py-2 text-[11px] font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">{group.label}</a>)}
           </nav>
@@ -205,7 +205,7 @@ export function EnterpriseAgentPlatform() {
         <div className="mx-auto max-w-[1240px]">
           <div className="max-w-[700px]">
             <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-primary)]">How the blocks work together</p>
-            <h2 id="operating-flow" className="mt-2 font-[family-name:var(--font-heading)] text-[27px] font-semibold tracking-[-0.03em]">One governed operating loop</h2>
+            <h2 id="operating-flow" className="mt-2 font-[family-name:var(--font-heading)] text-[27px] font-semibold tracking-[-0.03em]">Request path through the platform</h2>
           </div>
           <ol className="mt-6 grid gap-3 md:grid-cols-5">
             {operatingFlow.map((item, index) => (
@@ -245,8 +245,8 @@ export function EnterpriseAgentPlatform() {
         <div className="mx-auto flex max-w-[1240px] flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--color-primary-light)]">Related decision workspace</p>
-            <h2 className="mt-2 font-[family-name:var(--font-heading)] text-[23px] font-semibold">Test this blueprint against your maturity and target architecture</h2>
-            <p className="mt-2 max-w-[730px] text-[12px] leading-5 text-[#D3D3D7]">Use the Advisor to assess current capabilities and the architecture builder to examine target choices and gaps.</p>
+            <h2 className="mt-2 font-[family-name:var(--font-heading)] text-[23px] font-semibold">Compare with your baseline</h2>
+            <p className="mt-2 max-w-[730px] text-[12px] leading-5 text-[#D3D3D7]">Assess current maturity, then select target options and review the gaps.</p>
           </div>
           <Link href="/workspace?tab=architecture" className="w-fit flex-none rounded-full bg-[var(--color-primary)] px-5 py-3 text-[12px] font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Open architecture workspace →</Link>
         </div>

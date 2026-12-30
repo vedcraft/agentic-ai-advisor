@@ -12,7 +12,7 @@ import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, ENTERPRISE_PLATFORMS, FRAMEWORK_RADAR } from '@/data';
 import { SandboxSelector } from './SandboxSelector';
 import { MemoryArchitectureBuilder } from './MemoryArchitectureBuilder';
-import { EfficiencyFramework } from './EfficiencyFramework';
+import { StackOverview } from './StackOverview';
 import type { EnterprisePlatform } from '@/types';
 
 const VENDOR_MAP: Record<string, string> = { azure: 'Azure', aws: 'AWS', gcp: 'GCP' };
@@ -177,8 +177,7 @@ export function StackDetail() {
         </span>
       </div>
 
-      {/* Enterprise AI Efficiency Framework visualization */}
-      <EfficiencyFramework />
+      <StackOverview />
 
       {/* Platforms & frameworks reference panel */}
       <PlatformReferencePanel layerNum={layer.num} />

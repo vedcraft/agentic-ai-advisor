@@ -15,19 +15,19 @@ export const AUTOMATION_OPTIONS: Choice[] = [
 
 export const OUTCOME_OPTIONS: Choice[] = [
   { label: 'Reduce cost', value: 'Protect margin and reduce operating cost', description: 'Lower effort and cost per transaction.' },
-  { label: 'Free capacity', value: 'Free capacity for higher-value work', description: 'Redirect time toward judgment-heavy work.' },
+  { label: 'Free capacity', value: 'Free staff capacity', description: 'Move staff time to work that needs judgment.' },
   { label: 'Faster cycles', value: 'Reduce cycle time and improve throughput', description: 'Complete work and decisions more quickly.' },
-  { label: 'Grow revenue', value: 'Increase conversion, retention, and revenue', description: 'Improve commercial performance and growth.' },
+  { label: 'Grow revenue', value: 'Increase conversion, retention, and revenue', description: 'Raise conversion and retention rates.' },
   { label: 'Better experience', value: 'Improve customer and employee experience', description: 'Deliver faster, more consistent service.' },
   { label: 'Reduce risk', value: 'Reduce compliance and operational risk', description: 'Improve controls, consistency, and auditability.' },
 ];
 
 export const CONSTRAINT_OPTIONS: Choice[] = [
-  { label: 'Human approval', value: 'Require human approval for consequential actions', description: 'Keep accountable people in the decision loop.' },
+  { label: 'Human approval', value: 'Require human approval for consequential actions', description: 'A named person approves before the action runs.' },
   { label: 'Auditability', value: 'Maintain complete audit trails and explainability', description: 'Record evidence, decisions, and actions.' },
   { label: 'Data residency', value: 'Keep data within required geographic boundaries', description: 'Respect locality and sovereignty requirements.' },
   { label: 'Sensitive data', value: 'Protect sensitive customer, employee, and company data', description: 'Apply privacy and access controls.' },
-  { label: 'Existing platforms', value: 'Work within existing cloud and enterprise platforms', description: 'Prefer the current technology estate.' },
+  { label: 'Existing platforms', value: 'Work within existing cloud and enterprise platforms', description: 'Reuse the current technology estate.' },
   { label: 'Limited change capacity', value: 'Minimize workflow disruption and adoption effort', description: 'Favor incremental, easy-to-adopt changes.' },
 ];
 

@@ -48,12 +48,12 @@ export function GeneratedArchitectureDiagram() {
     <section ref={sectionRef} className="border-b border-[var(--color-border)] bg-[var(--color-surface-alt)] px-5 py-6 sm:px-8">
       <div className="mx-auto max-w-[1240px]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div><div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Decision-backed visual</div><h2 className="mt-1 font-[family-name:var(--font-heading)] text-[20px] font-semibold text-[var(--color-text-primary)]">Generated reference architecture</h2><p className="mt-1 max-w-[720px] text-[12px] leading-[1.45] text-[var(--color-text-secondary)]">Maps your tech-stack and ADR choices into all 14 architecture layers. A direct reference-architecture choice overrides the mapped decision.</p></div>
+          <div><h2 className="mt-1 font-[family-name:var(--font-heading)] text-[20px] font-semibold text-[var(--color-text-primary)]">Target architecture diagram</h2><p className="mt-1 max-w-[720px] text-[12px] leading-[1.45] text-[var(--color-text-secondary)]">Shows your stack and ADR selections across 14 layers. An option selected directly on a layer takes precedence.</p></div>
           <div className="flex shrink-0 flex-wrap gap-2">
             {visible && <button type="button" onClick={() => void exportPng()} className="rounded-full border border-[var(--color-primary)] px-3.5 py-2 font-[family-name:var(--font-heading)] text-[10.5px] font-semibold text-[var(--color-primary)]">Export PNG</button>}
             <button type="button" onClick={() => download(toDrawio(selectedByLayer), 'reference-architecture.drawio', 'application/xml')} className="rounded-full border border-[var(--color-primary)] px-3.5 py-2 font-[family-name:var(--font-heading)] text-[10.5px] font-semibold text-[var(--color-primary)]">Export draw.io</button>
             <button type="button" onClick={() => download(toExcalidraw(selectedByLayer), 'reference-architecture.excalidraw', 'application/json')} className="rounded-full border border-[var(--color-primary)] px-3.5 py-2 font-[family-name:var(--font-heading)] text-[10.5px] font-semibold text-[var(--color-primary)]">Export Excalidraw</button>
-            <button type="button" onClick={() => setVisible((current) => !current)} className="rounded-full bg-[var(--color-primary)] px-3.5 py-2 font-[family-name:var(--font-heading)] text-[10.5px] font-semibold text-white">{visible ? 'Hide diagram' : completed === ARCHITECTURE_LAYERS.length ? 'Generate final diagram' : `Preview diagram · ${completed}/${ARCHITECTURE_LAYERS.length}`}</button>
+            <button type="button" onClick={() => setVisible((current) => !current)} className="rounded-full bg-[var(--color-primary)] px-3.5 py-2 font-[family-name:var(--font-heading)] text-[10.5px] font-semibold text-white">{visible ? 'Hide diagram' : completed === ARCHITECTURE_LAYERS.length ? 'Show diagram' : `Preview diagram · ${completed}/${ARCHITECTURE_LAYERS.length}`}</button>
           </div>
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white"><div className="h-full bg-[var(--color-primary)] transition-[width]" style={{ width: `${(completed / ARCHITECTURE_LAYERS.length) * 100}%` }} /></div>
@@ -65,13 +65,13 @@ export function GeneratedArchitectureDiagram() {
 
 function ArchitectureFlow({ selectedByLayer, complete }: { selectedByLayer: Map<string, string[]>; complete: boolean }) {
   return <div className="mt-5 overflow-x-auto rounded-[14px] border border-[#2C2C32] bg-[#07070A] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
-    <svg viewBox="0 0 1200 850" role="img" aria-label="Generated reference architecture shown as connected governance, control, agent mesh, context and delivery planes with a closed feedback loop" className="min-w-[960px] w-full">
+    <svg viewBox="0 0 1200 850" role="img" aria-label="Target architecture diagram: selected options by plane and layer" className="min-w-[960px] w-full">
       <defs>
         <marker id="architecture-flow-arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L0,9 L8,4.5 z" fill="var(--color-primary)" /></marker>
       </defs>
       <rect width="1200" height="850" rx="12" fill="#07070A" />
-      <text x="600" y="38" textAnchor="middle" fontSize="25" fontWeight="700" fill="#F5F5F7">Decision-backed Enterprise Reference Architecture</text>
-      <text x="600" y="61" textAnchor="middle" fontSize="13" fill="#A9A9B2">From trusted context to governed AI outcomes — designed for continuous learning.</text>
+      <text x="600" y="38" textAnchor="middle" fontSize="25" fontWeight="700" fill="#F5F5F7">Agentic AI target architecture</text>
+      <text x="600" y="61" textAnchor="middle" fontSize="13" fill="#A9A9B2">Selected options by architecture plane and layer</text>
 
       {ARCHITECTURE_PLANES.map((plane, planeIndex) => {
         const y = 87 + planeIndex * 116;
@@ -105,8 +105,8 @@ function ArchitectureFlow({ selectedByLayer, complete }: { selectedByLayer: Map<
 
       <path d="M1150,660 L1150,734 Q1150,758 1126,758 L87,758 Q55,758 55,726 L55,670" fill="none" stroke="var(--color-primary)" strokeWidth="2.5" markerEnd="url(#architecture-flow-arrow)" />
       <rect x="430" y="739" width="340" height="38" rx="19" fill="var(--color-primary)" />
-      <text x="600" y="764" textAnchor="middle" fontSize="14" fontWeight="700" fill="#FFFFFF">Closed decision and feedback loop</text>
-      <text x="600" y="805" textAnchor="middle" fontSize="11" fill="#A9A9B2">{complete ? 'All architecture layers now have mapped or direct decisions.' : 'Apply decisions to complete the architecture and strengthen the feedback loop.'}</text>
+      <text x="600" y="764" textAnchor="middle" fontSize="14" fontWeight="700" fill="#FFFFFF">Decision coverage</text>
+      <text x="600" y="805" textAnchor="middle" fontSize="11" fill="#A9A9B2">{complete ? 'Every layer has a selected option.' : 'Some layers have no selected option yet.'}</text>
     </svg>
   </div>;
 }

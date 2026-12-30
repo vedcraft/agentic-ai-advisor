@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Route "/dashboard": entry cards for each journey, saved workspaces and the home-page assistant.
-import Link from 'next/link';
 import { ModelSetupBanner } from '@/components/dashboard/ModelSetupBanner';
 import { AdvisorCopilot } from '@/components/layout/AdvisorCopilot';
-import { WorkspaceManager } from '@/components/dashboard/WorkspaceManager';
+import { JourneyLink, WorkspaceManager } from '@/components/dashboard/WorkspaceManager';
 
 const journeys = [
   {
@@ -56,7 +55,7 @@ export default function DashboardPage() {
         </div>
         <ol className="grid gap-4 md:grid-cols-2">
           {journeys.map((journey, index) => <li key={journey.number}>
-            <Link href={journey.href} className={`group flex h-full flex-col rounded-2xl border bg-[var(--color-card)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-md ${index === 0 ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]'}`}>
+            <JourneyLink href={journey.href} className={`group flex h-full flex-col rounded-2xl border bg-[var(--color-card)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-md ${index === 0 ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]'}`}>
               <div className="flex items-center justify-between gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-primary-bg)] font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--color-primary)]">{journey.number}</span>
                 {index === 0 && <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Start here</span>}
@@ -67,7 +66,7 @@ export default function DashboardPage() {
                 <p className="text-xs text-[var(--color-text-secondary)]"><span className="font-semibold">You will leave with:</span> {journey.outcome}</p>
                 <span className="mt-4 inline-flex items-center text-sm font-semibold text-[var(--color-primary)] group-hover:underline">{journey.action} <span aria-hidden="true" className="ml-2">→</span></span>
               </div>
-            </Link>
+            </JourneyLink>
           </li>)}
         </ol>
       </section>

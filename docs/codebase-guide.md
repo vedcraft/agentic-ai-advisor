@@ -16,8 +16,8 @@ Next.js route files in `src/app` compose pages and expose API handlers. Keep rou
 | `/agent-platform` | `src/app/agent-platform/page.tsx` | Agent platform overview |
 | `/agent-platform/governance` | `src/app/agent-platform/governance/page.tsx` | Governance detail |
 | `/agent-platform/registry/[registry]` | `src/app/agent-platform/registry/[registry]/page.tsx` | Registry detail selected by route parameter |
-| `/dark-factory` | `src/app/dark-factory/page.tsx` | Factory kickoff |
-| `/dark-factory/*` | matching files under `src/app/dark-factory` | Factory journey stages |
+| `/software-ai-factory` | `src/app/software-ai-factory/page.tsx` | Factory kickoff |
+| `/software-ai-factory/*` | matching files under `src/app/software-ai-factory` | Factory journey stages |
 
 `src/app/layout.tsx` is the shared server layout. It reads the Auth0 session and renders `src/components/layout/AppHeader.tsx` for signed-in users. `AdvisorShell.tsx` selects guided or tabbed mode. The page components under `src/components/tabs` render individual advisor work areas. `GuidedJourney.tsx` presents a sequence of those areas with guided navigation.
 
@@ -33,7 +33,7 @@ Next.js route files in `src/app` compose pages and expose API handlers. Keep rou
 | Design decisions | `components/tabs/ADRWorkspace.tsx` | `services/adrs.ts`, `data/adrs.ts` |
 | VC Advisor chat | `components/layout/AdvisorCopilot.tsx` | `app/api/advisor/chat/route.ts`, `services/chat-provider.ts`, `services/advisor-memory.ts` |
 | Conversation serialization | `services/conversation-history.ts` | `components/layout/AdvisorCopilot.tsx`, `components/dark-factory/DarkFactoryCopilot.tsx` |
-| Factory state and stages | `store/dark-factory-store.ts` | `types/dark-factory.ts`, `components/dark-factory/*`, `app/api/dark-factory/*` |
+| Factory state and stages | `store/dark-factory-store.ts` | `types/dark-factory.ts`, `components/dark-factory/*`, `app/api/software-ai-factory/*` |
 | Provider status and model settings | `components/layout/ModelSettingsPanel.tsx` | `store/model-settings-store.ts`, `services/provider-config.ts` |
 | Application prompts | `components/layout/PromptSettingsSection.tsx` | `services/prompts.ts`, `services/saved-prompts.ts`, `data/prompt-registry.ts` |
 | Authenticated identity | `lib/auth0.ts`, `proxy.ts` | `lib/account-scope.ts`, `app/layout.tsx` |

@@ -27,7 +27,7 @@ Financial and architecture outputs are planning guidance. Validate assumptions a
 | `/dashboard` | Workspace entry point |
 | `/workspace` | Advisor intake and workspace |
 | `/agent-platform` | Enterprise agent-platform blueprint |
-| `/dark-factory` | Software-factory kickoff and guided stages |
+| `/software-ai-factory` | Software-factory kickoff and guided stages |
 
 The application uses Next.js App Router, React, TypeScript, Tailwind CSS, and Zustand. Auth0 protects application routes. AI and data integrations are optional; without a database, workspace drafts use account-scoped browser storage.
 

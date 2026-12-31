@@ -27,10 +27,10 @@ export function OrgContextCard() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  const call = (method = 'GET', query = '', body?: object) => fetch(appPath(`/api/dark-factory/org-context${query}`), { method, headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('memory') }, body: body && JSON.stringify(body) });
+  const call = (method = 'GET', query = '', body?: object) => fetch(appPath(`/api/software-ai-factory/org-context${query}`), { method, headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('memory') }, body: body && JSON.stringify(body) });
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch(appPath('/api/dark-factory/org-context'), { headers: sessionAiKeyHeaders('memory') });
+      const response = await fetch(appPath('/api/software-ai-factory/org-context'), { headers: sessionAiKeyHeaders('memory') });
       const result = await response.json() as { status?: string; entries?: Entry[] };
       setStatus(result.status ?? 'unavailable');
       setEntries(result.entries ?? []);

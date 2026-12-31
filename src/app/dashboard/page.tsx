@@ -15,7 +15,7 @@ const journeys = [
   },
   {
     number: '02',
-    title: 'Capability maturity assessment',
+    title: 'Capability Maturity Assessment (Current State)',
     purpose: 'Rate 11 capability layers against defined levels, from entry points to runtime.',
     outcome: 'Baseline maturity and capability gaps',
     action: 'Assess maturity',
@@ -31,11 +31,11 @@ const journeys = [
   },
   {
     number: '04',
-    title: 'Software delivery with agents',
+    title: 'Software delivery lifecycle with agents (Software AI Factory)',
     purpose: 'Define the artifact, approval and evidence required at each stage, from plan to maintain.',
     outcome: 'Intent, specification and plan documents',
     action: 'Define the lifecycle',
-    href: '/dark-factory',
+    href: '/software-ai-factory',
   },
 ] as const;
 

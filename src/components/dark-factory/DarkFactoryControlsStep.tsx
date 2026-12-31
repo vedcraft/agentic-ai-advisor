@@ -35,7 +35,7 @@ export function DarkFactoryControlsStep() {
   const continueToArchitecture = async () => {
     if (!buildPlan.trim() || !plannedFiles.trim() || !proofTests.trim()) return;
     useDarkFactoryStore.getState().setCurrentStep(4);
-    if (await saveDarkFactoryWorkspace()) router.push('/dark-factory/architecture');
+    if (await saveDarkFactoryWorkspace()) router.push('/software-ai-factory/architecture');
   };
 
   return (
@@ -44,7 +44,7 @@ export function DarkFactoryControlsStep() {
       <header className="border-b border-[#2A2A2A] bg-black px-5 py-4 text-white sm:px-8">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4">
           <div><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">AI Software Factory</p><p className="mt-1 font-[family-name:var(--font-heading)] text-[17px] font-semibold">Build · Accepted plan</p></div>
-          <Link href="/dark-factory" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold">Overview</Link>
+          <Link href="/software-ai-factory" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold">Overview</Link>
         </div>
       </header>
       <nav aria-label="AI Software Factory journey steps" className="border-b border-[var(--color-border)] bg-white px-5 py-3 sm:px-8">
@@ -72,7 +72,7 @@ export function DarkFactoryControlsStep() {
         </div>
         <ArtifactHandoff stage={3} />
         <div className="mt-7 flex flex-col gap-3 border-t border-[var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/dark-factory/pilots" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold">← Back to design</Link>
+          <Link href="/software-ai-factory/pilots" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold">← Back to design</Link>
           <div className="flex flex-col gap-2 sm:items-end"><span className="text-[10px] text-[var(--color-text-muted)]">Save status: {persistenceStatus}</span><button type="button" onClick={() => void continueToArchitecture()} disabled={persistenceStatus === 'saving' || !buildPlan.trim() || !plannedFiles.trim() || !proofTests.trim()} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">Accept plan · Next step →</button></div>
         </div>
       </section>

@@ -8,6 +8,13 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:wasm": "yarn build:wasm && yarn dev",
+    "build:wasm": "node interactive-maturity-model/build.mjs --next",
+    "build:mac": "node interactive-maturity-model/build.mjs --mac",
+    "build:all": "yarn build:wasm && yarn build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "yarn test:journey && yarn test:adrs",
+    "ci": "yarn lint && yarn typecheck && yarn test && yarn build",
     "db:migrate": "node --env-file=.env scripts/migrate.mjs",
     "build": "next build",
     "start": "next start",

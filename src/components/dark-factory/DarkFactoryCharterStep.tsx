@@ -61,20 +61,20 @@ export function DarkFactoryCharterStep() {
     event.preventDefault();
     const persisted = await saveDarkFactoryWorkspace();
     if (!persisted || !workspaceId) return;
-    await fetch(appPath('/api/dark-factory/memory'), {
+    await fetch(appPath('/api/software-ai-factory/memory'), {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('memory') }, body: JSON.stringify({ workspaceId, snapshot: darkFactorySnapshot() }),
     }).catch(() => undefined);
     setSaved(true);
     useDarkFactoryStore.getState().setCurrentStep(2);
     await saveDarkFactoryWorkspace();
-    router.push('/dark-factory/pilots');
+    router.push('/software-ai-factory/pilots');
   };
 
   const evaluateCharter = async () => {
     if (!workspaceId) { failJev('Save your workspace before asking the decision model to evaluate it.'); return; }
     startJev();
     try {
-      const response = await fetch(appPath('/api/dark-factory/charter-evaluate'), {
+      const response = await fetch(appPath('/api/software-ai-factory/charter-evaluate'), {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('decision') }, body: JSON.stringify({ workspaceId, snapshot: darkFactorySnapshot() }),
       });
       const data = await response.json() as { assessment?: FactoryCharterAssessment; error?: string };
@@ -98,7 +98,7 @@ export function DarkFactoryCharterStep() {
             <p className="mt-1 font-[family-name:var(--font-heading)] text-[17px] font-semibold">Plan · Intent</p>
           </div>
           <div className="flex items-center gap-2">
-            <Link href="/dark-factory" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold text-white transition hover:border-white hover:bg-white/10">Overview</Link>
+            <Link href="/software-ai-factory" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold text-white transition hover:border-white hover:bg-white/10">Overview</Link>
             <Link href="/" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold text-white transition hover:border-white hover:bg-white/10">Dashboard</Link>
           </div>
         </div>
@@ -225,7 +225,7 @@ export function DarkFactoryCharterStep() {
           </Card>
 
           <div className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <Link href="/dark-factory" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-center text-sm font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">← Back to overview</Link>
+            <Link href="/software-ai-factory" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-center text-sm font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">← Back to overview</Link>
             <div className="flex flex-col gap-2 sm:items-end">
               <span className="text-[10px] text-[var(--color-text-muted)]">Save status: {persistenceStatus}</span>
               <button type="submit" disabled={!workspaceId || persistenceStatus === 'saving'} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white shadow-[0_5px_16px_rgba(var(--color-signal-rgb),0.2)] transition hover:bg-[var(--color-signal-dark)] disabled:cursor-not-allowed disabled:opacity-50">Next step →</button>

@@ -34,7 +34,7 @@ export function DarkFactoryPilotStep() {
 
     useDarkFactoryStore.getState().setCurrentStep(3);
     const stepPersisted = await saveDarkFactoryWorkspace();
-    if (stepPersisted) router.push('/dark-factory/controls');
+    if (stepPersisted) router.push('/software-ai-factory/controls');
   };
 
   return <main className="min-h-screen bg-[var(--color-surface)] text-[var(--color-text-primary)]">
@@ -42,7 +42,7 @@ export function DarkFactoryPilotStep() {
     <header className="border-b border-[#2A2A2A] bg-black px-5 py-4 text-white sm:px-8">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4">
         <div><p className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">AI Software Factory</p><p className="mt-1 font-[family-name:var(--font-heading)] text-[17px] font-semibold">Design · Scope</p></div>
-        <div className="flex gap-2"><Link href="/dark-factory" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold">Overview</Link><Link href="/" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold">Dashboard</Link></div>
+        <div className="flex gap-2"><Link href="/software-ai-factory" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold">Overview</Link><Link href="/" className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold">Dashboard</Link></div>
       </div>
     </header>
     <nav className="border-b border-[var(--color-border)] bg-white px-5 py-3 sm:px-8" aria-label="AI Software Factory journey steps"><ol className="mx-auto flex max-w-[1240px] gap-2 overflow-x-auto">{steps.map((step, index) => <li key={step} className="flex min-w-[145px] flex-1 items-center gap-2"><span className={`flex h-6 w-6 items-center justify-center rounded-full font-[family-name:var(--font-mono)] text-[9px] font-bold ${index < 2 ? 'bg-[var(--color-primary)] text-white' : 'border border-[var(--color-border)] text-[var(--color-text-muted)]'}`}>{index === 0 ? '✓' : String(index + 1).padStart(2, '0')}</span><span className={`text-[10px] font-semibold ${index === 1 ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>{step}</span></li>)}</ol></nav>
@@ -55,7 +55,7 @@ export function DarkFactoryPilotStep() {
         </Card>)}
       </div>
       <ArtifactHandoff stage={2} />
-      <div className="mt-7 flex flex-col gap-3 border-t border-[var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between"><Link href="/dark-factory/charter" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-center text-sm font-semibold">← Back to intent</Link><div className="flex items-center gap-3"><span className="text-xs text-[var(--color-text-muted)]">{selectedCount} in scope · Save status: {persistenceStatus}</span><button type="button" onClick={() => void save()} disabled={selectedCount !== 2 || persistenceStatus === 'saving'} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-45">Next step →</button></div></div>
+      <div className="mt-7 flex flex-col gap-3 border-t border-[var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between"><Link href="/software-ai-factory/charter" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-center text-sm font-semibold">← Back to intent</Link><div className="flex items-center gap-3"><span className="text-xs text-[var(--color-text-muted)]">{selectedCount} in scope · Save status: {persistenceStatus}</span><button type="button" onClick={() => void save()} disabled={selectedCount !== 2 || persistenceStatus === 'saving'} className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-45">Next step →</button></div></div>
       {selectedCount !== 2 && <p className="mt-3 text-right text-xs text-[var(--color-warning)]">Include exactly two work areas in the first specification.</p>}
       {saved && <p className="mt-3 rounded-lg bg-[var(--color-success-bg)] p-3 text-sm text-[var(--color-success)]">Design scope saved.</p>}
     </section>

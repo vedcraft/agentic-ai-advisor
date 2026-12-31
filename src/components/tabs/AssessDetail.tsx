@@ -2,11 +2,12 @@
 // Capability Assessment tab: rate the maturity of each layer.
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useScreenFields } from '@/store/screen-fields-store';
 import { LAYERS, LEVEL_LABELS } from '@/data';
+import { MATURITY_CHECKLISTS } from '@/data/maturity-checklist';
 import { checklistItems, withAnswer } from '@/services/maturity-checklist';
 import { isPageEscape } from '@/lib/escape';
 import { MaturityChecklist } from './MaturityChecklist';
@@ -14,9 +15,133 @@ import { MaturitySunburst } from './MaturitySunburst';
 import { ContextGraphView } from './ContextGraphView';
 import { OpenDataStackView } from './OpenDataStackView';
 
+import { createView, mount, showLoading } from '../../../interactive-maturity-model/host.mjs';
+
+function wheelAnswers(checks: Record<string, string[]>, no: Record<string, string[]>) {
+  return Object.fromEntries(LAYERS.map(({ num }) => [
+    num, MATURITY_CHECKLISTS[num].map((group, level) => group.map((_, index) => {
+      const id = `${level + 1}.${index + 1}`;
+      return checks[num]?.includes(id) ? true : no[num]?.includes(id) ? false : null;
+    })),
+  ]));
+}
+
+function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
+  const { workspaceId, selectedItemIndex, maturityLevels, maturityChecks, maturityNo, setMaturityLevel, setSelectedItem } = useAdvisorStore();
+  const maturityAnswers = useMemo(() => wheelAnswers(maturityChecks, maturityNo), [maturityChecks, maturityNo]);
+  const stage = useRef<HTMLDivElement>(null);
+  const loading = useRef<ReturnType<typeof showLoading> | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const [render, setRender] = useState<Awaited<ReturnType<typeof createView>>>();
+  const update = useRef<ReturnType<typeof mount> | null>(null);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const ring = stage.current && showLoading(stage.current);
+    loading.current = ring;
+    fetch('/maturity.wasm', { signal: request.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('Maturity module unavailable');
+        return createView(await response.arrayBuffer());
+      })
+      .then(view => {
+        if (!request.signal.aborted) setRender(() => view);
+      })
+      .catch(() => {
+        if (request.signal.aborted) return;
+        onUnavailable();
+      });
+    return () => {
+      request.abort();
+      ring?.remove();
+    };
+  }, [onUnavailable]);
+
+  useEffect(() => {
+    if (!render || !host.current) return;
+    const element = host.current;
+    const syncTheme = () => {
+      element.dataset.scheme = document.documentElement.dataset.theme ?? 'light';
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    update.current = mount(element, render, setSelectedItem, (level: number) => {
+      setMaturityLevel(useAdvisorStore.getState().selectedItemIndex, level);
+    }, (num: string, level: number, statement: number, value: boolean | null) => {
+      const state = useAdvisorStore.getState();
+      const id = `${level + 1}.${statement + 1}`;
+      const yes = withAnswer(state.maturityChecks[num] ?? [], id, value === true);
+      const no = withAnswer(state.maturityNo[num] ?? [], id, value === false);
+      state.setMaturityChecks(LAYERS.findIndex(layer => layer.num === num), yes.length || no.length ? yes : null, no);
+      const next = useAdvisorStore.getState();
+      return wheelAnswers(next.maturityChecks, next.maturityNo);
+    });
+    return () => observer.disconnect();
+  }, [render, setSelectedItem, setMaturityLevel, workspaceId]);
+
+  useEffect(() => {
+    if (!render) return;
+    const frame = requestAnimationFrame(() => {
+      try {
+        update.current?.(maturityLevels, selectedItemIndex, false, maturityAnswers);
+        loading.current?.finish();
+        loading.current = null;
+      } catch {
+        onUnavailable();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [render, maturityLevels, maturityAnswers, selectedItemIndex, workspaceId, onUnavailable]);
+
+  return (
+    <div ref={stage} style={{ position: 'relative', minHeight: 'min(560px, 90vw)' }}>
+      <div key={workspaceId} ref={host} />
+    </div>
+  );
+}
+
+function AssessmentView() {
+  const { maturityLevels, selectedItemIndex, setSelectedItem } = useAdvisorStore();
+  const [mode, setMode] = useState<'Advanced' | 'Simple' | 'unavailable'>('Advanced');
+  const fallback = useCallback(() => setMode('unavailable'), []);
+  const advanced = mode === 'Advanced';
+
+  return (
+    <div className="mb-8">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-[var(--color-text-primary)]">Assessment view</span>
+        <div role="group" aria-label="Assessment view" className="inline-flex rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1">
+          {(['Advanced', 'Simple'] as const).map((view) => (
+            <button
+              key={view}
+              type="button"
+              aria-pressed={advanced === (view === 'Advanced')}
+              onClick={() => setMode(view)}
+              className="cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-primary-bg)] aria-pressed:bg-[var(--color-primary)] aria-pressed:text-[var(--color-surface-alt)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            >
+              {view}
+            </button>
+          ))}
+        </div>
+      </div>
+      {mode === 'unavailable' && (
+        <p role="status" className="mb-3 text-sm text-[var(--color-text-secondary)]">
+          Advanced view couldn’t load. Showing Simple view. Select Advanced to retry.
+        </p>
+      )}
+      {advanced ? (
+        <AdvancedAssessment onUnavailable={fallback} />
+      ) : (
+        <MaturitySunburst maturityLevels={maturityLevels} selectedIndex={selectedItemIndex} onSelectLayer={setSelectedItem} />
+      )}
+    </div>
+  );
+}
+
 const RESPONSIBILITIES = [
   { who: 'You', does: 'Tick what is true today', detail: 'Each of the 11 layers has a short checklist. Tick only what your organization already has in place.', tone: 'text-[var(--color-primary)]' },
-  { who: 'Calculated', does: 'Level, score and readiness', detail: 'Your ticks set each level by a fixed rule. The score and readiness follow from the levels. No AI is involved.', tone: 'text-[var(--color-text-label)]' },
+  { who: 'Calculated', does: 'Level, score and readiness', detail: 'Each group contributes up to one point. We add the fractions and round to the nearest level. Optimized requires all statements.', tone: 'text-[var(--color-text-label)]' },
   { who: 'AI, only if you ask', does: 'Suggest answers in VC Advisor', detail: 'Describe your setup in the chat at the bottom right. Suggested ticks or levels are applied only after you approve them.', tone: 'text-[var(--color-success)]' },
 ];
 
@@ -100,14 +225,7 @@ export function AssessDetail() {
     <div ref={root} className="p-5 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
       <ResponsibilityGuide layerNum={layer.num} answered={LAYERS.filter((item) => maturityChecks[item.num]).length} />
 
-      {/* Radial maturity sunburst */}
-      <div className="mb-8">
-        <MaturitySunburst
-          maturityLevels={maturityLevels}
-          selectedIndex={selectedItemIndex}
-          onSelectLayer={setSelectedItem}
-        />
-      </div>
+      <AssessmentView />
 
       <div id="layer-detail" className="max-w-[900px] mx-auto scroll-mt-5">
         {/* Top label */}

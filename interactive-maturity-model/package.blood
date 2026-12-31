@@ -1,0 +1,5 @@
+Package {
+    name: "interactive_maturity_model"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["imm_render", "imm_score_milli", "imm_rating", "imm_readiness", "imm_domain_score_milli"] }
+}

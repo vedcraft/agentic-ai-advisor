@@ -3,7 +3,7 @@
 'use client';
 
 import { LEVEL_LABELS } from '@/data';
-import { checklistItems, checklistLevel, missingForNextLevel, withAnswer } from '@/services/maturity-checklist';
+import { checklistItems, checklistScore, firstChecklistGaps, withAnswer } from '@/services/maturity-checklist';
 
 interface MaturityChecklistProps {
   layerNum: string;
@@ -23,11 +23,10 @@ const secondaryButton = 'rounded-full border border-[var(--color-border)] bg-[va
 export function MaturityChecklist({ layerNum, level, levelDescription, checked, onCheck, onSetLevel, nextLayer, onNext }: MaturityChecklistProps) {
   const items = checklistItems(layerNum);
   const ticked = checked ?? [];
-  const result = checklistLevel(layerNum, ticked);
-  const missing = missingForNextLevel(layerNum, ticked);
+  const { score, level: result } = checklistScore(layerNum, ticked);
+  const missing = firstChecklistGaps(layerNum, ticked);
   const overridden = checked !== undefined && result !== level;
   // Ticks above the first gap do not count yet, which would otherwise look like a mistake.
-  const waiting = items.some((item) => item.level > result + 1 && ticked.includes(item.id));
   const toggle = (id: string) => onCheck(withAnswer(ticked, id, !ticked.includes(id)));
   const source = checked === undefined ? 'Not answered yet: starting value or set by hand' : overridden ? 'Set by hand' : 'From your checklist';
 
@@ -36,7 +35,7 @@ export function MaturityChecklist({ layerNum, level, levelDescription, checked, 
       <div className={`${eyebrow} text-[var(--color-primary)]`}>You answer</div>
       <h3 id="checklist-title" className="mt-1 font-[family-name:var(--font-heading)] text-[17px] font-semibold text-[var(--color-text-primary)]">Which of these are true today?</h3>
       <p className="mt-1 text-[12px] leading-[1.5] text-[var(--color-text-secondary)]">
-        Tick what is in place, not what is planned. A level is reached when all its statements and those of the levels below are ticked.
+        Each level is worth one point. Tick what is in place today. Every tick adds its share, even when earlier levels have gaps.
       </p>
 
       <div className="mt-4 flex flex-col gap-4">
@@ -72,6 +71,11 @@ export function MaturityChecklist({ layerNum, level, levelDescription, checked, 
           <div className={`${eyebrow} text-[var(--color-text-label)]`}>Maturity level · {source}</div>
           <div className="font-[family-name:var(--font-heading)] text-[19px] font-semibold text-[var(--color-primary)]">{level} · {LEVEL_LABELS[level]}</div>
         </div>
+        {checked !== undefined && (
+          <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">
+            Checklist score {score.toFixed(2)} / 4 · Rounded to the nearest level. Optimized requires all statements.
+          </p>
+        )}
         {levelDescription && <p className="mt-1 text-[12px] leading-[1.5] text-[var(--color-text-secondary)]">{levelDescription}</p>}
         {overridden && (
           <p className="mt-2 text-[12px] leading-[1.5] text-[var(--color-text-secondary)]">
@@ -81,9 +85,8 @@ export function MaturityChecklist({ layerNum, level, levelDescription, checked, 
         )}
         {checked !== undefined && missing.length > 0 && (
           <div className="mt-3 text-[12px] leading-[1.5] text-[var(--color-text-secondary)]">
-            <p className="font-semibold text-[var(--color-text-primary)]">Still needed for {LEVEL_LABELS[result + 1]}</p>
+            <p className="font-semibold text-[var(--color-text-primary)]">Gaps to review · {LEVEL_LABELS[missing[0].level]}</p>
             <ul className="mt-1 list-disc pl-4">{missing.map((item) => <li key={item.id}>{item.text}</li>)}</ul>
-            {waiting && <p className="mt-1">Your ticks at higher levels count once these are in place.</p>}
           </div>
         )}
       </div>

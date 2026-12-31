@@ -5,6 +5,7 @@
 import { accountStorageKey } from '@/lib/account-storage';
 
 import { useEffect, useRef } from 'react';
+import { LAYERS } from '@/data';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useArchitectureStore } from '@/store/architecture-store';
 import type { AppState, TabId } from '@/types';
@@ -17,13 +18,54 @@ const snapshotKey = (id: string) => 'agentic-ai-advisor:workspace:' + id;
 type SavedWorkspace = { advisor: Partial<AppState>; architecture: ArchSelection[] };
 
 
+// Older builds kept checklist answers outside the account snapshot. Import only
+// the current workspace's missing layers after the server has had a chance to load.
+function importLocalAnswers(id: string) {
+  const state = useAdvisorStore.getState();
+  if (state.workspaceId !== id) return;
+  const checks = { ...state.maturityChecks };
+  const no = { ...state.maturityNo };
+  const keys: string[] = [];
+  for (const { num } of LAYERS) {
+    const key = 'maturity.checklist.v1.workspace.' + id + '.' + num;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const groups: unknown = JSON.parse(raw);
+      if (!Array.isArray(groups)) continue;
+      keys.push(key);
+      if (checks[num] !== undefined) continue;
+      checks[num] = [];
+      no[num] = [];
+      groups.forEach((row, level) => {
+        if (!Array.isArray(row)) return;
+        row.forEach((value, index) => {
+          const statement = `${level + 1}.${index + 1}`;
+          if (value === 'yes') checks[num].push(statement);
+          if (value === 'no') no[num].push(statement);
+        });
+      });
+    } catch { /* Leave unreadable entries untouched. */ }
+  }
+  if (!keys.length) return;
+  useAdvisorStore.setState({ maturityChecks: checks, maturityNo: no });
+  // The subscriber writes synchronously. Keep the old keys if that write failed.
+  try {
+    const cached = JSON.parse(localStorage.getItem(accountStorageKey(snapshotKey(id))) ?? 'null');
+    if (JSON.stringify(cached?.advisor?.maturityChecks) === JSON.stringify(checks) &&
+        JSON.stringify(cached?.advisor?.maturityNo) === JSON.stringify(no)) {
+      for (const key of keys) localStorage.removeItem(key);
+    }
+  } catch { /* Retry the import on the next visit. */ }
+}
+
 function snapshot(): SavedWorkspace {
   const state = useAdvisorStore.getState();
   const fields: (keyof AppState)[] = [
     'phase', 'intakeStep', 'journeyMode', 'journeyStep', 'journeyVisited', 'journeyCompleted',
     'orgName', 'organizationContext', 'industry', 'scope', 'currency', 'activeTab',
     'selectedItemIndex', 'assumptions', 'automateText', 'goalsText', 'constraintText',
-    'desiredUseCaseCount', 'maturityLevels', 'maturityChecks', 'stackChoices', 'extraFrameworks', 'useCases', 'planIncluded',
+    'desiredUseCaseCount', 'maturityLevels', 'maturityScoring', 'maturityChecks', 'maturityNo', 'stackChoices', 'extraFrameworks', 'useCases', 'planIncluded',
     'memoryChoices', 'memoryManagement', 'sandboxChoice', 'adrChoices', 'recommendationStatus',
     'recommendationNarrative', 'retrievedMemoryInsights', 'recommendationError',
     'portfolioInputSignature', 'decisionTrace', 'revealedUseCaseCount',
@@ -91,6 +133,9 @@ export function WorkspacePersistence({ initialTab, startUseCaseJourney = false, 
         if (body.snapshot?.advisor) hydrate(id, body.snapshot.advisor);
         if (body.snapshot?.architecture) useArchitectureStore.setState({ selections: body.snapshot.architecture });
       } catch { /* Browser snapshot remains available. */ }
+      finally {
+        if (active && !readOnly) importLocalAnswers(id);
+      }
     };
     void load();
     return () => { active = false; };

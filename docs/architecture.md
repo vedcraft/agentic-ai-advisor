@@ -25,7 +25,7 @@ flowchart TB
   Dashboard["/dashboard"]
   Workspace["/workspace"]
   Advisor[AdvisorShell and GuidedJourney]
-  Factory["/dark-factory"]
+  Factory["/software-ai-factory"]
   Platform["/agent-platform"]
   API[Route handlers<br/>src/app/api]
   Services[Domain and provider services<br/>src/services]
@@ -251,7 +251,7 @@ Users can opt in to saving keys. `connections.ts` defines what can be saved and 
 | `/api/workspaces` | List the account's saved advisor workspaces | `workspace-snapshots` |
 | `/api/workspaces/[workspaceId]` | Load and save advisor or factory snapshots, and delete an advisor workspace with its chat, history and memory | `workspace-snapshots` and `account-data` |
 | `/api/workspaces/[workspaceId]/chat` | Load and save chat histories | `conversation-history` and `workspace-snapshots` |
-| `/api/dark-factory/*` | Run factory charter, memory, and POD operations | dark factory services |
+| `/api/software-ai-factory/*` | Run factory charter, memory, and POD operations | dark factory services |
 
 ## Adding an API route
 

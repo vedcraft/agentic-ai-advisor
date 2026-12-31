@@ -1,0 +1,95 @@
+namespace interactive_maturity_model
+
+priv fn point(radius: u64, angle: f64) -> str {
+    let rad = angle * 0.017453292519943295
+    let x = 330.0 + radius.to_f64() * std.f64.sin(rad)
+    let y = 330.0 - radius.to_f64() * std.f64.cos(rad)
+    "$x $y"
+}
+
+priv fn band(inner: u64, outer: u64, start: f64, end: f64, color: str) -> str {
+    let path = "M ${point(outer, start)} A $outer $outer 0 0 1 ${point(outer, end)} L ${point(inner, end)} A $inner $inner 0 0 0 ${point(inner, start)} Z"
+    "<path fill='$color' d='$path'/>"
+}
+
+priv fn label(radius: u64, angle: f64, value: str, color: str) -> str {
+    let rotation = if angle > 90.0 && angle < 270.0 { angle - 180.0 } else { angle }
+    "<text transform='translate(${point(radius, angle)}) rotate($rotation)' fill='$color' dy='.35em'>$value</text>"
+}
+
+priv fn decimal(value: f64) -> str {
+    let n = (value * 100.0 + 0.5).to_u64()
+    "${n / 100}.${n / 10 % 10}${n % 10}"
+}
+
+priv fn number(i: u64) -> str {
+    if i < 9 { "0${i + 1}" } else { "${i + 1}" }
+}
+
+priv fn view_html(a: Assessment, selected: u64) -> str {
+    let colors = ["var(--blue)", "var(--context)", "var(--runtime)", "var(--governance)"]
+    let titles = ["AI control plane", "Enterprise context", "Agent runtime", "Governance"]
+    let levels = ["Not started", "Ad-hoc", "Defined", "Managed", "Optimized"]
+    let icons = ["M3 5h18v5H3z M3 14h18v5H3z M6 7.5h2 M6 16.5h2", "M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0 M4 6v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0", "M5 4l14 8-14 8z", "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-5"]
+    let score = decimal(a.score())
+    let active_domain = layer(selected).domain.to_u64()
+    let current = a.rating(selected)
+    let descriptions = guidance(selected)
+    let html = "<header><svg class='logo' viewBox='0 0 48 48'><path d='M3 32l21 11 21-11M3 24l21 11 21-11' fill='none' stroke='currentColor' stroke-width='3'/><path d='M3 15L24 4l21 11-21 11z' fill='currentColor'/></svg><div><small>Baseline architecture</small><h2>Capability Maturity Assessment (Current State)</h2></div><div class='stats'><div><small>Layers</small><b>11</b></div><div><small>Domains</small><b>04</b></div><div><small>Readiness</small><b>${a.readiness()}%</b></div></div></header>"
+    html.push("<main><div class='plot'><div class='modes'><button data-mode='globe'>Globe</button><button data-mode='wheel'>Wheel</button></div><div class='scene'><canvas aria-label='Capability network. Drag to rotate. Select a numbered node to focus.'></canvas><div class='readout'><small>Avg score</small><b>$score</b></div><div class='flight'><button data-action='zoom'>Focus layer</button><button data-action='pause'>Pause</button></div><div class='hint'>Drag to rotate · Select a node to explore</div></div><div class='wheel-key'><span>✓ Yes</span><span>× No</span><span>○ Unanswered</span></div><div class='wheel'><svg viewBox='0 0 660 660' aria-label='Select a capability layer'><circle cx='330' cy='330' r='319' stroke='#87a0e7' stroke-dasharray='1 6.16' stroke-width='8' fill='none'/><circle cx='330' cy='330' r='111' fill='var(--surface)' stroke='var(--edge)'/><circle cx='330' cy='330' r='101' fill='none' stroke='var(--edge)' stroke-width='4'/><circle class='gauge' cx='330' cy='330' r='101' fill='none' stroke='var(--blue)' stroke-width='4' pathLength='100' stroke-dasharray='${a.readiness()} 100' transform='rotate(-90 330 330)'/>")
+    let bars = "<footer>"
+    let angle = 0.0
+    for d in 0..4 {
+        let color = colors[d]
+        let start = angle
+        let first: u64 = 11
+        html.push("<defs><linearGradient id='lit$d' x2='1' y2='1'><stop stop-color='$color'/><stop offset='1' stop-color='$color' stop-opacity='.82'/></linearGradient></defs><g style='--tone:$color'>")
+        for i in 0..LAYER_COUNT {
+            let item = layer(i)
+            if item.domain.to_u64() != d { continue }
+            if first == 11 { first = i }
+            let active = i == selected
+            let level = a.rating(i)
+            let end = angle + 31.0
+            html.push("<g class='sector' data-color='$color' data-name='${item.short}' role='button' tabindex='0' data-layer='$i' aria-pressed='$active' aria-label='${item.name}, $level of 4'><title>${item.name} · ${levels[level.to_u64()]}</title>")
+            html.push(band(117, 264, angle, end, "var(--surface)"))
+            for k in 0..4 {
+                let r = 120 + k * 24
+                let fill = if k < level.to_u64() { "url(#lit$d)" } else { "var(--tint)" }
+                html.push("<g class='ring' data-step='$k' data-radius='${r+10}' data-angle='${angle+15.5}'>${band(r, r + 21, angle + 0.55, end - 0.55, fill)}")
+                html.push("</g>")
+            }
+            html.push(band(217, 262, angle + 0.5, end - 0.5, if active { "var(--tone)" } else { "var(--card)" }))
+            html.push(label(240, angle + 15.5, item.short, if active { "var(--contrast)" } else { "var(--text)" }))
+            html.push("</g>")
+            angle = end + 1.0
+        }
+        let avg = a.domain_score(d.to_u8())
+        let value = decimal(avg)
+        html.push("<g class='domain' data-layer='$first'>${band(269, 308, start, angle - 1.0, color)}${band(306, 310, start, angle - 1.0, color)}")
+        html.push(label(287, (start + angle - 1.0) / 2.0, titles[d], color))
+        html.push("</g></g>")
+        bars.push("<button data-layer='$first' style='--tone:$color' aria-label='Select ${titles[d]}'><svg viewBox='0 0 24 24'><path d='${icons[d]}'/></svg>${titles[d]}<div><b>$value</b> / 4</div><div class='track'><div style='width:${(avg * 25.0 + 0.5).to_u64()}%'></div></div></button>")
+        angle += 2.0
+    }
+    html.push("<text x='330' y='294' fill='var(--secondary)'>AVG SCORE</text><text class='score' x='330' y='352' fill='var(--text)'>$score</text><text x='330' y='380' fill='var(--blue)'>OUT OF 4</text></svg></div></div>")
+    html.push("<aside><nav><small>Layer ${number(selected)} / 11</small><button data-layer='${(selected + 10) % 11}' aria-label='Previous layer'>‹</button><button data-layer='${(selected + 1) % 11}' aria-label='Next layer'>›</button></nav><h3>${layer(selected).name}</h3><div class='category'>${titles[active_domain]}</div>${questionnaire(current)}")
+    for k in 0..5 {
+        html.push("<button class='choice' data-level='$k' aria-pressed='${k == current.to_u64()}'><span>$k</span><div><strong>${levels[k]}</strong>${descriptions[k]}</div><i></i></button>")
+    }
+    html.push("</div></aside></main>$bars</footer>")
+    html
+}
+
+// Caller owns both buffers. Only fixed labels and validated numbers enter the markup.
+@export("imm_render")
+pub fn render(ratings: [u8], selected: u32, mut out: [u8]) -> u32 {
+    if ratings.len() != LAYER_COUNT || selected >= 11 { return 0 }
+    for v in ratings {
+        if v > MAX_LEVEL { return 0 }
+    }
+    let html = view_html(Assessment.from_ratings(ratings), selected.to_u64())
+    if html.len() > out.len() { return 0 }
+    for i in 0..html.len() { out[i] = html.byte(i) }
+    html.len().to_u32()
+}

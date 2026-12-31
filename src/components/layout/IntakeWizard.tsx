@@ -312,26 +312,18 @@ export function IntakeWizard({ onComplete }: { onComplete?: () => void } = {}) {
               {researchSources.length > 0 && <p className="mt-2 text-xs text-[var(--color-text-secondary)]">Sources: {researchSources.map((source) => source.title).join(' · ')}</p>}
             </div>
 
-            <div>
-              <div className="mb-2.5 font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-text-primary)]">
-                Industry
-              </div>
-              <div className="flex flex-wrap gap-[9px]">
-                {INDUSTRIES.map((option) => (
-                  <PillButton
-                    key={option}
-                    active={industry === option}
-                    onClick={() => setIndustry(option)}
-                    className="px-[18px] py-2.5 text-[13px]"
-                  >
-                    {option}
-                  </PillButton>
-                ))}
-              </div>
-              <p className="mt-2.5 text-xs text-[var(--color-text-muted)]">
-                Sets the starting maturity levels. You can change each layer later.
-              </p>
-            </div>
+            <label className="block sm:max-w-[420px]">
+              <span className="mb-2.5 block font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-text-primary)]">Industry</span>
+              {/* 16px text on phones stops iOS zooming in when the menu opens. */}
+              <select
+                value={industry}
+                onChange={(event) => setIndustry(event.target.value as typeof industry)}
+                className="min-h-12 w-full rounded-[11px] border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base text-[var(--color-text-primary)] sm:text-sm"
+              >
+                {INDUSTRIES.map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+              <span className="mt-2.5 block text-xs text-[var(--color-text-muted)]">Sets the starting maturity levels. You can change each layer later.</span>
+            </label>
 
             <div className="border-t border-[var(--color-border-light)] pt-[26px]">
               <div className="mb-1 font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-primary)]">

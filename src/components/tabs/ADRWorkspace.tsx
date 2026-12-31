@@ -85,7 +85,7 @@ function DecisionTable({ rows, onOpen }: {
                   <button
                     type="button"
                     onClick={() => onOpen(index)}
-                    className="whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 font-[family-name:var(--font-heading)] text-[10px] font-semibold text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                    className="whitespace-nowrap rounded-full bg-[var(--color-primary)] px-4 py-2 font-[family-name:var(--font-heading)] text-[11px] font-semibold text-[var(--color-primary-foreground)] transition-colors hover:bg-[var(--color-signal-dark)] max-md:text-[13px]"
                   >
                     Open details →
                   </button>

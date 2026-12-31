@@ -2,6 +2,7 @@
 // Choose a sandbox for agent-run code, filtered by what the workload needs.
 'use client';
 
+import { ReferenceNote } from '../layout/ReferenceNote';
 import { useState } from 'react';
 
 import { useAdvisorStore } from '@/store/advisor-store';
@@ -79,13 +80,11 @@ export function SandboxSelector() {
                 </span>
                 <span className="block text-[10.5px] leading-[1.45] mt-0.5 text-[var(--color-warning)]">Watch: {option.watch}</span>
               </button>
-              <a href={option.url} target="_blank" rel="noreferrer" className="inline-block px-3 pb-2.5 text-[10.5px] underline text-[var(--color-text-secondary)]">
-                Source<span className="sr-only"> for {option.name}</span>
-              </a>
             </div>
           );
         })}
       </div>
+      <ReferenceNote section="sandboxes" className="mt-3">Sandbox details come from vendor documentation.</ReferenceNote>
     </div>
   );
 }

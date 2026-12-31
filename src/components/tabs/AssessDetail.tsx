@@ -10,6 +10,7 @@ import { LAYERS, LEVEL_LABELS } from '@/data';
 import { MATURITY_CHECKLISTS } from '@/data/maturity-checklist';
 import { checklistItems, withAnswer } from '@/services/maturity-checklist';
 import { isPageEscape } from '@/lib/escape';
+import { ReferenceNote } from '../layout/ReferenceNote';
 import { WorkspaceSaveStatus } from '../layout/WorkspacePersistence';
 import { MaturityChecklist } from './MaturityChecklist';
 import { MaturitySunburst } from './MaturitySunburst';
@@ -151,31 +152,26 @@ const RESPONSIBILITIES = [
 
 /** Says who sets what on this screen, because the prefilled levels can look like an AI assessment. */
 function ResponsibilityGuide({ layerNum, answered }: { layerNum: string; answered: number }) {
-  const [explained, setExplained] = useState(false);
   return (
-    <section aria-labelledby="assess-guide" className="mb-5 rounded-[13px] border border-[var(--color-primary)] bg-[var(--color-card)] p-4 sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 id="assess-guide" className="font-[family-name:var(--font-heading)] text-[17px] font-semibold leading-tight text-[var(--color-text-primary)]">
-            You complete this step yourself
-          </h2>
-          <p className="mt-1.5 max-w-[680px] text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
-            Answer the checklist for each layer to find its maturity level. Until you do, the level shown is a typical starting value, or one you set or approved earlier. AI never changes it on its own.
-          </p>
-          <p className="mt-1.5 text-[12.5px] font-semibold text-[var(--color-text-primary)]">{answered} of {LAYERS.length} checklists answered</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => document.getElementById('maturity-rating')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          className="flex-none self-start rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-[11px] font-semibold text-[var(--color-primary-foreground)] hover:bg-[var(--color-signal-dark)]"
-        >
-          Open checklist {layerNum} ↓
-        </button>
-      </div>
-      <button type="button" aria-expanded={explained} aria-controls="assess-roles" onClick={() => setExplained(!explained)} className="mt-2 min-h-10 text-[13px] font-semibold text-[var(--color-primary)] sm:hidden">
-        {explained ? 'Hide details' : 'How scoring and AI suggestions work'}
+    <details className="group mb-5 rounded-[13px] border border-[var(--color-primary)] bg-[var(--color-card)]">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[13px] px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] sm:px-5 [&::-webkit-details-marker]:hidden">
+        <h2 className="font-[family-name:var(--font-heading)] text-[16px] font-semibold leading-tight text-[var(--color-text-primary)]">Complete it yourself</h2>
+        <span className="flex flex-none items-center gap-2 text-[12.5px] text-[var(--color-text-secondary)]">
+          {answered} of {LAYERS.length} answered
+          <span aria-hidden="true" className="text-[var(--color-primary)] transition-transform group-open:rotate-180">⌄</span>
+        </span>
+      </summary>
+      <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+      <p className="max-w-[680px] text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+        Answer the checklist for each layer to find its maturity level. Until you do, the level shown is a typical starting value, or one you set or approved earlier. AI never changes it on its own.
+      </p>
+      <button
+        type="button"
+        onClick={() => document.getElementById('maturity-rating')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        className="mt-3 rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-[11px] font-semibold text-[var(--color-primary-foreground)] hover:bg-[var(--color-signal-dark)]"
+      >
+        Open checklist {layerNum} ↓
       </button>
-      <div id="assess-roles" className={explained ? '' : 'max-sm:hidden'}>
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {RESPONSIBILITIES.map((item) => (
           <div key={item.who} className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
@@ -191,7 +187,7 @@ function ResponsibilityGuide({ layerNum, answered }: { layerNum: string; answere
         The levels are used later: in the readiness figures, the architecture gap comparison, and the AI suggestions for the reference architecture.
       </p>
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -225,14 +221,28 @@ export function AssessDetail() {
     window.addEventListener('keydown', back, true);
     return () => window.removeEventListener('keydown', back, true);
   }, []);
+  // An answer can resize the assessment view above the checklist, and Safari then moves the page under the
+  // reader's finger. The observer first reports after that view redraws but before the screen paints.
+  const keepPlace = (change: () => void) => {
+    const detail = document.getElementById('layer-detail');
+    let scroller = root.current?.parentElement;
+    while (scroller && getComputedStyle(scroller).overflowY !== 'auto') scroller = scroller.parentElement;
+    const before = detail?.getBoundingClientRect().top;
+    change();
+    if (!detail || !scroller || before === undefined) return;
+    const observer = new ResizeObserver(() => {
+      observer.disconnect();
+      scroller.scrollBy({ top: detail.getBoundingClientRect().top - before, behavior: 'instant' });
+    });
+    observer.observe(detail);
+  };
   if (!layer) return null;
 
   const currentLevel = maturityLevels[selectedItemIndex];
   const levelDesc = layer.levelDescriptions?.[currentLevel];
-  const signals = layer.maturitySignals;
 
   return (
-    <div ref={root} className="p-3 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
+    <div ref={root} className="[overflow-anchor:none] p-3 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
       <ResponsibilityGuide layerNum={layer.num} answered={LAYERS.filter((item) => maturityChecks[item.num]).length} />
 
       <AssessmentView />
@@ -259,8 +269,8 @@ export function AssessDetail() {
           level={currentLevel}
           levelDescription={levelDesc}
           checked={maturityChecks[layer.num]}
-          onCheck={(next) => setMaturityChecks(selectedItemIndex, next)}
-          onSetLevel={(level) => setMaturityLevel(selectedItemIndex, level)}
+          onCheck={(next) => keepPlace(() => setMaturityChecks(selectedItemIndex, next))}
+          onSetLevel={(level) => keepPlace(() => setMaturityLevel(selectedItemIndex, level))}
           nextLayer={LAYERS[selectedItemIndex + 1]?.name}
           onNext={() => {
             // The button is replaced with the next layer's, so keyboard focus moves to the new title.
@@ -303,29 +313,7 @@ export function AssessDetail() {
           </span>
         </div>
 
-        {/* Maturity framework cross-references */}
-        {signals && signals.length > 0 && (
-          <div className="mt-5">
-            <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-label)] mb-3">
-              Maturity framework references
-            </div>
-            <div className="flex flex-col gap-2">
-              {signals.map((signal, idx) => (
-                <div key={idx} className="flex items-start gap-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[10px] p-3">
-                  <span className="flex-none font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.04em] text-[var(--color-primary)] pt-px min-w-[120px]">
-                    {signal.framework}
-                    <span className="text-[var(--color-text-dim)] font-normal ml-1">
-                      {signal.levelName}
-                    </span>
-                  </span>
-                  <span className="text-[11.5px] leading-[1.5] text-[#494949]">
-                    {signal.keyIndicator}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        <ReferenceNote section="maturity" className="mt-5">Levels draw on published maturity frameworks.</ReferenceNote>
       </div>
     </div>
   );

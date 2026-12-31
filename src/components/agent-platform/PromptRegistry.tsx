@@ -8,6 +8,7 @@ import { REGISTRY_PROMPTS, type RegistryPrompt } from '@/data/prompt-registry';
 import { cn } from '@/lib/utils';
 import { PROMPT_SLOTS, placeholdersOf } from '@/services/prompts';
 import { useModelSettingsStore } from '@/store/model-settings-store';
+import { ReferenceNote } from '@/components/layout/ReferenceNote';
 import { RegistryTabs } from './RegistryIllustration';
 
 const categories = ['All', 'Advisory', 'Governance', 'Architecture'] as const;
@@ -113,13 +114,14 @@ export function PromptRegistry() {
           </dl>
           <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-[family-name:var(--font-heading)] text-[17px] font-semibold">Prompt template</h3>
-            <span className="text-xs text-[var(--color-text-secondary)]">{slot ? `For: ${PROMPT_SLOTS[slot].name}${inUse ? ' · in use' : ''}` : 'Reference only: not used by this app'}{selected.source && <> · <a href={selected.source} target="_blank" rel="noreferrer" className="text-[var(--color-primary)] underline">Source</a></>}</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">{slot ? `For: ${PROMPT_SLOTS[slot].name}${inUse ? ' · in use' : ''}` : 'Reference only: not used by this app'}</span>
           </div>
           <pre tabIndex={0} aria-label="Prompt template" className="mt-2 max-h-[420px] overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-4 font-[family-name:var(--font-mono)] text-xs leading-6">{selected.template}</pre>
           <div className="mt-6 grid gap-5 border-t border-[var(--color-border-light)] pt-5 sm:grid-cols-2">
             <div className="min-w-0"><h3 className="font-[family-name:var(--font-heading)] text-[17px] font-semibold">Required variables</h3><ul className="mt-2 flex flex-wrap gap-2">{variables.map(([name, description]) => <li key={name} title={description} className="break-all rounded-md border border-[var(--color-border-light)] bg-[var(--color-background)] px-2 py-1 font-[family-name:var(--font-mono)] text-[11px]">{name}</li>)}</ul></div>
             <div><h3 className="font-[family-name:var(--font-heading)] text-[17px] font-semibold">Approval and guardrails</h3><p className="mt-2 text-xs leading-5 text-[var(--color-text-secondary)]">{selected.guardrails}</p></div>
           </div>
+          {selected.source && <ReferenceNote section="prompts" className="mt-5">Adapted from a published paper.</ReferenceNote>}
         </section>}
       </div>
     </div>

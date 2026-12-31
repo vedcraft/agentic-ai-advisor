@@ -2,6 +2,7 @@
 // Executive one-page summary, built for printing.
 'use client';
 
+import { ReferenceNote } from '../layout/ReferenceNote';
 import { useEffect, useState } from 'react';
 
 import { useAdvisorStore } from '@/store/advisor-store';
@@ -287,7 +288,7 @@ export function ExecSummary() {
                           <span className="font-semibold">{gap}</span>
                           {topSignal && (
                             <span className="text-[var(--color-text-dim)]">
-                              {' '}— {topSignal.framework}: {topSignal.keyIndicator.toLowerCase()}
+                              {' '}— {topSignal.keyIndicator.toLowerCase()}
                             </span>
                           )}
                         </span>
@@ -295,6 +296,7 @@ export function ExecSummary() {
                     );
                   })}
                 </div>
+                <ReferenceNote section="maturity" className="mt-2.5">Gap indicators come from published maturity frameworks.</ReferenceNote>
               </div>
             )}
           </div>

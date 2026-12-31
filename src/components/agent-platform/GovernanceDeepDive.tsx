@@ -2,6 +2,7 @@
 // Manage, Govern and Protect pillars of agent governance. Static content.
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
+import { ReferenceNote } from '@/components/layout/ReferenceNote';
 
 const pillars = [
   {
@@ -45,31 +46,6 @@ const lifecycle = [
   { name: 'Retire', detail: 'Revoke credentials, remove grants, retain audit evidence.' },
 ];
 
-const googleCapabilities = [
-  ['Agent Registry', 'Catalog approved agents, MCP servers, tools, skills, and endpoints.'],
-  ['Agent Identity', 'Issue verifiable agent principals and broker credentials for delegated access.'],
-  ['Agent Gateway', 'Enforce identity and content policies on agent traffic at runtime.'],
-];
-
-const awsPractices = [
-  ['BP01', 'Maintain human skills', 'Classify work as human-owned, agent-augmented, or automated; retain expert escalation.'],
-  ['BP02', 'Automate proven processes', 'Model agent decisions on documented organizational competencies.'],
-  ['BP03', 'Keep living specifications', 'Record purpose, decision logic, dependencies, policies, and changes.'],
-  ['BP04', 'Prevent agent sprawl', 'Search before building, review usage, and decommission unused agents.'],
-];
-
-const toolkit = [
-  ['Agent OS', 'Policy engine and lifecycle governance'],
-  ['Agent Control Specification', 'Deterministic, fail-closed policy decisions'],
-  ['Agent Mesh', 'Discovery, routing, and trust'],
-  ['Agent Runtime', 'Sandboxing and privilege rings'],
-  ['Agent SRE', 'Kill switch, SLOs, and resilience testing'],
-  ['Agent Compliance', 'Verification, policy linting, integrity checks'],
-  ['Agent Marketplace', 'Plugin governance and trust scoring'],
-  ['Agent Lightning', 'Training governance and violation penalties'],
-  ['Agent Hypervisor', 'Execution audit and command controls'],
-];
-
 const sectionLabel = 'font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--color-primary)]';
 
 export function GovernanceDeepDive() {
@@ -87,7 +63,7 @@ export function GovernanceDeepDive() {
           <p className={sectionLabel}>Building block 08</p>
           <h1 className="mt-4 max-w-[900px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[54px]">Agent governance and access control</h1>
           <p className="mt-5 max-w-[790px] text-[15px] leading-7 text-[var(--color-text-secondary)]">Controls for agents that call tools, data and other agents. Each agent has a registry entry, an owner, its own identity and runtime limits.</p>
-          <nav aria-label="Governance sections" className="mt-8 flex flex-wrap gap-2">{[{ id: 'framework', label: 'Three pillars' }, { id: 'identity', label: 'Four identities' }, { id: 'flow', label: 'Runtime control' }, { id: 'perspectives', label: 'Industry perspectives' }].map((item) => <a key={item.id} href={`#${item.id}`} className="rounded-full border border-[var(--color-border)] px-4 py-2 text-[11px] font-semibold transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">{item.label}</a>)}</nav>
+          <nav aria-label="Governance sections" className="mt-8 flex flex-wrap gap-2">{[{ id: 'framework', label: 'Three pillars' }, { id: 'identity', label: 'Four identities' }, { id: 'flow', label: 'Runtime control' }].map((item) => <a key={item.id} href={`#${item.id}`} className="rounded-full border border-[var(--color-border)] px-4 py-2 text-[11px] font-semibold transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">{item.label}</a>)}</nav>
         </div>
       </section>
 
@@ -105,7 +81,7 @@ export function GovernanceDeepDive() {
 
       <section className="border-t border-[var(--color-border)] bg-white px-5 py-12 sm:px-10 sm:py-16" aria-labelledby="lifecycle-title"><div className="mx-auto max-w-[1240px]"><p className={sectionLabel}>Operating lifecycle</p><h2 id="lifecycle-title" className="mt-2 font-[family-name:var(--font-heading)] text-[28px] font-semibold tracking-[-0.03em]">Automate the controls that repeat</h2><div className="mt-7 grid gap-3 md:grid-cols-4">{lifecycle.map((stage, index) => <div key={stage.name} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"><span className="font-[family-name:var(--font-mono)] text-[10px] font-bold text-[var(--color-primary)]">{String(index + 1).padStart(2, '0')}</span><h3 className="mt-2 font-[family-name:var(--font-heading)] text-[15px] font-semibold">{stage.name}</h3><p className="mt-2 text-[11px] leading-5 text-[var(--color-text-secondary)]">{stage.detail}</p></div>)}</div><p className="mt-5 text-[12px] leading-6 text-[var(--color-text-secondary)]">Start with identity, sponsor, and scoped access; design policy templates for a fleet; threat-model each production agent; automate reviews and response; apply least privilege and continuous verification throughout.</p></div></section>
 
-      <section id="perspectives" className="scroll-mt-6 border-t border-[var(--color-border)] px-5 py-12 sm:px-10 sm:py-16" aria-labelledby="perspectives-title"><div className="mx-auto max-w-[1240px]"><p className={sectionLabel}>Reference perspectives</p><h2 id="perspectives-title" className="mt-2 font-[family-name:var(--font-heading)] text-[28px] font-semibold tracking-[-0.03em] sm:text-[34px]">Map the model to published guidance</h2><div className="mt-7 grid gap-5 lg:grid-cols-2"><div className="rounded-[14px] border border-[var(--color-border)] bg-white p-6 lg:col-span-2"><h3 className="font-[family-name:var(--font-heading)] text-[19px] font-semibold">Google Cloud · Gemini platform</h3><p className="mt-2 text-[12px] leading-6 text-[var(--color-text-secondary)]">Google connects a central registry, verifiable agent identity, and an enforcement gateway so permissions follow the agent across tools and destinations.</p><div className="mt-5 grid gap-3 md:grid-cols-3">{googleCapabilities.map(([name, detail]) => <div key={name} className="rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface)] p-4"><p className="text-[12px] font-semibold">{name}</p><p className="mt-2 text-[11px] leading-5 text-[var(--color-text-secondary)]">{detail}</p></div>)}</div><div className="mt-5 flex flex-wrap gap-4 text-[11px] font-semibold text-[var(--color-primary)]"><a href="https://docs.cloud.google.com/agent-registry/overview" target="_blank" rel="noreferrer" className="hover:underline">Registry ↗</a><a href="https://docs.cloud.google.com/iam/docs/agent-identity-overview" target="_blank" rel="noreferrer" className="hover:underline">Identity ↗</a><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview" target="_blank" rel="noreferrer" className="hover:underline">Gateway ↗</a></div></div><div className="rounded-[14px] border border-[var(--color-border)] bg-white p-6"><h3 className="font-[family-name:var(--font-heading)] text-[19px] font-semibold">AWS · Agentic AI Lens</h3><p className="mt-2 text-[12px] leading-6 text-[var(--color-text-secondary)]">AGENTSUS03 focuses on durable interaction patterns and preservation of institutional knowledge as automation scales.</p><div className="mt-5 space-y-3">{awsPractices.map(([code, title, detail]) => <div key={code} className="flex gap-3 border-t border-[var(--color-border-light)] pt-3"><span className="font-[family-name:var(--font-mono)] text-[10px] font-bold text-[var(--color-primary)]">{code}</span><div><p className="text-[12px] font-semibold">{title}</p><p className="mt-1 text-[11px] leading-5 text-[var(--color-text-secondary)]">{detail}</p></div></div>)}</div><a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsus03.html" target="_blank" rel="noreferrer" className="mt-5 inline-block text-[11px] font-semibold text-[var(--color-primary)] hover:underline">Read AWS guidance ↗</a></div><div className="rounded-[14px] border border-[var(--color-border)] bg-white p-6"><h3 className="font-[family-name:var(--font-heading)] text-[19px] font-semibold">Microsoft · Agent Governance Toolkit</h3><p className="mt-2 text-[12px] leading-6 text-[var(--color-text-secondary)]">An open-source implementation reference spanning policy, identity, runtime, reliability, compliance, and plugin governance. Package names below are the toolkit’s capability labels; current distributions are consolidated.</p><div className="mt-5 grid gap-2 sm:grid-cols-2">{toolkit.map(([name, detail]) => <div key={name} className="rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface)] p-3"><p className="text-[11px] font-semibold">{name}</p><p className="mt-1 text-[10px] leading-4 text-[var(--color-text-secondary)]">{detail}</p></div>)}</div><a href="https://github.com/microsoft/agent-governance-toolkit" target="_blank" rel="noreferrer" className="mt-5 inline-block text-[11px] font-semibold text-[var(--color-primary)] hover:underline">View toolkit ↗</a></div></div></div></section>
+      <footer className="border-t border-[var(--color-border)] px-5 py-6 sm:px-10"><ReferenceNote section="governance" className="mx-auto max-w-[1240px]">Informed by published Google Cloud, AWS and Microsoft guidance.</ReferenceNote></footer>
     </main>
   );
 }

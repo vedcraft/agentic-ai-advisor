@@ -7,7 +7,7 @@ import { JourneyLink, WorkspaceManager } from '@/components/dashboard/WorkspaceM
 const journeys = [
   {
     number: '01',
-    title: 'Use cases and business case',
+    title: 'Agentic AI Use Cases and Guided Planning Flow',
     purpose: 'Record scope, priorities and constraints. Compare use cases by cost, benefit and feasibility.',
     outcome: 'Use case portfolio, NPV and payback',
     action: 'Build use cases',
@@ -23,7 +23,7 @@ const journeys = [
   },
   {
     number: '03',
-    title: 'Agentic AI  Platform Architecture',
+    title: 'Agentic AI  Platform Architecturei Blueprint',
     purpose: 'Review the registries, gateway, identity, runtime and governance controls that agents share.',
     outcome: 'Platform building blocks and their controls',
     action: 'View the platform',

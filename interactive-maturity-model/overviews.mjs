@@ -81,7 +81,9 @@ export function bindOverviews(panel, ratings, selected, loadAnswers, openLayer, 
       const cell = document.createElement('button');
       cell.className = 'cell';
       cell.style.setProperty('--delay',(i*22+k*30)+'ms');
-      cell.onmouseenter = cell.onfocus = () => inspect(i,k);
+      cell.onfocus = () => inspect(i,k);
+      // iOS drops the first tap when an emulated hover changes the page.
+      if (matchMedia('(hover: hover)').matches) cell.onmouseenter = cell.onfocus;
       cell.onkeydown = event => {
         const move = {ArrowLeft:[0,-1], ArrowRight:[0,1], ArrowUp:[-1,0], ArrowDown:[1,0]}[event.key];
         if (!move) return;

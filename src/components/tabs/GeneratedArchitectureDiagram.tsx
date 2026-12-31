@@ -64,7 +64,26 @@ export function GeneratedArchitectureDiagram() {
 }
 
 function ArchitectureFlow({ selectedByLayer, complete }: { selectedByLayer: Map<string, string[]>; complete: boolean }) {
-  return <div className="mt-5 overflow-x-auto rounded-[14px] border border-[#2C2C32] bg-[#07070A] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
+  return <>
+  {/* The drawing is illegible at phone width, so phones get the same planes and layers as a list. It stays mounted for PNG export. */}
+  <ol aria-label="Target architecture: selected options by plane and layer" className="mt-4 space-y-3 md:hidden">
+    {ARCHITECTURE_PLANES.map((plane) => <li key={plane.title} className="overflow-hidden rounded-xl border bg-[var(--color-card)]" style={{ borderColor: plane.color }}>
+      <div className="px-4 py-2.5 text-white" style={{ backgroundColor: plane.color }}>
+        <div className="font-[family-name:var(--font-heading)] text-[15px] font-semibold">{plane.num}. {plane.label.join(' ')}</div>
+        <div className="text-[12px] opacity-90">{plane.subtitle}</div>
+      </div>
+      <ul className="divide-y divide-[var(--color-border)]">
+        {plane.layers.map((num) => {
+          const options = selectedByLayer.get(num) ?? [];
+          return <li key={num} className="px-4 py-3">
+            <div className="text-[14px] font-semibold text-[var(--color-text-primary)]"><span className="mr-2 font-[family-name:var(--font-mono)] text-[11px] text-[var(--color-text-muted)]">{num}</span>{ARCHITECTURE_LAYERS.find((layer) => layer.num === num)?.name}</div>
+            <div className="mt-1 text-[13px] leading-snug text-[var(--color-text-secondary)]">{options.length ? options.join(' + ') : 'Decision not selected'}</div>
+          </li>;
+        })}
+      </ul>
+    </li>)}
+  </ol>
+  <div className="mt-5 overflow-x-auto max-md:hidden rounded-[14px] border border-[#2C2C32] bg-[#07070A] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
     <svg viewBox="0 0 1200 850" role="img" aria-label="Target architecture diagram: selected options by plane and layer" className="min-w-[960px] w-full">
       <defs>
         <marker id="architecture-flow-arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L0,9 L8,4.5 z" fill="var(--color-primary)" /></marker>
@@ -108,7 +127,8 @@ function ArchitectureFlow({ selectedByLayer, complete }: { selectedByLayer: Map<
       <text x="600" y="764" textAnchor="middle" fontSize="14" fontWeight="700" fill="#FFFFFF">Decision coverage</text>
       <text x="600" y="805" textAnchor="middle" fontSize="11" fill="#A9A9B2">{complete ? 'Every layer has a selected option.' : 'Some layers have no selected option yet.'}</text>
     </svg>
-  </div>;
+  </div>
+  </>;
 }
 
 function download(content: BlobPart, filename: string, type: string) {

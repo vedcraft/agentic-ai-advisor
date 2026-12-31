@@ -140,7 +140,13 @@ export function bindChecklist(panel, index, answers, save, state) {
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
         row.animate([{background:'var(--tint)'}, {background:'transparent'}],{duration:700});
     }
-    if(panel.clientWidth<=730) guide.scrollIntoView({block:'nearest'});
+    // In the stacked layout the questions sit below the plot. Bring them up only when they are out of view.
+    if(panel.clientWidth<=730) {
+      const target=j===undefined ? panel.querySelector('aside') : groups[k][j];
+      const {top}=target.getBoundingClientRect();
+      if(top<60 || top>innerHeight*.6) target.scrollIntoView({block:'start',
+        behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    }
   }
   function pick(event) {
     const target=event.target.closest('[data-step]');

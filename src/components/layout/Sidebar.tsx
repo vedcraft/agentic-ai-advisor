@@ -2,6 +2,8 @@
 // Item list beside a tab; its contents depend on the active tab.
 'use client';
 
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { LAYERS, LEVEL_LABELS, ADRS } from '@/data';
 import { isOwn, selectedOptions } from '@/services/calculations';
@@ -21,6 +23,9 @@ interface SidebarItem {
 
 export function Sidebar() {
   const { activeTab, selectedItemIndex, setSelectedItem, assumptions, planIncluded, togglePlanItem, maturityLevels, stackChoices, extraFrameworks, adrChoices, currency, useCases, maturityChecks } = useAdvisorStore();
+  // Phones show only the current item until the list is opened. `openTab` closes it on a tab change.
+  const [openTab, setOpenTab] = useState<string | null>(null);
+  const open = openTab === activeTab;
   const architectureSelections = useArchitectureStore((state) => state.selections);
   const selectedLayerNum = useArchitectureStore((state) => state.selectedLayerNum);
   const setSelectedLayer = useArchitectureStore((state) => state.setSelectedLayer);
@@ -94,17 +99,34 @@ export function Sidebar() {
     });
   }
 
+  const isCurrent = (item: SidebarItem, i: number) => activeTab === 'architecture' ? selectedLayerNum === item.num : i === selectedItemIndex;
+  const current = items.find(isCurrent);
+
   return (
-    <aside className="flex-none w-full md:w-[340px] max-h-[40vh] md:max-h-none border-b md:border-b-0 md:border-r border-[var(--color-border)] overflow-y-auto bg-[var(--color-card)]">
-      <div className="px-[18px] pt-3.5 pb-2 font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-muted)]">
+    <aside className="border-b border-[var(--color-border)] md:w-[340px] md:flex-none md:overflow-y-auto md:border-b-0 md:border-r bg-[var(--color-card)]">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="tab-items"
+        onClick={() => setOpenTab(open ? null : activeTab)}
+        className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left md:hidden"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{listLabel}</span>
+          <span className="mt-0.5 block truncate font-[family-name:var(--font-heading)] text-[15px] font-semibold text-[var(--color-text-primary)]">{current ? `${current.num} ${current.name}` : 'Choose an item'}</span>
+        </span>
+        <span className="flex-none text-[13px] font-semibold text-[var(--color-primary)]">{open ? 'Close' : 'Change'} <span aria-hidden="true" className={`inline-block transition-transform ${open ? 'rotate-180' : ''}`}>⌄</span></span>
+      </button>
+      <div id="tab-items" className={open ? 'max-md:border-t max-md:border-[var(--color-border)]' : 'max-md:hidden'}>
+      <div className="max-md:hidden px-[18px] pt-3.5 pb-2 font-[family-name:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-[var(--color-text-muted)]">
         {listLabel}
       </div>
       {items.map((item, i) => {
-        const isActive = activeTab === 'architecture' ? selectedLayerNum === item.num : i === selectedItemIndex;
+        const isActive = isCurrent(item, i);
         return (
           <div key={i} className="flex items-stretch shadow-[inset_0_-1px_0_var(--color-border-light)]">
             <button
-              onClick={() => { if (activeTab === 'architecture') setSelectedLayer(item.num); else setSelectedItem(i); document.getElementById('layer-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+              onClick={() => { flushSync(() => { setOpenTab(null); if (activeTab === 'architecture') setSelectedLayer(item.num); else setSelectedItem(i); }); document.getElementById('layer-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
               aria-current={isActive ? 'true' : undefined}
               className={`flex-1 min-w-0 text-left flex items-center gap-[11px] py-3 px-2 pl-3 border-0 cursor-pointer transition-colors ${isActive ? 'bg-[var(--color-primary-bg)]' : 'bg-transparent hover:bg-[var(--color-surface-alt)]'}`}
             >
@@ -149,6 +171,7 @@ export function Sidebar() {
           </div>
         );
       })}
+      </div>
     </aside>
   );
 }

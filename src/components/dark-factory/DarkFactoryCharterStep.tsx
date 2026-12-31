@@ -107,9 +107,9 @@ export function DarkFactoryCharterStep() {
       <nav aria-label="AI Software Factory journey steps" className="border-b border-[var(--color-border)] bg-white px-5 py-3 sm:px-8">
         <ol className="mx-auto flex max-w-[1240px] items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {['Plan', 'Design', 'Build', 'Test', 'Deploy', 'Maintain'].map((step, index) => (
-            <li key={step} className="flex min-w-[145px] flex-1 items-center gap-2">
+            <li key={step} className="flex flex-1 max-sm:flex-none sm:min-w-[145px] items-center gap-2">
               <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full font-[family-name:var(--font-mono)] text-[9px] font-bold ${index === 0 ? 'bg-[var(--color-primary)] text-white' : 'border border-[var(--color-border)] text-[var(--color-text-muted)]'}`}>{String(index + 1).padStart(2, '0')}</span>
-              <span className={`text-[10px] font-semibold ${index === 0 ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>{step}</span>
+              <span className={`text-[10px] font-semibold ${index === 0 ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)] max-sm:sr-only'}`}>{step}</span>
             </li>
           ))}
         </ol>
@@ -129,7 +129,7 @@ export function DarkFactoryCharterStep() {
           </div>
 
           <Card className="border-[rgba(var(--color-signal-rgb),0.25)] bg-white py-0">
-            <CardHeader className="border-b border-[var(--color-border)] px-6 py-5">
+            <CardHeader className="border-b border-[var(--color-border)] px-6 py-5 max-sm:flex-col max-sm:items-start">
               <div>
                 <CardDescription className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--color-primary)]">Context from the advisor</CardDescription>
                 <CardTitle className="mt-2 text-base">Start with a generated use case</CardTitle>

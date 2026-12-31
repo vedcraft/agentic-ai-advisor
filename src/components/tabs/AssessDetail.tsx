@@ -151,6 +151,7 @@ const RESPONSIBILITIES = [
 
 /** Says who sets what on this screen, because the prefilled levels can look like an AI assessment. */
 function ResponsibilityGuide({ layerNum, answered }: { layerNum: string; answered: number }) {
+  const [explained, setExplained] = useState(false);
   return (
     <section aria-labelledby="assess-guide" className="mb-5 rounded-[13px] border border-[var(--color-primary)] bg-[var(--color-card)] p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -171,6 +172,10 @@ function ResponsibilityGuide({ layerNum, answered }: { layerNum: string; answere
           Open checklist {layerNum} ↓
         </button>
       </div>
+      <button type="button" aria-expanded={explained} aria-controls="assess-roles" onClick={() => setExplained(!explained)} className="mt-2 min-h-10 text-[13px] font-semibold text-[var(--color-primary)] sm:hidden">
+        {explained ? 'Hide details' : 'How scoring and AI suggestions work'}
+      </button>
+      <div id="assess-roles" className={explained ? '' : 'max-sm:hidden'}>
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {RESPONSIBILITIES.map((item) => (
           <div key={item.who} className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
@@ -185,6 +190,7 @@ function ResponsibilityGuide({ layerNum, answered }: { layerNum: string; answere
       <p className="mt-3 text-[11.5px] leading-[1.5] text-[var(--color-text-secondary)]">
         The levels are used later: in the readiness figures, the architecture gap comparison, and the AI suggestions for the reference architecture.
       </p>
+      </div>
     </section>
   );
 }
@@ -226,12 +232,12 @@ export function AssessDetail() {
   const signals = layer.maturitySignals;
 
   return (
-    <div ref={root} className="p-5 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
+    <div ref={root} className="p-3 sm:p-[30px_40px_56px] max-w-[1120px] mx-auto">
       <ResponsibilityGuide layerNum={layer.num} answered={LAYERS.filter((item) => maturityChecks[item.num]).length} />
 
       <AssessmentView />
 
-      <div id="layer-detail" className="max-w-[900px] mx-auto scroll-mt-5">
+      <div id="layer-detail" className="max-w-[900px] mx-auto scroll-mt-5 max-md:scroll-mt-16">
         {/* Top label */}
         <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--color-primary)]">
           Capability maturity · Layer {layer.num}

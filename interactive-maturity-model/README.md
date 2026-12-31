@@ -106,7 +106,7 @@ Layer numbers are stable identifiers. The wheel groups related layers together, 
 
 ### Assessment flow
 
-- **Globe** — Drag to rotate, pause motion or select a numbered node to expand its layer. The clusters represent capabilities. Their positions have no geographic meaning.
+- **Globe** — Drag to rotate (on touch screens swipe sideways, because vertical swipes scroll the page), pause motion or select a numbered node to expand its layer. The clusters represent capabilities. Their positions have no geographic meaning.
 - **Wheel** — Read levels 1 through 4 from the inside out. Colored ring fills show the chosen rating. Each statement has a green check for Yes, a red cross for No or a hollow circle for unanswered. Select a marker to open the corresponding statement.
 - **Layer detail** — Four branches represent the four levels above zero. Select a branch or statement, then answer Yes or No. Branch counts show Yes answers. The progress counter includes both Yes and No. Select an answer again to clear it.
 - **Review** — Answered statements collapse to short labels. Expand a label to read the original wording. The summary groups Yes answers by level. Select an item to revisit it. Choose a rating manually at any time or review the live suggestion as you answer.

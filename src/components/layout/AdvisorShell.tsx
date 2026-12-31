@@ -2,7 +2,6 @@
 // Decides what /workspace shows: guided journey, intake, or the tabbed workspace. Register new tabs here.
 'use client';
 
-import { useEffect } from 'react';
 import type { TabId } from '@/types';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { Header } from './Header';
@@ -22,10 +21,6 @@ import { TechnicalDetailsPanel } from './TechnicalDetailsPanel';
 import { GuidedJourney } from './GuidedJourney';
 
 export function AdvisorShell({ initialTab, startUseCaseJourney = false }: { initialTab?: TabId; startUseCaseJourney?: boolean }) {
-  const setTab = useAdvisorStore((s) => s.setTab);
-  const exitJourney = useAdvisorStore((s) => s.exitJourney);
-  const hydrated = useAdvisorStore((s) => s.journeyHydrated);
-  useEffect(() => { if (initialTab && hydrated) { exitJourney(); setTab(initialTab); } }, [initialTab, hydrated, exitJourney, setTab]);
   const phase = useAdvisorStore((s) => s.phase);
   const journeyMode = useAdvisorStore((s) => s.journeyMode);
   const journeyHydrated = useAdvisorStore((s) => s.journeyHydrated);

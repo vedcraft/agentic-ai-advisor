@@ -136,6 +136,35 @@ export function mount(element, render, select, rate, onAnswer = null) {
   }
   const drafts = new Map();
   let lastRatings, lastAnswers;
+  const saveBar = document.createElement('div');
+  saveBar.className = 'save-bar';
+  const localStatus = document.createElement('span');
+  localStatus.setAttribute('role', 'status');
+  const unsaved = new Set();
+  function saveLocal() {
+    try {
+      localStorage.setItem('maturity.v1', JSON.stringify(lastRatings));
+      for (const num of unsaved) {
+        localStorage.setItem('maturity.checklist.v1.standalone.' + num, JSON.stringify(drafts.get(num)));
+      }
+      unsaved.clear();
+      localStatus.textContent = '✓ Saved on this device';
+    } catch {
+      localStatus.textContent = 'Save failed · Try again';
+    }
+  }
+  if (onAnswer) {
+    const slot = document.createElement('slot');
+    slot.name = 'save';
+    saveBar.append(slot);
+  } else {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z M8 3v6h8V3 M7 21v-8h10v8"/></svg>Save';
+    button.onclick = saveLocal;
+    localStatus.textContent = 'Autosaves on this device';
+    saveBar.append(button, localStatus);
+  }
   function loadAnswers(index) {
     const num = String(index+1).padStart(2,'0');
     const key = 'maturity.checklist.v1.standalone.' + num;
@@ -194,7 +223,7 @@ export function mount(element, render, select, rate, onAnswer = null) {
     }
   }
   function showQuestions(index) {
-    const {key, num, answers} = loadAnswers(index);
+    const {num, answers} = loadAnswers(index);
     const template=panel.querySelector('template.statement');
     panel.querySelectorAll('.group').forEach((group,k) => {
       maturityChecklist(index)[k].forEach(({caption, statement},j) => {
@@ -213,7 +242,8 @@ export function mount(element, render, select, rate, onAnswer = null) {
         lastAnswers=onAnswer(num,k,j,value === 'yes' ? true : value === 'no' ? false : null);
         return;
       }
-      try { localStorage.setItem(key,JSON.stringify(answers)); } catch { /* retain in memory */ }
+      unsaved.add(num);
+      saveLocal();
     },state);
     updateMarks(panel.querySelector('.wheel'));
     if (pending) {
@@ -238,7 +268,10 @@ export function mount(element, render, select, rate, onAnswer = null) {
       openLayer(Number(target.dataset.layer), ring ? Number(ring.dataset.step) : undefined,
         mark ? Number(mark.dataset.item) : undefined);
     }
-    else if (target) rate(Number(target.dataset.level));
+    else if (target) {
+      rate(Number(target.dataset.level));
+      if (!onAnswer) saveLocal();
+    }
   };
   panel.onkeydown = event => {
     if (event.target.matches('[data-layer]') && ['Enter', ' '].includes(event.key)) {
@@ -260,6 +293,7 @@ export function mount(element, render, select, rate, onAnswer = null) {
     clearPreview();
     const previous = panel.firstChild ? panel.cloneNode(true) : null;
     panel.innerHTML = render(ratings, selected);
+    panel.querySelector('aside').append(saveBar);
     if (lastLayer !== selected) {
       state.step=0;
       state.review=false;
@@ -382,6 +416,10 @@ main{align-items:stretch}
 button{font:inherit;text-align:left;color:inherit;background:none;border:none;transition:background .16s,border-color .16s}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 aside{width:39%;padding:clamp(16px,2.3cqw,30px);border-left:1px solid var(--line);background:var(--shade)}
+.save-bar{display:grid;gap:7px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;text-align:center;color:var(--secondary)}
+.save-bar button{display:flex;align-items:center;justify-content:center;gap:9px;background:color-mix(in srgb,var(--blue) 9%,var(--surface));color:var(--blue);border:1px solid var(--blue);font-weight:650;font-size:14px;border-radius:9px;padding:12px;cursor:pointer}
+.save-bar button:hover{background:color-mix(in srgb,var(--blue) 16%,var(--surface))}
+.save-bar button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 nav{gap:8px}
 nav small{margin-right:auto}
 nav button{width:32px;height:32px;border-radius:9px;border:1px solid var(--edge);text-align:center;font:24px/24px var(--font-inter,system-ui),sans-serif;padding:0 0 4px}

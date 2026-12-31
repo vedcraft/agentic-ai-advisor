@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { WorkspaceSaveStatus } from './WorkspacePersistence';
 import { useRouter } from 'next/navigation';
 import { isPageEscape } from '@/lib/escape';
 import { useModelSettingsStore } from '@/store/model-settings-store';
@@ -70,7 +71,10 @@ export function GuidedJourney() {
   const target = journeyStep === 1 ? <IntakeWizard onComplete={advanceJourney} /> : journeyStep === 2 ? <BusinessCaseWorkspace /> : journeyStep === 3 ? <AssessDetail /> : journeyStep === 4 ? (summaryPreview ? <ExecSummary /> : <ADRWorkspace />) : journeyStep === 5 ? <GuidedArchitectureWorkspace /> : <ExecSummary />;
 
   return <div className="flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
-    <header className="flex-none border-b border-[var(--color-wire)] bg-[var(--color-ink)] px-4 py-3.5 text-white sm:px-7"><div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4"><div className="min-w-0"><div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">Guided steps</div><div className="mt-1 truncate font-[family-name:var(--font-heading)] text-[17px] font-semibold">{orgName}</div></div><div className="flex flex-none items-center gap-2">{TECHNICAL_DETAILS_ENABLED && <button type="button" onClick={toggleTechnicalDetails} aria-pressed={showTechnicalDetails} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Details</button>}<Link href="/dashboard" className="hidden rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10 sm:inline-block">Dashboard</Link><button type="button" onClick={exitJourney} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Exit to workspace</button></div></div></header>
+    <header className="flex-none border-b border-[var(--color-wire)] bg-[var(--color-ink)] px-4 py-3.5 text-white sm:px-7"><div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4"><div className="min-w-0"><div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-light)]">Guided steps</span>
+      <WorkspaceSaveStatus />
+    </div><div className="mt-1 truncate font-[family-name:var(--font-heading)] text-[17px] font-semibold">{orgName}</div></div><div className="flex flex-none items-center gap-2">{TECHNICAL_DETAILS_ENABLED && <button type="button" onClick={toggleTechnicalDetails} aria-pressed={showTechnicalDetails} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Details</button>}<Link href="/dashboard" className="hidden rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10 sm:inline-block">Dashboard</Link><button type="button" onClick={exitJourney} className="rounded-full border border-white/25 px-3.5 py-2 text-[10px] font-semibold hover:bg-white/10">Exit to workspace</button></div></div></header>
     <TechnicalDetailsPanel />
     <StepRail current={journeyStep} visited={journeyVisited} onSelect={(next) => { setSummaryPreview(false); setJourneyStep(next); }} />
     <Guidance key={journeyStep} step={step} />

@@ -4,7 +4,8 @@
 
 import { accountStorageKey } from '@/lib/account-storage';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { create } from 'zustand';
 import { LAYERS } from '@/data';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useArchitectureStore } from '@/store/architecture-store';
@@ -83,103 +84,216 @@ function hasPendingSave(id: string) {
   try { return localStorage.getItem(pendingKey(id)) !== null; } catch { return false; }
 }
 
-async function saveRemote(id: string, data: string) {
-  try {
-    const response = await fetch('/api/workspaces/' + id + '?kind=advisor', {
-      method: 'PUT', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('storage') },
-      body: JSON.stringify({ snapshot: JSON.parse(data) }),
-    });
-    if (response.ok && localStorage.getItem(accountStorageKey(snapshotKey(id))) === data) {
-      localStorage.removeItem(pendingKey(id));
-    }
-  } catch { /* Retry from the local copy on the next visit. */ }
+const labels = {
+  loading: 'Checking workspace…',
+  queued: 'Autosave pending',
+  saving: 'Saving…',
+  saved: 'Saved to account',
+  local: 'Saved in this browser only',
+  failed: 'Changes not saved',
+  unavailable: 'Couldn’t load account workspace',
+};
+type SaveState = keyof typeof labels;
+const useSaveState = create<{ status: SaveState; retry?: () => void }>(() => ({ status: 'loading' }));
+
+export function WorkspaceSaveStatus({ prominent = false }: { prominent?: boolean }) {
+  const { status, retry } = useSaveState();
+  const warning = status === 'local' || status === 'failed' || status === 'unavailable';
+  return (
+    <span className={prominent ? 'flex flex-col-reverse items-center gap-1.5 text-xs font-medium' : 'inline-flex flex-wrap items-center gap-1.5 text-[11px] font-medium'}>
+      <span role="status" aria-live="polite" aria-atomic="true" className="inline-flex items-center gap-1.5">
+        <span aria-hidden="true" className={warning ? 'text-amber-500' : status === 'saved' ? 'text-emerald-500' : 'motion-safe:animate-pulse'}>
+          {warning ? '!' : status === 'saved' ? '✓' : '●'}
+        </span>
+        {labels[status]}
+      </span>
+      <button
+        type="button"
+        onClick={retry}
+        disabled={!retry || (!warning && status !== 'queued')}
+        className={prominent
+          ? 'inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--color-primary)] enabled:cursor-pointer enabled:hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-90'
+          : 'rounded-full border border-current px-3 py-1 font-semibold transition-colors enabled:cursor-pointer enabled:hover:bg-current/10 disabled:opacity-60'}
+      >
+        {prominent && <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z M8 3v6h8V3 M7 21v-8h10v8"/></svg>}
+        Save
+      </button>
+    </span>
+  );
 }
 
-/** `readOnly` loads the saved workspace into the store without ever writing one. */
+/** Read-only consumers never write a snapshot or change the editor’s save status. */
 export function WorkspacePersistence({ initialTab, startUseCaseJourney = false, readOnly = false }: { initialTab?: TabId; startUseCaseJourney?: boolean; readOnly?: boolean }) {
-  const remoteChecked = useRef(false);
   useEffect(() => {
-    remoteChecked.current = false;
     let active = true;
-    const hydrate = (id: string, advisor: Partial<AppState>) => {
-      useAdvisorStore.getState().hydrateWorkspace(id, advisor);
-      if (startUseCaseJourney) useAdvisorStore.getState().startJourney();
-      // The tab in the link wins over the screen the workspace was saved on.
-      else if (initialTab) { useAdvisorStore.getState().exitJourney(); useAdvisorStore.getState().setTab(initialTab); }
-    };
-    const load = async () => {
-      const current = useAdvisorStore.getState();
-      let id = '';
-      let saved: SavedWorkspace | null = null;
+    let applying = false;
+    let checked = false;
+    let checking = false;
+    let writing = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const current = useAdvisorStore.getState();
+    let id = current.workspaceId;
+    let saved: SavedWorkspace | null = null;
+    try {
+      id ||= localStorage.getItem(accountStorageKey(ID_KEY)) || crypto.randomUUID();
+      saved = JSON.parse(localStorage.getItem(accountStorageKey(snapshotKey(id))) || 'null');
+      if (!readOnly) localStorage.setItem(accountStorageKey(ID_KEY), id);
+    } catch { id ||= crypto.randomUUID(); }
+    const workspaceId = id;
+    const url = '/api/workspaces/' + workspaceId + '?kind=advisor';
+    let pending = !!saved && hasPendingSave(workspaceId);
+    let cached = !!saved;
+
+    function status(value: SaveState) {
+      if (active && !readOnly) useSaveState.setState({ status: value, retry });
+    }
+    function applyLink(advisor: Partial<AppState>) {
+      // Resume an unfinished journey, including its selected assessment layer.
+      if (startUseCaseJourney) {
+        if (advisor.journeyMode !== 'guided' || advisor.journeyCompleted || !advisor.journeyStep) {
+          useAdvisorStore.getState().startJourney();
+        }
+      } else if (initialTab) {
+        useAdvisorStore.getState().exitJourney();
+        if (advisor.activeTab !== initialTab) useAdvisorStore.getState().setTab(initialTab);
+      }
+    }
+    function hydrate(data: SavedWorkspace | null) {
+      applying = true;
       try {
-        id = current.workspaceId || localStorage.getItem(accountStorageKey(ID_KEY)) || crypto.randomUUID();
-        localStorage.setItem(accountStorageKey(ID_KEY), id);
-        saved = JSON.parse(localStorage.getItem(accountStorageKey(snapshotKey(id))) || 'null') as SavedWorkspace | null;
-      } catch { id = crypto.randomUUID(); }
-      if (active && !current.workspaceHydrated) hydrate(id, saved?.advisor || {});
-      if (saved?.architecture && active && !current.workspaceHydrated) useArchitectureStore.setState({ selections: saved.architecture });
+        const advisor = data?.advisor ?? {};
+        useAdvisorStore.getState().hydrateWorkspace(workspaceId, advisor);
+        if (data?.architecture) useArchitectureStore.setState({ selections: data.architecture });
+        applyLink(advisor);
+      } finally {
+        applying = false;
+      }
+    }
+    if (!current.workspaceHydrated || !current.workspaceId) hydrate(saved);
+    else applyLink(current);
+    let latest = JSON.stringify(snapshot());
+
+    function cache() {
       try {
-        const response = await fetch('/api/workspaces/' + id + '?kind=advisor', { headers: sessionAiKeyHeaders('storage') });
-        if (!active) return;
-        if (!response.ok && response.status !== 404) return;
+        localStorage.setItem(accountStorageKey(ID_KEY), workspaceId);
+        localStorage.setItem(accountStorageKey(snapshotKey(workspaceId)), latest);
+        if (pending) localStorage.setItem(pendingKey(workspaceId), '1');
+        cached = true;
+      } catch { cached = false; }
+    }
+    // Only one PUT at a time. If another edit lands mid-request, send the latest snapshot next.
+    async function flush() {
+      if (readOnly || !checked || !pending || writing || !active) return;
+      clearTimeout(timer);
+      writing = true;
+      status('saving');
+      const data = latest;
+      try {
+        const response = await fetch(url, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('storage') },
+          body: '{"snapshot":' + data + '}',
+          keepalive: new Blob([data]).size < 64000,
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!response.ok || (await response.json()).saved !== true) throw new Error('Save not confirmed');
+        if (data !== latest) return;
+        pending = false;
+        try {
+          if (localStorage.getItem(accountStorageKey(snapshotKey(workspaceId))) === data) {
+            localStorage.removeItem(pendingKey(workspaceId));
+          }
+        } catch { /* The server confirmed this save even if browser storage is unavailable. */ }
+        status('saved');
+      } catch {
+        if (data === latest) status(cached ? 'local' : 'failed');
+      } finally {
+        writing = false;
+        if (data !== latest) void flush();
+      }
+    }
+    function persist() {
+      if (applying || !active || useAdvisorStore.getState().workspaceId !== workspaceId) return;
+      const data = JSON.stringify(snapshot());
+      if (latest === data) return;
+      latest = data;
+      pending = true;
+      cache();
+      clearTimeout(timer);
+      if (checked) {
+        status(writing ? 'saving' : 'queued');
+        timer = setTimeout(flush, 700);
+      } else if (checking) status('saving');
+      else status(cached ? 'local' : 'failed');
+    }
+    async function load() {
+      if (checking || !active) return;
+      checking = true;
+      status(pending ? 'saving' : 'loading');
+      try {
+        const response = await fetch(url, { headers: sessionAiKeyHeaders('storage'), signal: AbortSignal.timeout(15000) });
+        if (!response.ok && response.status !== 404) throw new Error('Workspace unavailable');
         const body = response.ok ? await response.json() as { snapshot?: SavedWorkspace; seeded?: boolean } : {};
         if (!active) return;
-        remoteChecked.current = true;
-        // A seeded demo scenario replaces the defaults, even if the page already marked them as unsaved.
-        if (!body.seeded && (response.status === 404 || hasPendingSave(id))) {
-          if (!readOnly) void saveRemote(id, JSON.stringify(snapshot()));
-          return;
+        if (response.ok && !body.snapshot?.advisor) throw new Error('Invalid workspace');
+        checked = true;
+        // A delayed GET, including demo data, must never replace edits made while loading.
+        if (!pending && body.snapshot) {
+          hydrate(body.snapshot);
+          latest = JSON.stringify(snapshot());
         }
-        if (body.snapshot?.advisor) hydrate(id, body.snapshot.advisor);
-        if (body.snapshot?.architecture) useArchitectureStore.setState({ selections: body.snapshot.architecture });
-      } catch { /* Browser snapshot remains available. */ }
-      finally {
-        if (active && !readOnly) importLocalAnswers(id);
+        if (readOnly) return;
+        pending ||= response.status === 404 || !!body.seeded;
+        cache();
+        if (pending) void flush();
+        else status('saved');
+      } catch {
+        status(cached ? 'local' : pending ? 'failed' : 'unavailable');
+      } finally {
+        checking = false;
+        if (active && !readOnly) importLocalAnswers(workspaceId);
       }
-    };
+    }
+    function retry() {
+      if (pending && !cached) cache();
+      if (!checked) void load();
+      else if (pending) void flush();
+    }
     void load();
-    return () => { active = false; };
-  }, [initialTab, startUseCaseJourney, readOnly]);
-
-  useEffect(() => {
-    if (readOnly) return;
-    let last = '';
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const persist = (edited = true) => {
-      const id = useAdvisorStore.getState().workspaceId;
-      if (!id) return;
-      const data = JSON.stringify(snapshot());
-      if (data === last) return;
-      last = data;
-      try {
-        localStorage.setItem(accountStorageKey(snapshotKey(id)), data);
-        if (edited) localStorage.setItem(pendingKey(id), '1');
-      } catch { /* Continue in memory. */ }
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (remoteChecked.current && hasPendingSave(id)) void saveRemote(id, data);
-      }, 700);
-    };
-    const unsubscribeAdvisor = useAdvisorStore.subscribe(() => persist());
-    const unsubscribeArchitecture = useArchitectureStore.subscribe(() => persist());
+    if (readOnly) return () => { active = false; };
+    const unsubscribeAdvisor = useAdvisorStore.subscribe(persist);
+    const unsubscribeArchitecture = useArchitectureStore.subscribe(persist);
     const unsubscribeSettings = useModelSettingsStore.subscribe((state, previous) => {
       if (state.neonDatabaseUrl && state.neonDatabaseUrl !== previous.neonDatabaseUrl) {
-        remoteChecked.current = true;
-        const id = useAdvisorStore.getState().workspaceId;
-        if (id) void fetch('/api/workspaces/' + id + '?kind=advisor', { method: 'PUT', headers: { 'Content-Type': 'application/json', ...sessionAiKeyHeaders('storage') }, body: JSON.stringify({ snapshot: snapshot() }) }).catch(() => undefined);
+        pending = true;
+        cache();
+        retry();
       }
     });
-    persist(false);
-    // Deleted in another tab: leave, so this one cannot save it again.
-    const deleted = (event: StorageEvent) => {
-      const id = useAdvisorStore.getState().workspaceId;
-      if (!id || event.newValue !== null || event.key !== accountStorageKey(snapshotKey(id))) return;
+    function hidden() {
+      if (document.visibilityState === 'hidden') void flush();
+    }
+    function deleted(event: StorageEvent) {
+      if (event.newValue !== null || event.key !== accountStorageKey(snapshotKey(workspaceId))) return;
       stop();
       window.location.assign('/dashboard#workspaces');
-    };
+    }
+    window.addEventListener('online', retry);
     window.addEventListener('storage', deleted);
-    const stop = () => { clearTimeout(timer); unsubscribeAdvisor(); unsubscribeArchitecture(); unsubscribeSettings(); window.removeEventListener('storage', deleted); };
-    return stop;
-  }, [readOnly]);
+    document.addEventListener('visibilitychange', hidden);
+    function stop() {
+      active = false;
+      clearTimeout(timer);
+      unsubscribeAdvisor();
+      unsubscribeArchitecture();
+      unsubscribeSettings();
+      window.removeEventListener('online', retry);
+      window.removeEventListener('storage', deleted);
+      document.removeEventListener('visibilitychange', hidden);
+    }
+    return () => {
+      void flush();
+      stop();
+    };
+  }, [initialTab, startUseCaseJourney, readOnly]);
   return null;
 }

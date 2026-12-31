@@ -10,6 +10,7 @@ import { LAYERS, LEVEL_LABELS } from '@/data';
 import { MATURITY_CHECKLISTS } from '@/data/maturity-checklist';
 import { checklistItems, withAnswer } from '@/services/maturity-checklist';
 import { isPageEscape } from '@/lib/escape';
+import { WorkspaceSaveStatus } from '../layout/WorkspacePersistence';
 import { MaturityChecklist } from './MaturityChecklist';
 import { MaturitySunburst } from './MaturitySunburst';
 import { ContextGraphView } from './ContextGraphView';
@@ -96,7 +97,9 @@ function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
 
   return (
     <div ref={stage} style={{ position: 'relative', minHeight: 'min(560px, 90vw)' }}>
-      <div key={workspaceId} ref={host} />
+      <div key={workspaceId} ref={host}>
+        <div slot="save"><WorkspaceSaveStatus prominent /></div>
+      </div>
     </div>
   );
 }
@@ -111,6 +114,7 @@ function AssessmentView() {
     <div className="mb-8">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-[var(--color-text-primary)]">Assessment view</span>
+        {!advanced && <WorkspaceSaveStatus prominent />}
         <div role="group" aria-label="Assessment view" className="inline-flex rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1">
           {(['Advanced', 'Simple'] as const).map((view) => (
             <button
@@ -140,8 +144,8 @@ function AssessmentView() {
 }
 
 const RESPONSIBILITIES = [
-  { who: 'You', does: 'Tick what is true today', detail: 'Each of the 11 layers has a short checklist. Tick only what your organization already has in place.', tone: 'text-[var(--color-primary)]' },
-  { who: 'Calculated', does: 'Level, score and readiness', detail: 'Each group contributes up to one point. We add the fractions and round to the nearest level. Optimized requires all statements.', tone: 'text-[var(--color-text-label)]' },
+  { who: 'You', does: 'Tick what is true today', detail: 'Ratings and answers save automatically. Check the workspace header for confirmation or retry if a save fails.', tone: 'text-[var(--color-primary)]' },
+  { who: 'Calculated', does: 'Level, score and readiness', detail: 'Each group is worth one point. Each answer recalculates the rating. To override it, set the level after answering.', tone: 'text-[var(--color-text-label)]' },
   { who: 'AI, only if you ask', does: 'Suggest answers in VC Advisor', detail: 'Describe your setup in the chat at the bottom right. Suggested ticks or levels are applied only after you approve them.', tone: 'text-[var(--color-success)]' },
 ];
 

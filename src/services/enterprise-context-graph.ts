@@ -217,15 +217,20 @@ export async function queryGraphMcp(query: string, config: GraphConfig): Promise
 }
 
 // Common text properties let an existing graph participate without requiring a
-// vendor-specific index or a fixed ontology. The query is parameterized and bounded.
+// vendor-specific index or a fixed ontology. `label`, `rationale` and `source_file` come from `graphify export`. The query is parameterized and bounded.
 function searchCypher(count: number): string {
-  const text = `toLower(coalesce(n.name, '') + ' ' + coalesce(n.title, '') + ' ' + coalesce(n.description, '') + ' ' + coalesce(n.summary, '') + ' ' + coalesce(n.content, ''))`;
-  return `MATCH (n) WHERE ${Array.from({ length: count }, (_, index) => `${text} CONTAINS $term${index}`).join(' OR ')} OPTIONAL MATCH (n)-[r]-(m) RETURN n AS node, r AS relation, m AS neighbor LIMIT 12`;
+  const text = `toLower(coalesce(n.name, '') + ' ' + coalesce(n.title, '') + ' ' + coalesce(n.label, '') + ' ' + coalesce(n.description, '') + ' ' + coalesce(n.summary, '') + ' ' + coalesce(n.rationale, '') + ' ' + coalesce(n.content, ''))`;
+  const score = Array.from({ length: count }, (_, index) => `CASE WHEN text CONTAINS $term${index} THEN 1 ELSE 0 END`).join(' + ');
+  // Nodes that match the most words come first, then those with the shortest title. Two links each, so one busy node cannot fill the answer.
+  return `MATCH (n) WITH n, ${text} AS text WITH n, ${score} AS score WHERE score > 0
+    WITH n, score, size(coalesce(n.name, n.title, n.label, '')) AS length ORDER BY score DESC, length LIMIT 8
+    OPTIONAL MATCH (n)-[r]-(m) WITH n, score, length, collect({relation: r, neighbor: m})[0..2] AS links UNWIND links AS link
+    RETURN n AS node, link.relation AS relation, link.neighbor AS neighbor ORDER BY score DESC, length LIMIT 12`;
 }
 
 function termsFor(query: string): string[] {
   const words = query.toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g) || [];
-  const stop = new Set(['the', 'and', 'for', 'with', 'about', 'what', 'how', 'should', 'would', 'could', 'your', 'from', 'that', 'this', 'into', 'when', 'where', 'which', 'architecture', 'design', 'agentic']);
+  const stop = new Set(['the', 'and', 'for', 'with', 'about', 'what', 'how', 'does', 'work', 'should', 'would', 'could', 'your', 'from', 'that', 'this', 'into', 'when', 'where', 'which', 'architecture', 'design', 'agentic']);
   return [...new Set(words.filter((word) => !stop.has(word)))].slice(0, 6);
 }
 
@@ -238,11 +243,11 @@ export function normalizeGraphRows(rows: Array<{ node?: GraphNode; relation?: Gr
     const other = neighbor?.properties || {};
     const pick = (record: Record<string, unknown>, keys: string[]) => keys.map((key) => record[key]).find((value) => typeof value === 'string' && value.trim()) as string | undefined;
     return {
-      title: pick(props, ['name', 'title']) || '(untitled node)',
-      detail: (pick(props, ['description', 'summary', 'content']) || '').slice(0, 1200),
+      title: pick(props, ['name', 'title', 'label']) || '(untitled node)',
+      detail: (pick(props, ['description', 'summary', 'content', 'rationale']) || '').slice(0, 1200),
       relation: relation?.type || relation?.relationshipType,
-      related: pick(other, ['name', 'title']),
-      source: pick(props, ['sourceUrl', 'source_url', 'url', 'source', 'reference']),
+      related: pick(other, ['name', 'title', 'label']),
+      source: pick(props, ['sourceUrl', 'source_url', 'url', 'source', 'reference', 'source_file']),
       labels: node?.labels || [],
     };
   }).filter((fact) => fact.title !== '(untitled node)' || fact.detail);

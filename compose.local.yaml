@@ -1,4 +1,4 @@
-# Runs everything on this computer: app, PostgreSQL, sign-in and, if you want it, a language model.
+# Runs everything on this computer: app, PostgreSQL, context graph, sign-in and, if you want it, a language model.
 # No cloud account, API key or .env file is needed. See docs/wiki/Docker.md.
 #   docker compose -f compose.local.yaml up --build
 name: agentic-ai-advisor-local
@@ -53,6 +53,48 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
+  # Context graph (FalkorDB).
+  graph:
+    image: falkordb/falkordb:6.4.2
+    environment:
+      # Write every change to disk, so that a sudden stop loses at most a second. The image accepts this for Valkey too.
+      REDIS_ARGS: --appendonly yes
+    # The graph browser, and the database for `graphify export falkordb --push`.
+    ports:
+      - "127.0.0.1:${GRAPH_PORT:-3001}:3000"
+      - "127.0.0.1:${FALKORDB_PORT:-6379}:6379"
+    volumes:
+      - graph:/var/lib/falkordb/data
+    healthcheck:
+      # Also creates the graph when it is missing: searching one that does not exist is an error.
+      test: ["CMD-SHELL", "redis-cli GRAPH.QUERY graphify 'RETURN 1' | grep -q 'execution time'"]
+      interval: 5s
+      retries: 20
+
+  # Loads the Agentic AI wiki's Graphify graph the first time, then exits. The app works without it.
+  graph-load:
+    image: python:3.13-slim
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        python - <<'CHECK' && exit 0
+        import os, socket, sys
+        s = socket.create_connection((os.environ["GRAPH_HOST"], 6379), 10)
+        s.sendall(b"EXISTS wiki-graph-loaded\r\n")
+        sys.exit(0 if s.recv(64).startswith(b":1") else 1)
+        CHECK
+        set -e
+        pip install -q --root-user-action=ignore --disable-pip-version-check "graphifyy==0.9.139" falkordb
+        mkdir -p /tmp/graphify-out && cd /tmp
+        python -c 'import os, urllib.request as r; r.urlretrieve(os.environ["GRAPH_URL"], "graphify-out/graph.json")'
+        graphify export falkordb --graph graphify-out/graph.json --push "falkordb://$$GRAPH_HOST:6379"
+        python -c 'import os, falkordb; falkordb.FalkorDB(host=os.environ["GRAPH_HOST"]).connection.set("wiki-graph-loaded", 1)'
+    environment:
+      GRAPH_HOST: graph
+      GRAPH_URL: ${GRAPH_URL:-https://raw.githubusercontent.com/ankurkumarz/agentic-ai-knowledge-base/main/graphify-out/graph.json}
+    depends_on:
+      graph: { condition: service_healthy }
+
   # Sign-in server (Keycloak) in place of Auth0. Accounts stay in the `accounts` volume.
   auth:
     image: keycloak/keycloak:26.4
@@ -99,6 +141,9 @@ services:
       APP_BASE_URL: http://localhost:${APP_PORT:-3000}
       AUTH0_DOMAIN: http://localhost:${AUTH_PORT:-8080}/realms/advisor
       AUTH0_CLIENT_ID: advisor
+      ECG_PROVIDER: falkordb
+      FALKORDB_URL: falkor://graph:6379
+      FALKORDB_GRAPH: graphify
       # Set LOCAL_MODEL to use a local model; see the ollama service.
       AI_PROVIDER: openai
       OPENAI_MODEL_ID: ${LOCAL_MODEL:-}
@@ -110,6 +155,7 @@ services:
       DO_NOT_TRACK: "1"
     depends_on:
       auth: { condition: service_healthy, restart: true }
+      graph: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
 
   # Optional local model: LOCAL_MODEL=qwen3:8b docker compose -f compose.local.yaml --profile ai up --build
@@ -141,4 +187,5 @@ volumes:
   secrets:
   db:
   accounts:
+  graph:
   models:

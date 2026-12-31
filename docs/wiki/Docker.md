@@ -19,9 +19,10 @@ Open <http://localhost:3000>, choose **Create account** and then **Register**. A
 | --- | --- |
 | Auth0 | Keycloak, on port 8080 |
 | Neon | PostgreSQL |
+| Graphify Cloud or Neo4j context graph | FalkorDB, with a browser on port 3001 |
 | Hosted model | None, simulated, or Ollama (below) |
 
-Random passwords and keys are created on first start and kept in a Docker volume. To use other ports, set `APP_PORT` and `AUTH_PORT` before the first start.
+Random passwords and keys are created on first start and kept in a Docker volume. To use other ports, set `APP_PORT`, `AUTH_PORT`, `GRAPH_PORT` and `FALKORDB_PORT` before the first start.
 
 ### AI features
 
@@ -41,6 +42,25 @@ Random passwords and keys are created on first start and kept in a Docker volume
 
 On Windows, put the `LOCAL_MODEL` settings in a `.env` file instead.
 
+### Context graph
+
+VC Advisor searches the `graphify` graph in FalkorDB when it answers, so it needs a model (above). On the first start, `graph-load` fills it with the [Graphify](https://pypi.org/project/graphifyy/) graph of the [Agentic AI knowledge base](https://github.com/ankurkumarz/agentic-ai-knowledge-base): headings, concepts, short explanations and their relationships, not the full text of pages. This is the copy committed to that repository, which can be older than the one in Graphify Cloud. If the download fails, the app still runs and the next start tries again.
+
+To load another graph instead, set `GRAPH_URL` to its `graph.json` before the first start. To load the latest copy, or add a graph to an existing setup:
+
+```bash
+docker compose -f compose.local.yaml exec graph redis-cli DEL wiki-graph-loaded
+docker compose -f compose.local.yaml up graph-load
+```
+
+This updates and adds nodes but does not remove old ones. For a clean copy, run `DEL graphify wiki-graph-loaded` instead.
+
+If you have Graphify installed, you can also push from a folder that contains `graphify-out/`, with `graphify export falkordb --push falkordb://localhost:6379`.
+
+To view or edit the graph, open <http://localhost:3001>, keep the connection details as they are, log in and choose `graphify`. You can add your own nodes with Cypher. The app matches words in a question against the `name`, `title`, `label`, `description`, `summary`, `content` and `rationale` of each node, and shows its `url`, `source` or `source_file` as the reference.
+
+`compose.yaml` does not include FalkorDB. To use one on a server, set the FalkorDB variables in [[Configuration]].
+
 ### What still uses the internet
 
 Nothing the app needs. These are used only if you choose them: hosted models, web search, memory or graph services whose keys you enter in Settings, and VC Advisor's **Search Agentic Knowledge Base** option, which reads public pages from GitHub. That option is on by default; turn it off to stay fully offline.
@@ -48,8 +68,8 @@ Nothing the app needs. These are used only if you choose them: hosted models, we
 ### Stop or reset
 
 ```bash
-docker compose -f compose.local.yaml down      # keeps accounts and workspaces
-docker compose -f compose.local.yaml down -v   # deletes accounts, workspaces, keys and downloaded models
+docker compose -f compose.local.yaml down      # keeps accounts, workspaces and the graph
+docker compose -f compose.local.yaml down -v   # deletes accounts, workspaces, the graph, keys and downloaded models
 ```
 
 Do not expose this setup to a network: it has no HTTPS and anyone who can reach it can register.

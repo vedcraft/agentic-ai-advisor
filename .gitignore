@@ -46,3 +46,8 @@ tmp/
 .auth0-mcp-state.json
 
 .auth0-mcp-writes.log
+
+# Generated Graphify metadata, snapshots and cache
+/graphify-out/**/*.json
+!/graphify-out/graph.json
+/graphify-out/**/*.json.sig

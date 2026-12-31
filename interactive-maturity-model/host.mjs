@@ -1,6 +1,7 @@
 import { maturityChecklist } from './checklists.mjs';
 import { drawParticleRing } from './particles.mjs';
 import { bindChecklist } from './detail.mjs';
+import { bindOverviews } from './overviews.mjs';
 import { createGlobe } from './globe.mjs';
 
 export function showLoading(container) {
@@ -124,7 +125,7 @@ export function mount(element, render, select, rate, onAnswer = null) {
   root.innerHTML = '<style>' + styles + '</style><article></article>';
   const panel = root.querySelector('article');
   const state = {open:false, step:0, review:false};
-  let lastLayer, reopen;
+  let lastLayer, reopen, refreshOverviews;
   let pending;
   function openLayer(index, step, item) {
     state.open=true;
@@ -207,6 +208,7 @@ export function mount(element, render, select, rate, onAnswer = null) {
     });
     reopen=bindChecklist(panel,index,answers,(k,j,value)=>{
       updateMarks(panel.querySelector('.wheel'));
+      refreshOverviews();
       if (onAnswer) {
         lastAnswers=onAnswer(num,k,j,value === 'yes' ? true : value === 'no' ? false : null);
         return;
@@ -264,12 +266,14 @@ export function mount(element, render, select, rate, onAnswer = null) {
       if (lastLayer !== undefined) state.open=true;
     }
     showQuestions(selected);
+    refreshOverviews = bindOverviews(panel, ratings, selected, loadAnswers, openLayer, maturityChecklist, state);
     globe(panel, ratings, selected);
     animatePanel(panel, previous, lastLayer !== selected);
     lastLayer = selected;
     for (const button of panel.querySelectorAll('.choice')) {
       const showPreview = () => {
         clearPreview();
+        if (['heatmap','blueprint'].includes(panel.dataset.mode)) return;
         const level = Number(button.dataset.level);
         if (ratings[selected] === level) return;
         const proposed = ratings.slice();
@@ -425,7 +429,78 @@ footer b{display:inline;color:var(--tone);font:600 23px var(--font-space-grotesk
 .plot{position:relative;background:var(--surface)}
 .scene{position:absolute;inset:0;background:var(--surface)}
 .scene canvas{width:100%;height:100%;touch-action:none;cursor:grab}
-[data-mode=globe] .wheel,[data-mode=wheel] .scene{display:none}
+article:not([data-mode=wheel]) .wheel,article:not([data-mode=globe]) .scene,.matrix,.blueprint{display:none}
+article[data-mode=heatmap]:not(.expanded) .matrix,article[data-mode=blueprint]:not(.expanded) .blueprint{display:block}
+.matrix,.blueprint{width:100%;min-width:0;padding:76px 16px 16px;font-size:12px}
+.matrix p,.blueprint p{color:var(--secondary);margin:12px 0}
+.grid{display:grid;grid-template-columns:1.65fr repeat(4,1fr);gap:5px;align-items:center}
+.grid span,.cell,.drill button{text-align:center;font-variant-numeric:tabular-nums}
+.grid em,.drill span{display:block;font:500 11px var(--font-inter,system-ui),sans-serif}
+.grid button,.drill button,.evidence button{border-radius:7px;padding:8px 4px}
+.grid button:hover,.evidence button:hover,.drill button:hover{color:var(--blue);background-color:var(--tint)}
+.lenses,.heat-key{display:flex;align-items:center;gap:4px}
+.lenses button{border:1px solid var(--edge);border-radius:8px;padding:6px 9px}
+.lenses button[aria-pressed=true]{background:var(--blue);color:var(--contrast)}
+.lenses .next-gap{margin-left:auto;color:var(--blue)}
+.lenses button:hover{border-color:var(--blue)}
+.heat-key{justify-content:space-between;color:var(--secondary);margin:6px 0 14px;font-size:11px}
+.progress-line{background:var(--tint);height:4px;border-radius:4px;margin-top:12px;overflow:hidden}
+.progress-line span{display:block;background:linear-gradient(90deg,var(--blue),var(--yes));height:100%}
+.grid .cell{background:var(--card);transition:background .2s,transform .18s,box-shadow .18s}
+.grid .rated{background:color-mix(in srgb,var(--blue) var(--depth),var(--surface))}
+.grid .current{box-shadow:inset 0 -3px var(--blue)}
+.by-evidence .cell{background:color-mix(in srgb,var(--yes) var(--fill),var(--card));box-shadow:none}
+.grid .axis{color:var(--blue);font-weight:650;background:var(--tint);border-radius:6px}
+.grid .cell.cross{box-shadow:inset 0 0 0 1px var(--blue)}
+.grid .cell span{display:flex;justify-content:center;gap:clamp(1px,.3cqw,4px)}
+.cell i{display:grid;place-items:center;width:15px;height:16px;border-radius:5px;color:var(--secondary);font:600 12px/1 system-ui}
+.cell [data-result=yes]{background:var(--positive);color:var(--yes)}
+.cell [data-result=no]{background:var(--negative);color:var(--no)}
+@media(prefers-reduced-motion:no-preference){
+  .matrix .cell{animation:revealMap .28s var(--delay) backwards}
+  .progress-line span{transition:width .35s}
+}
+.grid .examined,.grid .cell:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.evidence,.drill{padding:12px;border:1px solid var(--edge);border-radius:12px}
+.evidence small,.drill small{display:block;margin-bottom:6px;grid-column:1/-1}
+.evidence button{margin:3px;background:var(--card);padding:6px 10px}
+.evidence [data-result=yes]{color:var(--yes);background:var(--positive)}
+.evidence [data-result=no]{color:var(--no);background:var(--negative)}
+.blocks{display:grid;position:relative;grid-template-columns:repeat(6,1fr);grid-auto-rows:106px;background:radial-gradient(var(--edge) .8px,transparent 1px) 0 0/12px 12px}
+.blocks svg{position:absolute;width:100%;height:100%;pointer-events:none;stroke:var(--edge);stroke-width:1.5}
+.blocks .flow{stroke:var(--blue);stroke-width:2;stroke-dasharray:6 4}
+.blocks button{position:relative;min-width:0;margin:10px 7px;padding:8px;border:1px solid var(--edge);border-radius:10px;background:var(--surface);font-weight:600;transition:transform .2s,background .2s;overflow-wrap:anywhere}
+.blocks span{display:block;font:500 11px var(--font-jetbrains-mono,monospace);margin-bottom:5px;color:var(--secondary)}
+.blocks i{display:block;height:4px;border-radius:3px;margin-top:8px;background:linear-gradient(to right,var(--blue) var(--rating),var(--tint) var(--rating))}
+.blocks .distant{color:var(--secondary);background:var(--card)}
+.blocks button:hover,.blocks [aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--surface));box-shadow:0 3px 12px #2454ff20}
+.drill{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.drill button{background:var(--card);font-weight:600}
+.drill span{margin-top:6px;color:var(--secondary)}
+@media(prefers-reduced-motion:no-preference){
+  .blocks .flow{animation:trace 1s linear infinite}
+  .blocks button:hover,.grid .cell:hover{transform:translateY(-2px)}
+  .matrix,.blueprint,.drill button{animation:revealMap .25s ease-out}
+}
+@keyframes trace{to{stroke-dashoffset:-20}}
+@keyframes revealMap{from{opacity:0;transform:translateY(6px)}}
+@container(max-width:960px){
+  .plot .modes button{padding:7px 8px}
+  .grid em{display:none}
+  .grid .cell{padding-inline:1px}
+  .cell i{min-width:0;font-size:10px}
+  .lenses button{padding:6px 5px}
+  .matrix,.blueprint{padding-inline:8px;font-size:11px}
+  .grid{gap:4px;grid-template-columns:2fr repeat(4,1fr)}
+  .blocks button{margin:10px 4px;padding:5px}
+  .drill{grid-template-columns:repeat(2,1fr)}
+  .plot .readout{top:66px}
+}
+@container(max-width:370px){
+  .plot .modes{left:5px;right:5px;justify-content:space-between}
+  .plot .modes button{padding:7px 4px;font-size:11px}
+  .grid button{overflow-wrap:anywhere}
+}
 .modes,.flight{display:flex;gap:3px;background:var(--glass);border:1px solid var(--edge);padding:4px;border-radius:12px;position:absolute;z-index:1;backdrop-filter:blur(12px)}
 .modes{top:16px;left:16px}
 .flight{bottom:16px;right:16px}
@@ -526,7 +601,7 @@ footer b{display:inline;color:var(--tone);font:600 23px var(--font-space-grotesk
 .mark[data-status=no] circle{fill:#ff9185;stroke:#321623}
 .mark polyline{fill:none;stroke:#071728;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mark:hover circle{stroke:var(--text);stroke-width:2}
-@container(max-width:730px){
+@container(max-width:1050px){
 [data-mode=wheel]:not(.expanded) .wheel-key{top:65px;left:16px;right:auto}
 [data-mode=wheel] .wheel{margin-top:86px}
 }

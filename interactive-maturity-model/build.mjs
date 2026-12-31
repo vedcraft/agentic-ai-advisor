@@ -25,6 +25,7 @@ const initial = [3,2,2,2,2,2,2,2,2,2,2];
 const host = readFileSync('host.mjs','utf8')
   .replace("import { maturityChecklist } from './checklists.mjs';", () => readFileSync('checklists.mjs','utf8'))
   .replace("import { drawParticleRing } from './particles.mjs';", () => readFileSync('particles.mjs','utf8'))
+  .replace("import { bindOverviews } from './overviews.mjs';", () => readFileSync('overviews.mjs','utf8'))
   .replace("import { createGlobe } from './globe.mjs';", () => readFileSync('globe.mjs','utf8'))
   .replace("import { bindChecklist } from './detail.mjs';", () => readFileSync('detail.mjs','utf8'))
   .replace("import { scoreGroups } from './scoring.mjs';", () => readFileSync('scoring.mjs','utf8'))

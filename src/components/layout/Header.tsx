@@ -3,6 +3,7 @@
 'use client';
 
 import Link from 'next/link';
+import { WorkspaceSaveStatus } from './WorkspacePersistence';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { INDUSTRY_PRESETS, LAYERS, ADRS } from '@/data';
 import { calculatePortfolioMetrics, calculateReadiness, calculateStackMix, formatCurrency } from '@/services/calculations';
@@ -33,11 +34,12 @@ export function Header() {
     <header className="flex-none border-b border-[var(--color-border)] bg-[var(--color-background)] px-4 sm:px-[30px] pt-[15px]">
       <div className="flex flex-col sm:flex-row items-start justify-between gap-4 sm:gap-6">
         <div className="min-w-0 w-full sm:w-auto">
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-block h-[9px] w-[9px] rounded-[2px] bg-[var(--color-signal)]" />
             <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">
               Vedcraft · Agentic AI Advisor
             </span>
+            <WorkspaceSaveStatus />
           </div>
           <div className="mt-[7px] flex flex-wrap items-baseline gap-[11px]">
             <h1 className="font-[family-name:var(--font-heading)] text-[19px] sm:text-[21px] font-semibold text-[var(--color-text-primary)]">

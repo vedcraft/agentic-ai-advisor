@@ -85,7 +85,6 @@ createView(Uint8Array.from(atob('${bytes.toString('base64')}'), c => c.charCodeA
   }, level => {
     ratings[selected] = level;
     update(ratings, selected);
-    try { localStorage.setItem(key, JSON.stringify(ratings)); } catch {}
   });
   const layer = Number(location.hash.slice(7));
   const expand = location.hash.startsWith('#layer-') && Number.isInteger(layer) && layer >= 1 && layer <= ratings.length;

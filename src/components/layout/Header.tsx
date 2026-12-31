@@ -19,6 +19,9 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'summary', label: 'Exec summary' },
 ];
 
+// Phones show the label and figure on one line and leave the explanation to the tab itself.
+const FIGURES = 'max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3';
+
 export function Header() {
   const { activeTab, setTab, editInputs, startJourney, orgName, industry, currency, assumptions, maturityLevels, stackChoices, extraFrameworks, planIncluded, adrChoices, useCases, showTechnicalDetails, toggleTechnicalDetails } = useAdvisorStore();
   
@@ -31,23 +34,25 @@ export function Header() {
   const showPortfolio = activeTab === 'case' || activeTab === 'summary';
 
   return (
-    <header className="flex-none border-b border-[var(--color-border)] bg-[var(--color-background)] px-4 sm:px-[30px] pt-[15px]">
-      <div className="flex flex-col sm:flex-row items-start justify-between gap-4 sm:gap-6">
-        <div className="min-w-0 w-full sm:w-auto">
+    // Below md the header box dissolves, so the tab bar can stay pinned while the rest scrolls away.
+    <header className="max-md:contents md:flex-none md:border-b md:border-[var(--color-border)] md:bg-[var(--color-background)] md:px-[30px] md:pt-[15px]">
+      <div className="max-md:px-4 max-md:pt-3 flex flex-col sm:flex-row items-start justify-between gap-2 sm:gap-6">
+        <div className="min-w-0 w-full sm:w-auto max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-between max-sm:gap-x-3 max-sm:gap-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-block h-[9px] w-[9px] rounded-[2px] bg-[var(--color-signal)]" />
-            <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">
+            <span className="hidden sm:inline-block h-[9px] w-[9px] rounded-[2px] bg-[var(--color-signal)]" />
+            <span className="hidden sm:inline font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">
               Vedcraft · Agentic AI Advisor
             </span>
             <WorkspaceSaveStatus />
           </div>
-          <div className="mt-[7px] flex flex-wrap items-baseline gap-[11px]">
-            <h1 className="font-[family-name:var(--font-heading)] text-[19px] sm:text-[21px] font-semibold text-[var(--color-text-primary)]">
+          <div className="max-sm:contents sm:mt-[7px] sm:flex sm:flex-wrap sm:items-baseline sm:gap-[11px]">
+            <h1 className="max-sm:-order-1 max-sm:min-w-[35%] max-sm:flex-1 max-sm:truncate font-[family-name:var(--font-heading)] text-[19px] sm:text-[21px] font-semibold text-[var(--color-text-primary)]">
               {orgName}
             </h1>
-            <span className="font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.06em] text-[var(--color-text-label)]">
+            <span className="max-sm:hidden font-[family-name:var(--font-mono)] text-[10.5px] uppercase tracking-[0.06em] text-[var(--color-text-label)]">
               {tagline}
             </span>
+            <div className="flex w-full gap-2 overflow-x-auto [scrollbar-width:none] sm:contents [&::-webkit-scrollbar]:hidden [&>*]:flex-none max-sm:[&>*]:py-2">
             <button
               type="button"
               onClick={editInputs}
@@ -65,32 +70,33 @@ export function Header() {
             >
               Guided steps
             </button>
+            </div>
           </div>
         </div>
 
         <div className="flex-none w-full sm:w-auto pt-0.5 text-left sm:text-right">
           {showPortfolio && (
-            <div>
+            <div className={FIGURES}>
               <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-text-label)]">
                 Portfolio impact · {planCount} in plan
               </div>
-              <div className="mt-[5px] flex items-baseline justify-start sm:justify-end gap-2">
+              <div className="sm:mt-[5px] flex items-baseline justify-start sm:justify-end gap-2">
                 <span className="font-[family-name:var(--font-heading)] text-[19px] font-semibold text-[var(--color-primary)]">
                   {formatCurrency(portfolio.totalAnnual, currency)}
                 </span>
                 <span className="text-[11px] text-[var(--color-text-dim)]">annual benefit</span>
               </div>
-              <div className="mt-[3px] text-[10.5px] text-[var(--color-text-dim)]">
+              <div className="max-sm:hidden mt-[3px] text-[10.5px] text-[var(--color-text-dim)]">
                 Payback {portfolio.blendedPayback} · NPV {formatCurrency(portfolio.totalNpv, currency)} · ROI {portfolio.totalRoi}
               </div>
             </div>
           )}
           {activeTab === 'assess' && (
-            <div>
+            <div className={FIGURES}>
               <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-text-label)]">
                 Overall readiness
               </div>
-              <div className="mt-1.5 flex items-center justify-start sm:justify-end gap-2.5">
+              <div className="sm:mt-1.5 flex items-center justify-start sm:justify-end gap-2.5">
                 <div className="h-2 w-[148px] overflow-hidden rounded-full bg-[var(--color-border-light)]">
                   <div
                     className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-300"
@@ -101,15 +107,15 @@ export function Header() {
                   {readiness.pct}%
                 </span>
               </div>
-              <div className="mt-1 text-[10.5px] text-[var(--color-text-dim)]">{readiness.label}</div>
+              <div className="max-sm:hidden mt-1 text-[10.5px] text-[var(--color-text-dim)]">{readiness.label}</div>
             </div>
           )}
           {activeTab === 'stack' && (
-            <div>
+            <div className={FIGURES}>
               <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-text-label)]">
                 Selected stack mix
               </div>
-              <div className="mt-1.5 flex items-center justify-start sm:justify-end gap-[7px] font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--color-text-primary)]">
+              <div className="sm:mt-1.5 flex items-center justify-start sm:justify-end gap-[7px] font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--color-text-primary)]">
                 <span>Azure {stackMix.azure}</span>
                 <span className="text-[var(--color-text-muted)]">/</span>
                 <span>AWS {stackMix.aws}</span>
@@ -122,7 +128,7 @@ export function Header() {
                   </>
                 )}
               </div>
-              <div className="mt-1 text-[10.5px] text-[var(--color-text-dim)]">{stackMix.note}</div>
+              <div className="max-sm:hidden mt-1 text-[10.5px] text-[var(--color-text-dim)]">{stackMix.note}</div>
             </div>
           )}
           {activeTab === 'adr' && (() => {
@@ -130,18 +136,18 @@ export function Header() {
             const highImpact = ADRS.filter((a) => a.impact === 'High').length;
             const domains = [...new Set(ADRS.map((a) => a.domain))];
             return (
-              <div>
+              <div className={FIGURES}>
                 <div className="font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-text-label)]">
                   Architecture decisions
                 </div>
-                <div className="mt-1.5 flex items-center justify-start sm:justify-end gap-[7px] font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--color-text-primary)]">
+                <div className="sm:mt-1.5 flex items-center justify-start sm:justify-end gap-[7px] font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--color-text-primary)]">
                   <span>{decided} ADRs</span>
                   <span className="text-[var(--color-text-muted)]">/</span>
                   <span>{highImpact} high-impact</span>
                   <span className="text-[var(--color-text-muted)]">/</span>
                   <span>{domains.length} domains</span>
                 </div>
-                <div className="mt-1 text-[10.5px] text-[var(--color-text-dim)]">
+                <div className="max-sm:hidden mt-1 text-[10.5px] text-[var(--color-text-dim)]">
                   {domains.join(' · ')}
                 </div>
               </div>
@@ -150,14 +156,15 @@ export function Header() {
         </div>
       </div>
 
-      <div className="relative mt-3.5 -mx-4 sm:mx-0">
-        <div className="flex items-center gap-[22px] sm:gap-0 overflow-x-auto px-4 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div data-pinned-bar="" className="mt-1 md:mt-3.5 max-md:sticky max-md:top-0 max-md:z-20 max-md:border-b max-md:border-[var(--color-border)] max-md:bg-[var(--color-background)] md:relative">
+        <div data-pinned-strip="" className="flex items-center gap-[22px] md:gap-0 overflow-x-auto px-4 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setTab(tab.id)}
-              className={`flex-none sm:mr-[30px] border-0 border-b-[3px] bg-transparent px-0 py-[11px] font-[family-name:var(--font-heading)] text-sm font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+              aria-current={activeTab === tab.id ? 'page' : undefined}
+              className={`flex-none md:mr-[30px] border-0 border-b-[3px] bg-transparent px-0 py-[11px] font-[family-name:var(--font-heading)] text-sm font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'border-[var(--color-primary)] text-[var(--color-text-primary)]'
                   : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
@@ -167,7 +174,7 @@ export function Header() {
             </button>
           ))}
         </div>
-        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--color-background)] to-transparent sm:hidden" />
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--color-background)] to-transparent md:hidden" />
       </div>
     </header>
   );

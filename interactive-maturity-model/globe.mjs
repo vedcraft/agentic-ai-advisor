@@ -5,6 +5,7 @@ export function createGlobe(select, element) {
   const clamp = n => Math.max(0, Math.min(1, n));
   const ease = t => t*t*(3-2*t);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse = matchMedia('(pointer: coarse)');
   let seed = 89;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const stars = Array.from({length: 840}, () => [random(),random(),random()]);
@@ -52,12 +53,18 @@ export function createGlobe(select, element) {
     panel.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     panel.querySelector('[data-action=zoom]').textContent = focused ? 'Overview' : 'Focus layer';
     panel.querySelector('[data-action=pause]').textContent = paused ? 'Play' : 'Pause';
-    panel.querySelector('.hint').textContent = focused ? 'Column height shows the selected rating' : 'Drag to rotate · Select a node to explore';
+    panel.querySelector('.hint').textContent = focused ? 'Column height shows the selected rating' : coarse.matches ? 'Swipe sideways to rotate · Tap a number' : 'Drag to rotate · Select a node to explore';
     schedule();
   }
   function hit(event) {
     const rect = canvas.getBoundingClientRect();
-    return nodes.findIndex(n => n.visible && Math.hypot(event.clientX-rect.left-n.sx,event.clientY-rect.top-n.sy)<21);
+    // Fingers are less precise than a pointer, so touch takes the nearest node in a wider radius.
+    let nearest=-1, reach=event.pointerType==='touch' ? 32 : 21;
+    nodes.forEach((n,i) => {
+      const distance=Math.hypot(event.clientX-rect.left-n.sx,event.clientY-rect.top-n.sy);
+      if (n.visible && distance<reach) { nearest=i; reach=distance; }
+    });
+    return nearest;
   }
   const resize = new ResizeObserver(schedule);
   let dark=false, mono='monospace', body='system-ui';
@@ -106,19 +113,21 @@ export function createGlobe(select, element) {
     };
     canvas.onpointermove=e=>{
       if (drag) {
-        if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4) return;
+        if (!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<(e.pointerType==='touch' ? 8 : 4)) return;
         if (focused) { focused=false; controls(); }
         drag.moved=true;
         travel=null;
         yaw=drag.yaw-(e.clientX-drag.x)*.006;
         pitch=Math.min(1.4,Math.max(-1.4,drag.pitch+(e.clientY-drag.y)*.006));
       }
-      hover=hit(e);
+      // A finger has no hover: a tap would otherwise leave the globe stopped.
+      hover=e.pointerType==='touch' ? -1 : hit(e);
       canvas.style.cursor=drag?'grabbing':hover>=0?'pointer':'grab';
       schedule();
     };
     canvas.onpointerleave=()=>{hover=-1; schedule();};
-    canvas.onpointercancel=()=>{drag=null;};
+    // The browser cancels the pointer when a vertical swipe becomes a page scroll.
+    canvas.onpointercancel=()=>{drag=null; hover=-1; schedule();};
     canvas.onpointerup=e=>{
       const i=hit(e);
       if (drag && !drag.moved && i>=0) {

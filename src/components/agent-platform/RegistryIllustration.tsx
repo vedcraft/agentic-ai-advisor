@@ -3,7 +3,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
@@ -107,8 +107,8 @@ const registryTabs: { kind: RegistryKind | 'prompts'; label: string; number: str
 ];
 
 export function RegistryTabs({ kind }: { kind: RegistryKind | 'prompts' }) {
-  return <nav aria-label="Registry views" className="mt-7 flex gap-6 overflow-x-auto">
-    {registryTabs.map((tab) => <Link key={tab.kind} href={`/agent-platform/registry/${tab.kind}`} aria-current={tab.kind === kind ? 'page' : undefined} className={cn('whitespace-nowrap border-b-2 px-1 pb-3 text-[12px] font-semibold transition', tab.kind === kind ? 'border-[var(--color-primary)] text-[var(--color-primary)]' : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]')}><span className="mr-2 font-[family-name:var(--font-mono)] text-[10px]">{tab.number}</span>{tab.label}</Link>)}
+  return <nav aria-label="Registry views" className="mt-7 flex gap-3 overflow-x-auto sm:gap-6">
+    {registryTabs.map((tab) => <Link key={tab.kind} href={`/agent-platform/registry/${tab.kind}`} aria-current={tab.kind === kind ? 'page' : undefined} className={cn('whitespace-nowrap border-b-2 px-1 pb-3 text-[12px] font-semibold transition', tab.kind === kind ? 'border-[var(--color-primary)] text-[var(--color-primary)]' : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]')}><span className="mr-2 font-[family-name:var(--font-mono)] text-[10px] max-sm:hidden">{tab.number}</span>{tab.label}</Link>)}
   </nav>;
 }
 
@@ -124,6 +124,12 @@ export function RegistryIllustration({ kind }: { kind: RegistryKind }) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [selectedName, setSelectedName] = useState(config.items[0].name);
+  const record = useRef<HTMLDivElement>(null);
+  const openRecord = (name: string) => {
+    setSelectedName(name);
+    // In the stacked layout the record sits below the list, where the change would go unseen.
+    if ((record.current?.getBoundingClientRect().top ?? 0) > window.innerHeight * 0.6) record.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const statuses = useMemo(() => [...new Set(config.items.map((item) => item.status))], [config]);
   const items = useMemo(() => config.items.filter((item) => {
     const matchesQuery = `${item.name} ${item.description} ${item.owner}`.toLowerCase().includes(query.toLowerCase());
@@ -180,17 +186,17 @@ export function RegistryIllustration({ kind }: { kind: RegistryKind }) {
                 </select>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-left text-[11px]">
+                <table className="stacked-table w-full min-w-[640px] border-collapse text-left text-[11px]">
                   <thead className="bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)]">
                     <tr><th scope="col" className="px-5 py-3 font-semibold">Name / purpose</th><th scope="col" className="px-3 py-3 font-semibold">Owner</th><th scope="col" className="px-3 py-3 font-semibold">{config.columns[0]}</th><th scope="col" className="px-3 py-3 font-semibold">{config.columns[1]}</th><th scope="col" className="px-5 py-3 text-right font-semibold">{config.columns[2]}</th></tr>
                   </thead>
                   <tbody>
                     {items.map((item) => <tr key={item.name} className={cn('border-t border-[var(--color-border-light)] transition hover:bg-[var(--color-primary-bg)]', selected?.name === item.name && 'bg-[var(--color-primary-bg)]')}>
-                      <td className="px-5 py-3"><button type="button" onClick={() => setSelectedName(item.name)} aria-pressed={selected?.name === item.name} className="max-w-[280px] text-left"><span className="block font-semibold text-[var(--color-primary)] hover:underline">{item.name}</span><span className="mt-1 block truncate text-[10px] text-[var(--color-text-secondary)]">{item.description}</span></button></td>
-                      <td className="whitespace-nowrap px-3 py-3 text-[var(--color-text-primary)]">{item.owner}</td>
-                      <td className="px-3 py-3"><span className={cn('inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold', statusTone(item.status))}>{item.status}</span></td>
-                      <td className="whitespace-nowrap px-3 py-3 text-[var(--color-text-secondary)]">{item.meta}</td>
-                      <td className="whitespace-nowrap px-5 py-3 text-right font-[family-name:var(--font-mono)] font-semibold">{item.scope}</td>
+                      <td data-wide="" className="px-5 py-3"><button type="button" onClick={() => openRecord(item.name)} aria-pressed={selected?.name === item.name} className="max-w-[280px] text-left max-md:w-full max-md:max-w-none"><span className="block font-semibold text-[var(--color-primary)] hover:underline">{item.name}</span><span className="mt-1 block md:truncate text-[10px] text-[var(--color-text-secondary)]">{item.description}</span></button></td>
+                      <td data-label="Owner" className="whitespace-nowrap px-3 py-3 text-[var(--color-text-primary)]">{item.owner}</td>
+                      <td data-label={config.columns[0]} className="px-3 py-3"><span className={cn('inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold', statusTone(item.status))}>{item.status}</span></td>
+                      <td data-label={config.columns[1]} className="whitespace-nowrap px-3 py-3 text-[var(--color-text-secondary)]">{item.meta}</td>
+                      <td data-label={config.columns[2]} className="whitespace-nowrap px-5 py-3 text-right font-[family-name:var(--font-mono)] font-semibold">{item.scope}</td>
                     </tr>)}
                   </tbody>
                 </table>
@@ -200,7 +206,7 @@ export function RegistryIllustration({ kind }: { kind: RegistryKind }) {
             </CardContent>
           </Card>
 
-          <div className="space-y-5">
+          <div ref={record} className="scroll-mt-20 space-y-5">
             <Card className="gap-0 border-[var(--color-border)] bg-white py-0 shadow-[0_5px_22px_rgba(20,20,20,0.04)]">
               <CardHeader className="border-b border-[var(--color-border)] px-5 py-5"><CardTitle className="text-[16px]">{selected ? selected.name : 'Record details'}</CardTitle></CardHeader>
               <CardContent className="px-5 py-5">

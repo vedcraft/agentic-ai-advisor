@@ -69,7 +69,7 @@ export function ExecSummary() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto min-h-0 bg-[var(--color-surface-alt)]">
+    <div className="max-md:pb-20 md:min-h-0 md:flex-1 md:overflow-y-auto bg-[var(--color-surface-alt)]">
       <div data-print-area="" className="max-w-[1000px] mx-auto p-3 sm:p-[30px_36px_60px]">
         <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-[18px] shadow-[0_6px_30px_rgba(0,0,0,0.05)] overflow-hidden">
 

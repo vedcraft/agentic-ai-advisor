@@ -47,7 +47,7 @@ function DecisionTable({ rows, onOpen }: {
 }) {
   return (
     <div className="overflow-x-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-card)]">
-      <table className="w-full min-w-[820px] border-collapse">
+      <table className="stacked-table w-full min-w-[820px] border-collapse">
         <thead>
           <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-alt)] text-left">
             {['ADR', 'Decision', 'Domain', 'Impact', 'Selected option', 'Status', ''].map((heading) => (
@@ -63,12 +63,12 @@ function DecisionTable({ rows, onOpen }: {
             return (
               <tr key={row.num} className="border-b border-[var(--color-border-light)] last:border-b-0 hover:bg-[var(--color-surface-alt)]">
                 <td className="px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[10px] font-bold text-[var(--color-primary)]">ADR-{row.num}</td>
-                <td className="max-w-[250px] px-3 py-3 align-top font-[family-name:var(--font-heading)] text-[12px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">{row.title}</td>
-                <td className="px-3 py-3 align-top text-[10.5px] leading-[1.35] text-[var(--color-text-dim)]">{row.domain}</td>
-                <td className="px-3 py-3 align-top">
+                <td data-wide="" className="max-w-[250px] px-3 py-3 align-top font-[family-name:var(--font-heading)] text-[12px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">{row.title}</td>
+                <td data-label="Domain" className="px-3 py-3 align-top text-[10.5px] leading-[1.35] text-[var(--color-text-dim)]">{row.domain}</td>
+                <td data-label="Impact" className="px-3 py-3 align-top">
                   <Pill className={`${impact.text} ${impact.bg} ${impact.border}`}>{row.impact}</Pill>
                 </td>
-                <td className="max-w-[220px] px-3 py-3 align-top text-[11px] leading-[1.4] text-[var(--color-text-secondary)]">
+                <td data-wide="" data-label="Selected option" className="max-w-[220px] px-3 py-3 align-top text-[11px] leading-[1.4] text-[var(--color-text-secondary)]">
                   {row.choiceName}
                   {row.effort ? (
                     <span className="mt-1 block font-[family-name:var(--font-mono)] text-[8px] uppercase tracking-[0.05em] text-[var(--color-text-muted)]">{row.effort} effort</span>

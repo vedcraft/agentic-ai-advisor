@@ -205,6 +205,26 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
 
+/* Below md a wide table becomes a list of cards, so no column or action hides off-screen.
+   Cells take half a row, or all of it with data-wide. data-label repeats the column heading. */
+@media (width < 48rem) {
+  .stacked-table { display: block; min-width: 0; }
+  .stacked-table thead { display: none; }
+  .stacked-table tbody { display: block; }
+  .stacked-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 16px; }
+  .stacked-table td { padding: 0; max-width: none; text-align: left; white-space: normal; font-size: 13px; }
+  .stacked-table td[data-wide] { grid-column: 1 / -1; font-size: 15px; }
+  .stacked-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font: 500 11px/1.4 var(--font-body, system-ui), sans-serif;
+    color: var(--color-text-muted);
+  }
+  .stacked-table td[data-wide][data-label] { font-size: 13px; }
+  .stacked-table td button { min-height: 40px; }
+}
+
 @media print {
   body * { visibility: hidden; }
   [data-print-area], [data-print-area] * { visibility: visible; }

@@ -328,8 +328,11 @@ export function mount(element, render, select, rate, onAnswer = null) {
         preview.replaceWith(wheel);
         animateWheel(wheel, preview);
       };
-      button.onmouseenter = showPreview;
-      button.onmouseleave = clearPreview;
+      // iOS drops the first tap when an emulated hover changes the page.
+      if (matchMedia('(hover: hover)').matches) {
+        button.onmouseenter = showPreview;
+        button.onmouseleave = clearPreview;
+      }
       button.onfocus = showPreview;
       button.onblur = clearPreview;
     }
@@ -466,7 +469,7 @@ footer b{display:inline;color:var(--tone);font:600 23px var(--font-space-grotesk
 
 .plot{position:relative;background:var(--surface)}
 .scene{position:absolute;inset:0;background:var(--surface)}
-.scene canvas{width:100%;height:100%;touch-action:none;cursor:grab}
+.scene canvas{width:100%;height:100%;touch-action:pan-y;cursor:grab}
 article:not([data-mode=wheel]) .wheel,article:not([data-mode=globe]) .scene,.matrix,.blueprint{display:none}
 article[data-mode=heatmap]:not(.expanded) .matrix,article[data-mode=blueprint]:not(.expanded) .blueprint{display:block}
 .matrix,.blueprint{width:100%;min-width:0;padding:76px 16px 16px;font-size:12px}
@@ -642,5 +645,54 @@ article[data-mode=heatmap]:not(.expanded) .matrix,article[data-mode=blueprint]:n
 @container(max-width:1050px){
 [data-mode=wheel]:not(.expanded) .wheel-key{top:65px;left:16px;right:auto}
 [data-mode=wheel] .wheel{margin-top:86px}
+}
+
+/* Phones: finger-sized controls, legible labels and a cropped layer map. */
+@container(max-width:560px){
+aside,.question{scroll-margin-top:60px}
+header{padding:12px 14px;gap:8px 12px}
+header{flex-wrap:nowrap}
+header>div:not(.stats){flex:1;min-width:0}
+.logo,header small:not(.stats small),.stats div:not(:last-child){display:none}
+.stats{width:auto}
+h2{font-size:18px;margin:0}
+b{font-size:21px}
+.plot .modes{top:10px;left:10px;right:10px}
+.plot .modes button{flex:1;min-height:40px;padding:6px 2px;text-align:center;font-size:13px}
+.plot .readout{top:68px;right:14px}
+.flight button{min-height:40px}
+.hint{display:block;left:14px;bottom:17px;max-width:135px;line-height:1.35}
+.expanded .hint{display:none}
+[data-mode=globe] .plot{min-height:clamp(430px,125cqw,560px)}
+.scene canvas{height:calc(100% - 50px);margin-top:30px}
+[data-mode=wheel]:not(.expanded) .wheel-key{top:66px;left:14px}
+.wheel .sector text{font-size:19px}
+.wheel .domain text{font-size:21px}
+.wheel text{font-size:16px}
+.wheel .score{font-size:64px}
+.matrix,.blueprint{padding-top:68px}
+.lenses{flex-wrap:wrap}
+.lenses button{min-height:40px;padding:6px 12px}
+.lenses .next-gap{margin-left:0}
+.grid button{min-height:44px;font-size:12px}
+.evidence button,.confirmed button{min-height:40px}
+.drill button{min-height:48px}
+nav button{width:44px;height:44px}
+.question{display:block;font-size:14px}
+.question .answers{margin-top:10px}
+.answers button{flex:1;min-height:44px;text-align:center;font-size:14px}
+.steps button{min-height:48px}
+.advance,.review{min-height:46px}
+.back{min-height:44px}
+.choice{font-size:13px}
+.return{min-height:40px}
+.expanded .plot{min-height:clamp(330px,112cqw,520px)}
+.detail{overflow:hidden}
+.detail svg{width:164%;margin-left:-32%}
+.leaf text{display:none}
+.leaf rect{opacity:0}
+.level-name{transform:translateY(-14px)}
+.detail text{font-size:18px}
+.legend{bottom:8px;font-size:12px}
 }
 `;

@@ -31,7 +31,7 @@ function BusinessCaseTable({
 }) {
   return (
     <div className="overflow-x-auto rounded-[12px] border border-[var(--color-border)] bg-white">
-      <table className="w-full min-w-[980px] border-collapse">
+      <table className="stacked-table w-full min-w-[980px] border-collapse">
         <thead>
           <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-alt)] text-left">
             {['Case', 'Business case', 'Area', 'Annual benefit', '3-year NPV', 'Payback', 'Plan', ''].map((heading) => (
@@ -47,22 +47,22 @@ function BusinessCaseTable({
               <td className="px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[10px] font-bold text-[var(--color-primary)]">
                 {row.num}
               </td>
-              <td className="max-w-[250px] px-3 py-3 align-top font-[family-name:var(--font-heading)] text-[12px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
+              <td data-wide="" className="max-w-[250px] px-3 py-3 align-top font-[family-name:var(--font-heading)] text-[12px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
                 {row.title}
               </td>
-              <td className="max-w-[170px] px-3 py-3 align-top text-[10.5px] leading-[1.35] text-[var(--color-text-dim)]">
+              <td data-label="Area" className="max-w-[170px] px-3 py-3 align-top text-[10.5px] leading-[1.35] text-[var(--color-text-dim)]">
                 <span className="block">{row.department}</span>
                 <span className="mt-1 block font-[family-name:var(--font-mono)] text-[8px] uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
                   {row.valueArea}
                 </span>
               </td>
-              <td className="whitespace-nowrap px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[11px] font-bold text-[var(--color-text-primary)]">
+              <td className="whitespace-nowrap px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[11px] font-bold text-[var(--color-text-primary)]" data-label="Annual benefit">
                 {formatCurrency(row.annualBenefit, currency)}
               </td>
-              <td className="whitespace-nowrap px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[11px] font-bold text-[var(--color-text-primary)]">
+              <td className="whitespace-nowrap px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[11px] font-bold text-[var(--color-text-primary)]" data-label="3-year NPV">
                 {formatCurrency(row.threeYearNpv, currency)}
               </td>
-              <td className="whitespace-nowrap px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[10.5px] text-[var(--color-text-secondary)]">
+              <td className="whitespace-nowrap px-3 py-3 align-top font-[family-name:var(--font-mono)] text-[10.5px] text-[var(--color-text-secondary)]" data-label="Payback">
                 {row.paybackMonths.toFixed(1)} mo
               </td>
               <td className="px-3 py-3 align-top">

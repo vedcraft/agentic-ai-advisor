@@ -2,7 +2,9 @@
 // Decides what /workspace shows: guided journey, intake, or the tabbed workspace. Register new tabs here.
 'use client';
 
+import { useRef } from 'react';
 import type { TabId } from '@/types';
+import { usePinnedPage } from '@/lib/pinned-page';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { Header } from './Header';
 import { AssumptionsStrip } from './AssumptionsStrip';
@@ -28,6 +30,8 @@ export function AdvisorShell({ initialTab, startUseCaseJourney = false }: { init
   const isSummary = activeTab === 'summary';
   const isAdr = activeTab === 'adr';
   const isCase = activeTab === 'case';
+  const page = useRef<HTMLDivElement>(null);
+  usePinnedPage(page, activeTab);
 
   if (!journeyHydrated) return <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><div className="flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-[var(--color-background)]" aria-busy="true"><span className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-text-label)]">Loading advisor</span></div></>;
   if (journeyMode === 'guided') return <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><GuidedJourney /><AdvisorCopilot /></>;
@@ -41,25 +45,26 @@ export function AdvisorShell({ initialTab, startUseCaseJourney = false }: { init
   }
 
   return (
-    <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><div className="flex flex-col h-[calc(100dvh-3.5rem)] overflow-hidden">
+    <><JourneyPersistence /><WorkspacePersistence initialTab={initialTab} startUseCaseJourney={startUseCaseJourney} /><div ref={page} className="not-print:relative h-[calc(100dvh-3.5rem)] bg-[var(--color-background)] max-md:overflow-y-auto max-md:overscroll-contain md:flex md:flex-col md:overflow-hidden">
       <Header />
+      <div data-pinned-content="" />
       <TechnicalDetailsPanel />
       {isCase && <AssumptionsStrip />}
 
       {isSummary ? (
         <ExecSummary />
       ) : isCase ? (
-        <main className="flex-1 min-h-0 overflow-y-auto bg-[var(--color-background)]">
+        <main className="max-md:pb-20 md:min-h-0 md:flex-1 md:overflow-y-auto bg-[var(--color-background)]">
           <BusinessCaseWorkspace />
         </main>
       ) : isAdr ? (
-        <main className="flex-1 min-h-0 overflow-y-auto bg-[var(--color-background)]">
+        <main className="max-md:pb-20 md:min-h-0 md:flex-1 md:overflow-y-auto bg-[var(--color-background)]">
           <ADRWorkspace />
         </main>
       ) : (
-        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto md:overflow-visible">
+        <div className="md:flex md:min-h-0 md:flex-1">
           <Sidebar />
-          <main className="flex-none md:flex-1 md:overflow-y-auto min-w-0 bg-[var(--color-background)]">
+          <main className="min-w-0 max-md:pb-20 md:flex-1 md:overflow-y-auto bg-[var(--color-background)]">
             {activeTab === 'assess' && <AssessDetail />}
             {activeTab === 'stack' && <StackDetail />}
             {activeTab === 'architecture' && <ArchitectureDetail />}

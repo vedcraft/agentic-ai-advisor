@@ -39,6 +39,8 @@ next-env.d.ts
 tmp/
 .worktrees/
 
+# Graphify cache
+graphify-out/cache/
 
 # Auth0 credentials
 .env.local

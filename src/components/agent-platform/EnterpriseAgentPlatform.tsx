@@ -191,7 +191,7 @@ export function EnterpriseAgentPlatform() {
             <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-primary)]">Building blocks</span>
             <span className="text-xs text-[var(--color-text-muted)]">11 building blocks · 4 capability groups</span>
           </div>
-          <h1 className="mt-5 max-w-[860px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[55px]">Agent platform reference architecture</h1>
+          <h1 className="mt-5 max-w-[860px] font-[family-name:var(--font-heading)] text-[38px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[55px]">Agentic AI Platform Governance Building Blocks</h1>
           <p className="mt-5 max-w-[800px] text-[16px] leading-7 text-[var(--color-text-secondary)]">The shared services agents need: registries, identity, gateway, runtime, context, cost control and evaluation.</p>
           <p className="mt-4 max-w-[800px] text-[12px] leading-5 text-[var(--color-text-dim)]">This is a reference model, not a running platform.</p>
           <Link href="/workspace?tab=architecture" className="mt-6 inline-flex rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Define your target architecture →</Link>

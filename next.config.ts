@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The Docker image needs a self-contained server. `next start` and Vercel do not.
+  output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   serverExternalPackages: ["neo4j-driver", "falkordb"],
   async redirects() {
     return [

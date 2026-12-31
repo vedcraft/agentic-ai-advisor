@@ -1,0 +1,26 @@
+{
+  "realm": "advisor",
+  "displayName": "Agentic AI Advisor (local)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "rememberMe": true,
+  "clients": [
+    {
+      "clientId": "advisor",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${LOCAL_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["${LOCAL_APP_URL}/auth/callback"],
+      "webOrigins": ["${LOCAL_APP_URL}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${LOCAL_APP_URL}##${LOCAL_APP_URL}/*"
+      }
+    }
+  ]
+}

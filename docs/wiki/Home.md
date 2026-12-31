@@ -16,6 +16,7 @@ Financial and architecture outputs are planning guidance. Validate assumptions a
 ## Start here
 
 - [[Getting Started]] — prerequisites, local setup, and Auth0 configuration.
+- [[Docker]] — run everything on one computer, or deploy to your own server.
 - [[Configuration]] — model providers, persistence, memory, graph, and observability settings.
 - [[Architecture]] — application layers, request flow, identity, and persistence.
 - [[Developer Guide]] — codebase map, tests, migrations, and contribution workflow.

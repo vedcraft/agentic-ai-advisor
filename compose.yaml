@@ -1,0 +1,65 @@
+# Runs the app on your own server with a bundled PostgreSQL. Reads .env (see docs/wiki/Docker.md).
+#   docker compose up -d --build
+# To run everything on one computer with no accounts or keys, use compose.local.yaml instead.
+name: agentic-ai-advisor
+
+x-database-url: &database-url postgres://advisor:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (openssl rand -hex 24)}@db:5432/advisor
+
+x-app: &app
+  image: agentic-ai-advisor
+  build:
+    context: .
+    args:
+      NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS: ${NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS:-}
+      NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL: ${NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL:-}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: advisor
+      POSTGRES_DB: advisor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "advisor"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["node", "scripts/migrate.mjs"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: *database-url
+    # Only this computer can connect directly. Visitors come through the `https` service or your own proxy.
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Optional: serves https://$APP_DOMAIN with an automatic certificate. Start with `--profile https`.
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${APP_DOMAIN:-localhost}", "--to", "app:3000"]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - certificates:/data
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  db:
+  certificates:

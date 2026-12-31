@@ -12,6 +12,8 @@ AUTH0_CLIENT_SECRET=                 # client secret
 AUTH0_SECRET=                        # long random value that encrypts the session cookie
 ```
 
+`AUTH0_DOMAIN` can also be the full issuer URL of another OpenID Connect provider. It must use HTTPS unless it is on `localhost`.
+
 Set Auth0 callback, logout, and web-origin URLs to match the application URL. The SDK provides `/auth/login`, `/auth/logout`, and `/auth/callback`; `src/proxy.ts` protects application and API routes.
 
 ## Google Analytics (optional)
@@ -32,6 +34,7 @@ Set `AI_PROVIDER` to `openai`, `gemini`, `azure-openai`, `bedrock`, `groq`, or `
 # OpenAI
 OPENAI_API_KEY=
 OPENAI_MODEL_ID=              # optional
+OPENAI_COMPATIBLE_BASE_URL=   # optional, another OpenAI-compatible server
 
 # Gemini
 GOOGLE_GENERATIVE_AI_API_KEY=
@@ -58,6 +61,8 @@ GROQ_MODEL_ID=                # optional, default openai/gpt-oss-120b
 OPENROUTER_API_KEY=
 OPENROUTER_MODEL_ID=          # optional, default openai/gpt-4.1-mini
 ```
+
+`OPENAI_COMPATIBLE_BASE_URL` sends requests made with the server's key to a server such as Ollama (`http://localhost:11434/v1`; set `OPENAI_API_KEY` to any value if it needs none). A key that a user enters still goes to OpenAI. The server's key is then not used for OpenAI decision models.
 
 A server key for Groq or OpenRouter is shared by all signed-in users: the app labels it experimental, free and limited, encourages users to add their own key, and fixes the model. With `AI_PROVIDER` blank, one of them is used when no OpenAI, Azure OpenAI or Gemini key is set. The app does not meter usage, so set spend or rate limits in the provider's console.
 
@@ -106,7 +111,7 @@ Keep `API_KEY_ENCRYPTION_KEY` in your host's secret store, not beside the databa
 ## Data and optional services
 
 ```dotenv
-# Neon/PostgreSQL workspace snapshots and conversation persistence
+# Neon or any PostgreSQL: workspace snapshots and conversation persistence
 DATABASE_URL=
 
 # Lets users save their own API keys, encrypted (needs DATABASE_URL); base64 of 32 random bytes

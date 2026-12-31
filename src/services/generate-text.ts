@@ -6,7 +6,7 @@ import { resolveChatProvider } from '@/services/chat-provider';
 import { observeUsage } from '@/services/observability';
 import { isDemo } from '@/services/demo/context';
 import { mockText } from '@/services/demo/mock';
-import { DEFAULT_MODEL_IDS, isSharedKeyProvider, sharedProviderModel, publicProviderConfig, type PortfolioProvider } from '@/services/provider-config';
+import { DEFAULT_MODEL_IDS, isSharedKeyProvider, openAiBaseUrl, sharedProviderModel, publicProviderConfig, type PortfolioProvider } from '@/services/provider-config';
 
 export type Execution = { provider?: PortfolioProvider; modelId?: string; credential?: string; endpoint?: string; region?: string; apiVersion?: string };
 
@@ -72,7 +72,7 @@ export async function generateModelText(prompt: string, settings: Execution = {}
   if (provider === 'azure-openai' && !base) throw new Error('Azure OpenAI endpoint is required.');
   const url = provider === 'azure-openai'
     ? base.replace(/\/$/, '') + '/openai/deployments/' + encodeURIComponent(model) + '/chat/completions?api-version=' + encodeURIComponent(settings.apiVersion || '2024-10-21')
-    : 'https://api.openai.com/v1/chat/completions';
+    : `${openAiBaseUrl(process.env, settings.credential)}/chat/completions`;
   return completeChat(url,
     { 'Content-Type': 'application/json', [provider === 'azure-openai' ? 'api-key' : 'Authorization']: provider === 'azure-openai' ? key : 'Bearer ' + key },
     { ...(provider === 'openai' ? { model } : {}), messages: [{ role: 'user', content: prompt }], ...(json ? { response_format: { type: 'json_object' } } : {}) }, model, stop);

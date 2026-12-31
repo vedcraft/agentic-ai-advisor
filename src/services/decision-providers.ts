@@ -22,6 +22,12 @@ export function isDecisionModelId(value: unknown): value is DecisionModelId {
 
 type Env = Record<string, string | undefined>;
 
+/** The server's key for a provider. With OPENAI_COMPATIBLE_BASE_URL set, OPENAI_API_KEY belongs to that server, not to OpenAI. */
+export function decisionServerKey(env: Env, provider: DecisionModelId): string | undefined {
+  if (provider === 'openai' && env.OPENAI_COMPATIBLE_BASE_URL?.trim()) return undefined;
+  return env[DECISION_PROVIDERS[provider].keyEnv]?.trim() || undefined;
+}
+
 /** The provider used when the request names none. Others are used only when chosen, so no key is spent by surprise. */
 export function defaultDecisionProvider(env: Env): DecisionModelId {
   const chosen = env.DECISION_PROVIDER?.trim();
@@ -36,7 +42,7 @@ export function resolveDecisionConfig(headers: Headers, env: Env): DecisionModel
   const requested = header('x-decision-model');
   const fallback = defaultDecisionProvider(env);
   const provider = isDecisionModelId(requested) ? requested : fallback;
-  const { keyEnv, models } = DECISION_PROVIDERS[provider];
+  const { models } = DECISION_PROVIDERS[provider];
   // A typed key belongs to the provider it was entered for, never to whichever is the default.
   const ownKey = (isDecisionModelId(requested) ? header('x-decision-api-key') : undefined)
     || (provider === 'jev' ? header('x-typesafe-api-key') : undefined);
@@ -52,12 +58,12 @@ export function resolveDecisionConfig(headers: Headers, env: Env): DecisionModel
   const sessionEndpoint = ownKey ? header('x-decision-endpoint') : undefined;
   return {
     provider,
-    apiKey: ownKey || env[keyEnv]?.trim() || undefined,
+    apiKey: ownKey || decisionServerKey(env, provider),
     // For Cloudflare the "endpoint" is the account ID; for Microsoft it is the Foundry URL.
     endpoint: sessionEndpoint || (provider === 'cloudflare' ? env.CLOUDFLARE_ACCOUNT_ID?.trim() : env.MICROSOFT_DECISION_ENDPOINT),
     deployment: header('x-decision-deployment') || env.MICROSOFT_DECISION_DEPLOYMENT,
     model,
-    shared: provider === 'openrouter' && !ownKey && Boolean(env[keyEnv]?.trim()),
+    shared: provider === 'openrouter' && !ownKey && Boolean(decisionServerKey(env, provider)),
   };
 }
 

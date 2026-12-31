@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
-import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, sharedProviderModel, type PortfolioProvider } from './provider-config.ts';
+import { SHARED_KEY_PROVIDERS, openAiBaseUrl, isSharedKeyProvider, sharedProviderModel, type PortfolioProvider } from './provider-config.ts';
 
 type ChatEnvironment = Record<string, string | undefined>;
 
@@ -59,11 +59,12 @@ export function resolveChatProvider(env: ChatEnvironment, sessionKey = '', overr
     };
   }
 
-  const key = sessionKey.trim() || env.OPENAI_API_KEY?.trim();
+  const ownKey = sessionKey.trim();
+  const key = ownKey || env.OPENAI_API_KEY?.trim();
   if (!key) throw new Error('Set OPENAI_API_KEY, or configure Azure OpenAI with AZURE_OPENAI_API_KEY, AZURE_OPENAI_ENDPOINT, and AZURE_OPENAI_DEPLOYMENT.');
   return {
     provider: 'openai',
-    url: 'https://api.openai.com/v1/chat/completions',
+    url: `${openAiBaseUrl(env, ownKey)}/chat/completions`,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     model: overrides.modelId?.trim() || env.OPENAI_MODEL_ID?.trim() || 'gpt-4.1-mini',
   };

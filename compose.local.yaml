@@ -1,0 +1,144 @@
+# Runs everything on this computer: app, PostgreSQL, sign-in and, if you want it, a language model.
+# No cloud account, API key or .env file is needed. See docs/wiki/Docker.md.
+#   docker compose -f compose.local.yaml up --build
+name: agentic-ai-advisor-local
+
+x-app: &app
+  image: agentic-ai-advisor
+  build: .
+
+x-with-secrets: &with-secrets
+  volumes:
+    - secrets:/secrets:ro
+
+services:
+  # Creates random passwords and keys once and keeps them in a volume, so that none are in the repository.
+  secrets:
+    image: postgres:17-alpine
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        [ -s /secrets/env ] && exit 0
+        random() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+        {
+          echo "export POSTGRES_PASSWORD=$$(random)"
+          echo "export LOCAL_CLIENT_SECRET=$$(random)"
+          echo "export AUTH0_SECRET=$$(random)"
+          echo "export API_KEY_ENCRYPTION_KEY=$$(head -c 32 /dev/urandom | base64)"
+        } > /secrets/env.new
+        chmod 444 /secrets/env.new
+        mv /secrets/env.new /secrets/env
+    volumes:
+      - secrets:/secrets
+
+  db:
+    image: postgres:17-alpine
+    entrypoint: ["sh", "-c", ". /secrets/env && exec docker-entrypoint.sh postgres"]
+    environment:
+      POSTGRES_USER: advisor
+      POSTGRES_DB: advisor
+    volumes:
+      - secrets:/secrets:ro
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "advisor"]
+      interval: 5s
+      retries: 20
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  migrate:
+    <<: [*app, *with-secrets]
+    command: ["sh", "-c", ". /secrets/env && DATABASE_URL=postgres://advisor:$$POSTGRES_PASSWORD@db:5432/advisor exec node scripts/migrate.mjs"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Sign-in server (Keycloak) in place of Auth0. Accounts stay in the `accounts` volume.
+  auth:
+    image: keycloak/keycloak:26.4
+    entrypoint: ["bash", "-c", ". /secrets/env && exec /opt/keycloak/bin/kc.sh start-dev --import-realm"]
+    environment:
+      KC_HTTP_PORT: ${AUTH_PORT:-8080}
+      KC_HOSTNAME: http://localhost:${AUTH_PORT:-8080}
+      LOCAL_APP_URL: http://localhost:${APP_PORT:-3000}
+    # The app shares this container's network, so both ports are published here.
+    ports:
+      - "127.0.0.1:${AUTH_PORT:-8080}:${AUTH_PORT:-8080}"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - secrets:/secrets:ro
+      - accounts:/opt/keycloak/data
+      - ./docker/local-realm.json:/opt/keycloak/data/import/realm.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/localhost/$$KC_HTTP_PORT && printf 'GET /realms/advisor/.well-known/openid-configuration HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && grep -q '200 OK' <&3
+      interval: 5s
+      retries: 40
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  app:
+    <<: [*app, *with-secrets]
+    # Browser and app must reach the sign-in server at the same address: http://localhost:8080.
+    network_mode: service:auth
+    command:
+      - sh
+      - -c
+      - |
+        . /secrets/env
+        export DATABASE_URL=postgres://advisor:$$POSTGRES_PASSWORD@db:5432/advisor AUTH0_CLIENT_SECRET=$$LOCAL_CLIENT_SECRET
+        unset POSTGRES_PASSWORD LOCAL_CLIENT_SECRET
+        exec node server.js
+    environment:
+      APP_BASE_URL: http://localhost:${APP_PORT:-3000}
+      AUTH0_DOMAIN: http://localhost:${AUTH_PORT:-8080}/realms/advisor
+      AUTH0_CLIENT_ID: advisor
+      # Set LOCAL_MODEL to use a local model; see the ollama service.
+      AI_PROVIDER: openai
+      OPENAI_MODEL_ID: ${LOCAL_MODEL:-}
+      OPENAI_API_KEY: ${LOCAL_MODEL:+local}
+      OPENAI_COMPATIBLE_BASE_URL: ${LOCAL_MODEL:+${LOCAL_MODEL_URL:-http://ollama:11434/v1}}
+      # Stop libraries from reporting usage.
+      COPILOTKIT_TELEMETRY_DISABLED: "true"
+      MEM0_TELEMETRY: "false"
+      DO_NOT_TRACK: "1"
+    depends_on:
+      auth: { condition: service_healthy, restart: true }
+      migrate: { condition: service_completed_successfully }
+
+  # Optional local model: LOCAL_MODEL=qwen3:8b docker compose -f compose.local.yaml --profile ai up --build
+  ollama:
+    image: ollama/ollama
+    profiles: [ai]
+    environment:
+      # The default context is too short for the app's prompts.
+      OLLAMA_CONTEXT_LENGTH: 16384
+    volumes:
+      - models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      retries: 20
+
+  # Downloads the model the first time, then exits.
+  ollama-pull:
+    image: ollama/ollama
+    profiles: [ai]
+    entrypoint: ["sh", "-c", "ollama show \"$$MODEL\" >/dev/null 2>&1 || ollama pull \"$$MODEL\""]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      MODEL: ${LOCAL_MODEL:-}
+    depends_on:
+      ollama: { condition: service_healthy }
+
+volumes:
+  secrets:
+  db:
+  accounts:
+  models:

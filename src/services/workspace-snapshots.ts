@@ -2,7 +2,7 @@
 // All workspace and conversation database queries.
 import 'server-only';
 import { accountScope } from '@/lib/account-scope';
-import { neon } from '@neondatabase/serverless';
+import { connect } from '@/lib/sql';
 
 export type WorkspaceKind = 'advisor' | 'factory';
 
@@ -18,7 +18,7 @@ export async function database(overrideUrl?: string) {
     const parsed = new URL(url);
     if (!['postgres:', 'postgresql:'].includes(parsed.protocol) || !parsed.hostname.endsWith('.neon.tech') || parsed.searchParams.get('sslmode') === 'disable') throw new Error('Use a Neon Postgres URL with TLS.');
   }
-  return neon(url);
+  return connect(url);
 }
 
 /** Resolve a client workspace ID inside the current account before reading it. */

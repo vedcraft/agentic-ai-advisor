@@ -2,14 +2,13 @@
 // Exports and deletes everything held for an account, across databases and Mem0.
 import 'server-only';
 import { createHmac } from 'node:crypto';
-import { neon } from '@neondatabase/serverless';
+import { connect, type Sql } from '@/lib/sql';
 import { MemoryClient } from 'mem0ai';
 import { scopedId } from '@/lib/scoped-id';
 import { database } from './workspace-snapshots';
 import { clearPromptCache } from './saved-prompts';
 import { isDemoSession } from './demo/session';
 
-type Sql = ReturnType<typeof neon<false, false>>;
 const APP_DATABASE = 'Application database';
 const OWN_DATABASE = 'Your Neon database';
 export type Account = { subject: string; email?: string; name?: string };
@@ -29,7 +28,7 @@ function memoryKeyId(overrideKey?: string): string {
 export async function recordMemoryScope(owner: string, memoryUserId: string, overrideKey?: string): Promise<void> {
   const url = process.env.DATABASE_URL?.trim();
   if (!url) return;
-  await neon(url).query('INSERT INTO user_memory_scopes(user_id,memory_user_id,key_id) VALUES ($1::uuid,$2,$3) ON CONFLICT DO NOTHING', [owner, memoryUserId, memoryKeyId(overrideKey)]);
+  await connect(url).query('INSERT INTO user_memory_scopes(user_id,memory_user_id,key_id) VALUES ($1::uuid,$2,$3) ON CONFLICT DO NOTHING', [owner, memoryUserId, memoryKeyId(overrideKey)]);
 }
 
 /** The server database, plus the user's own Neon database when this request supplies a usable one. */

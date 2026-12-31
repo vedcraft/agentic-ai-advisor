@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
-import { DECISION_PROVIDERS, defaultDecisionProvider, type DecisionModelId } from './decision-providers.ts';
+import { DECISION_PROVIDERS, decisionServerKey, defaultDecisionProvider, type DecisionModelId } from './decision-providers.ts';
 import type { SavedKeys } from './connections';
 import type { PromptOverrides } from './prompts';
 
@@ -20,6 +20,11 @@ export const DEFAULT_MODEL_IDS: Record<PortfolioProvider, string> = {
   openai: 'gpt-4.1-mini', gemini: 'gemini-2.5-flash', 'azure-openai': '', bedrock: '',
   groq: SHARED_KEY_PROVIDERS.groq.defaultModel, openrouter: SHARED_KEY_PROVIDERS.openrouter.defaultModel,
 };
+
+/** Where OpenAI requests go. OPENAI_COMPATIBLE_BASE_URL (such as a local Ollama) applies to the server's key only: a user's own key always goes to OpenAI. */
+export function openAiBaseUrl(env: Record<string, string | undefined>, ownKey: string | undefined): string {
+  return ((!ownKey?.trim() && env.OPENAI_COMPATIBLE_BASE_URL?.trim()) || 'https://api.openai.com/v1').replace(/\/+$/, '');
+}
 
 /** The model for one request: the server's choice, unless the caller's own key picked a listed one. */
 export function sharedProviderModel(provider: SharedKeyProvider, env: Record<string, string | undefined>, ownKey: string | undefined, requested: string | undefined): string {
@@ -67,8 +72,8 @@ export type PublicProviderConfig = {
 };
 
 export function publicProviderConfig(env: Record<string, string | undefined>): PublicProviderConfig {
-  const integrations = { tavily: Boolean(env.TAVILY_API_KEY?.trim()), exa: Boolean(env.EXA_API_KEY?.trim()), parallel: Boolean(env.PARALLEL_API_KEY?.trim()), firecrawl: Boolean(env.FIRECRAWL_API_KEY?.trim()), typesafe: Boolean(env.TYPESAFE_API_KEY?.trim()), mem0: Boolean(env.MEM0_API_KEY?.trim()), neon: Boolean(env.DATABASE_URL?.trim()), decision: Boolean(env[DECISION_PROVIDERS[defaultDecisionProvider(env)].keyEnv]?.trim()), neo4j: Boolean(env.NEO4J_URI?.trim() && env.NEO4J_USERNAME?.trim() && env.NEO4J_PASSWORD?.trim()), falkordb: Boolean(env.FALKORDB_URL?.trim() && env.FALKORDB_GRAPH?.trim()), graphify: Boolean(env.ECG_PROVIDER === 'graphify' && env.ECG_MCP_TOKEN?.trim()) };
-  const decisionServerKeys = (Object.keys(DECISION_PROVIDERS) as DecisionModelId[]).filter((id) => env[DECISION_PROVIDERS[id].keyEnv]?.trim());
+  const integrations = { tavily: Boolean(env.TAVILY_API_KEY?.trim()), exa: Boolean(env.EXA_API_KEY?.trim()), parallel: Boolean(env.PARALLEL_API_KEY?.trim()), firecrawl: Boolean(env.FIRECRAWL_API_KEY?.trim()), typesafe: Boolean(env.TYPESAFE_API_KEY?.trim()), mem0: Boolean(env.MEM0_API_KEY?.trim()), neon: Boolean(env.DATABASE_URL?.trim()), decision: Boolean(decisionServerKey(env, defaultDecisionProvider(env))), neo4j: Boolean(env.NEO4J_URI?.trim() && env.NEO4J_USERNAME?.trim() && env.NEO4J_PASSWORD?.trim()), falkordb: Boolean(env.FALKORDB_URL?.trim() && env.FALKORDB_GRAPH?.trim()), graphify: Boolean(env.ECG_PROVIDER === 'graphify' && env.ECG_MCP_TOKEN?.trim()) };
+  const decisionServerKeys = (Object.keys(DECISION_PROVIDERS) as DecisionModelId[]).filter((id) => decisionServerKey(env, id));
   const decisionDefault = defaultDecisionProvider(env);
   const graphProvider: PublicProviderConfig['graphProvider'] = env.ECG_PROVIDER === 'graphify' || env.ECG_PROVIDER === 'neo4j' || env.ECG_PROVIDER === 'falkordb' ? env.ECG_PROVIDER : undefined;
   const graphifyRepository = env.ECG_GRAPHIFY_REPOSITORY?.trim();

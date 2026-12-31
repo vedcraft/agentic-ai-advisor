@@ -1,0 +1,89 @@
+# Run with Docker
+
+| I want to | Use | Needs |
+| --- | --- | --- |
+| Run everything on my computer | `compose.local.yaml` | Docker only |
+| Deploy to my own server | `compose.yaml` | Docker, an Auth0 application, a `.env` file |
+
+Both need Docker Compose 2.24 or later. The first build downloads images and packages; after that the local setup starts without an internet connection.
+
+## On your computer
+
+```bash
+docker compose -f compose.local.yaml up --build
+```
+
+Open <http://localhost:3000>, choose **Create account** and then **Register**. Any email address works; no email is sent. The ports accept connections from this computer only.
+
+| Hosted service | Local replacement |
+| --- | --- |
+| Auth0 | Keycloak, on port 8080 |
+| Neon | PostgreSQL |
+| Hosted model | None, simulated, or Ollama (below) |
+
+Random passwords and keys are created on first start and kept in a Docker volume. To use other ports, set `APP_PORT` and `AUTH_PORT` before the first start.
+
+### AI features
+
+- **No model (default).** Calculations, assessments, decisions and saved workspaces work. Chat and generated use cases ask you to set up a model.
+- **Simulated.** Register as `demo@vedcraft.com` to get canned AI answers for a sample company.
+- **Local model.** Choose an [Ollama](https://ollama.com/library) model that supports tools. The first start downloads it.
+
+  ```bash
+  LOCAL_MODEL=qwen3:8b docker compose -f compose.local.yaml --profile ai up --build
+  ```
+
+  Small models can return incomplete use cases, and a request stops after two minutes, so a computer without a GPU may be too slow. On a Mac, containers cannot use the GPU: run Ollama itself with a context length of at least 16384, and point the app at it.
+
+  ```bash
+  LOCAL_MODEL=qwen3:8b LOCAL_MODEL_URL=http://host.docker.internal:11434/v1 docker compose -f compose.local.yaml up --build
+  ```
+
+On Windows, put the `LOCAL_MODEL` settings in a `.env` file instead.
+
+### What still uses the internet
+
+Nothing the app needs. These are used only if you choose them: hosted models, web search, memory or graph services whose keys you enter in Settings, and VC Advisor's **Search Agentic Knowledge Base** option, which reads public pages from GitHub. That option is on by default; turn it off to stay fully offline.
+
+### Stop or reset
+
+```bash
+docker compose -f compose.local.yaml down      # keeps accounts and workspaces
+docker compose -f compose.local.yaml down -v   # deletes accounts, workspaces, keys and downloaded models
+```
+
+Do not expose this setup to a network: it has no HTTPS and anyone who can reach it can register.
+
+## On your own server
+
+1. `cp .env.example .env`, then set:
+
+   ```dotenv
+   APP_BASE_URL=https://advisor.example.com
+   APP_DOMAIN=advisor.example.com
+   POSTGRES_PASSWORD=        # openssl rand -hex 24 (letters and digits only)
+   AUTH0_DOMAIN=
+   AUTH0_CLIENT_ID=
+   AUTH0_CLIENT_SECRET=
+   AUTH0_SECRET=             # openssl rand -hex 32
+   ```
+
+   Add model and other settings from [[Configuration]] as needed.
+2. In Auth0, allow `https://advisor.example.com/auth/callback` as a callback URL and `https://advisor.example.com` as a logout URL.
+3. Point the domain at the server, open ports 80 and 443, and start:
+
+   ```bash
+   docker compose --profile https up -d --build
+   ```
+
+The `https` profile runs Caddy, which gets and renews the certificate. If you already have a reverse proxy, leave the profile out and forward to `127.0.0.1:3000` (`APP_PORT` changes the port).
+
+Migrations run before the app starts, and a failed one stops the start. To update, run `git pull` and the same command again.
+
+Compose always uses its own PostgreSQL and ignores `DATABASE_URL` in `.env`. Back it up regularly:
+
+```bash
+docker compose exec -T db pg_dump -U advisor advisor > backup.sql
+```
+
+`NEXT_PUBLIC_*` values are part of the build, so rebuild after changing them. The Terms and Privacy pages describe the Vedcraft hosted demo: replace them before you let other people in.

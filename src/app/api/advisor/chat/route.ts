@@ -14,7 +14,7 @@ import { boundedHistory, fitContext, relevantDecisions } from '@/services/chat-b
 import { resolveChatProvider } from '@/services/chat-provider';
 import { isDemo } from '@/services/demo/context';
 import { demoChat } from '@/services/demo/chat';
-import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
+import { SHARED_KEY_PROVIDERS, isSharedKeyProvider, openAiBaseUrl, publicProviderConfig, sharedKeyLimitMessage } from '@/services/provider-config';
 import { graphConfig, graphConfigured, knowledgeBaseConfig, queryEnterpriseContextGraph, type GraphProvider } from '@/services/enterprise-context-graph';
 import { observe, observeRequest } from '@/services/observability';
 import { addedLength, renderPrompt } from '@/services/prompts';
@@ -63,6 +63,10 @@ function agentModel(credential: string, execution: ModelSettings) {
     model: 'google:' + (execution.modelId?.trim() || process.env.GEMINI_MODEL_ID?.trim() || 'gemini-2.5-flash'),
     apiKey: credential || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() || '',
   };
+  if (!credential && process.env.OPENAI_COMPATIBLE_BASE_URL?.trim()) {
+    const compatible = createOpenAI({ baseURL: openAiBaseUrl(process.env, credential), apiKey: process.env.OPENAI_API_KEY?.trim() || '' });
+    return { model: compatible.chat(provider.model!) };
+  }
   return { model: 'openai:' + (provider.model || 'gpt-4.1-mini'), apiKey: credential || process.env.OPENAI_API_KEY?.trim() || '' };
 }
 

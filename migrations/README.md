@@ -1,6 +1,6 @@
 # Database migrations
 
-PostgreSQL (Neon) schema changes, applied in order by `scripts/migrate.mjs`.
+PostgreSQL schema changes, applied in order by `scripts/migrate.mjs`.
 
 - Name each file `NNNN_description.sql`, with the next four-digit number.
 - **Never edit a file that may already have been applied.** The runner records only the number and will not run it again. Add a new file.

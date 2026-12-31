@@ -1,0 +1,17 @@
+.git
+.github
+.next
+.worktrees
+.env*
+.auth0-mcp-*
+*.pem
+node_modules
+graphify-out
+interactive-maturity-model/build
+docs
+tests
+tmp
+coverage
+docker
+Dockerfile
+compose*.yaml

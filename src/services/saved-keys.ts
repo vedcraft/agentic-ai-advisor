@@ -2,7 +2,7 @@
 // Encrypted storage of user API keys, and `withSavedKeys`, the wrapper for routes that use them.
 import 'server-only';
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
-import { neon } from '@neondatabase/serverless';
+import { connect } from '@/lib/sql';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { scopedId } from '@/lib/scoped-id';
@@ -59,7 +59,7 @@ function decrypt(owner: string, id: string, stored: string): ConnectionValues | 
 }
 
 /** Always the application database, never one supplied by the user. */
-const sql = () => neon(process.env.DATABASE_URL!.trim());
+const sql = () => connect(process.env.DATABASE_URL!.trim());
 
 type Row = { name: string; id: ConnectionId; key: string; values: ConnectionValues | null };
 

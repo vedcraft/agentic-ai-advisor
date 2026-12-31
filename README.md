@@ -128,6 +128,14 @@ Start at the [documentation index](docs/README.md). To change the code, read [Co
 
 ## Getting Started
 
+### Run with Docker, no accounts needed
+
+```bash
+docker compose -f compose.local.yaml up --build
+```
+
+This runs the app, its database and sign-in on your computer, with an optional local model. Open <http://localhost:3000> and register. To deploy to your own server, use `compose.yaml`. See [Docker](docs/wiki/Docker.md).
+
 ### Set up environment variables
 
 Use Node.js 24.x and Yarn Classic.

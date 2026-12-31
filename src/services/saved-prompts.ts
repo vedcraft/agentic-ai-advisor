@@ -2,7 +2,7 @@
 // Each user's edited prompts: stored in the application database and cached until they change.
 import 'server-only';
 import { revalidateTag, unstable_cache } from 'next/cache';
-import { neon } from '@neondatabase/serverless';
+import { connect } from '@/lib/sql';
 import { auth0 } from '@/lib/auth0';
 import { scopedId } from '@/lib/scoped-id';
 import { isDemo } from './demo/context';
@@ -10,7 +10,7 @@ import { readPromptOverrides, type PromptChanges, type PromptId, type PromptOver
 
 export const savedPromptsAvailable = () => Boolean(process.env.DATABASE_URL?.trim());
 /** Always the application database, never one supplied by the user. */
-const sql = () => neon(process.env.DATABASE_URL!.trim());
+const sql = () => connect(process.env.DATABASE_URL!.trim());
 const cacheTag = (owner: string) => `user-prompts:${owner}`;
 
 /** The prompts an account changed. The cache is shared by all server instances; a failed read is not cached.

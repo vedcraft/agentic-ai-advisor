@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Imported by src/proxy.ts, so this module must not depend on next/headers.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { neon } from '@neondatabase/serverless';
+import { connect } from './sql';
 import { TERMS_VERSION } from './legal';
 import { scopedId } from './scoped-id';
 
@@ -38,7 +38,7 @@ export async function hasAcceptedTerms(subject: string, cookie: string | undefin
   const url = process.env.DATABASE_URL?.trim();
   if (!url) return false;
   try {
-    const rows = await neon(url).query('SELECT 1 FROM terms_acceptances WHERE user_id=$1::uuid AND terms_version=$2 AND revoked_at IS NULL LIMIT 1', [scopedId('user', subject), TERMS_VERSION]);
+    const rows = await connect(url).query('SELECT 1 FROM terms_acceptances WHERE user_id=$1::uuid AND terms_version=$2 AND revoked_at IS NULL LIMIT 1', [scopedId('user', subject), TERMS_VERSION]);
     return rows.length > 0;
   } catch (error) {
     console.error('Could not read terms acceptance.', error instanceof Error ? error.message : '');
@@ -50,5 +50,5 @@ export async function hasAcceptedTerms(subject: string, cookie: string | undefin
 export async function recordTermsAcceptance(subject: string, email: string | undefined): Promise<void> {
   const url = process.env.DATABASE_URL?.trim();
   if (!url) return;
-  await neon(url).query('INSERT INTO terms_acceptances(user_id,email,terms_version) VALUES ($1::uuid,left($2,320),$3) ON CONFLICT (user_id,terms_version) WHERE revoked_at IS NULL DO NOTHING', [scopedId('user', subject), email ?? null, TERMS_VERSION]);
+  await connect(url).query('INSERT INTO terms_acceptances(user_id,email,terms_version) VALUES ($1::uuid,left($2,320),$3) ON CONFLICT (user_id,terms_version) WHERE revoked_at IS NULL DO NOTHING', [scopedId('user', subject), email ?? null, TERMS_VERSION]);
 }

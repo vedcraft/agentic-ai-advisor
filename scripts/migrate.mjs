@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Applies pending SQL files from migrations/ in order (`yarn db:migrate`).
 import { readFileSync, readdirSync } from 'node:fs';
-import { Client } from '@neondatabase/serverless';
 
 // Neon's Vercel integration also injects a direct (unpooled) URL; prefer it for schema changes.
 const url = (process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL)?.trim();
@@ -10,6 +9,8 @@ const parsed = new URL(url);
 if (!['postgres:', 'postgresql:'].includes(parsed.protocol)) throw new Error('DATABASE_URL must be a PostgreSQL URL.');
 
 const directory = new URL('../migrations/', import.meta.url);
+// Neon is reached over WebSocket, any other PostgreSQL server directly.
+const { Client } = parsed.hostname.endsWith('.neon.tech') ? await import('@neondatabase/serverless') : (await import('pg')).default;
 const client = new Client(url);
 
 try {

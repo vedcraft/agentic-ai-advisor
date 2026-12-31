@@ -15,15 +15,15 @@ const journeys = [
   },
   {
     number: '02',
-    title: 'Capability Maturity Assessment (Current State)',
-    purpose: 'Rate 11 capability layers against defined levels, from entry points to runtime.',
+    title: 'Agentic AI Capability Maturity Assessment',
+    purpose: 'Rate agentic ai capability layers against defined levels, from entry points to runtime.',
     outcome: 'Baseline maturity and capability gaps',
     action: 'Assess maturity',
     href: '/workspace?tab=assess',
   },
   {
     number: '03',
-    title: 'Agent platform architecture',
+    title: 'Agentic AI  Platform Architecture',
     purpose: 'Review the registries, gateway, identity, runtime and governance controls that agents share.',
     outcome: 'Platform building blocks and their controls',
     action: 'View the platform',

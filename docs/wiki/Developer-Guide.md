@@ -26,7 +26,7 @@ Start from the route or component for a behavior, then follow it into the owning
 | Architecture choices and diagrams | `src/components/tabs/ArchitectureDetail.tsx`, `src/store/architecture-store.ts`, `src/types/architecture.ts` |
 | Architecture decisions | `src/components/tabs/ADRWorkspace.tsx`, `src/services/adrs.ts`, `src/data/adrs.ts` |
 | VC Advisor chat | `src/components/layout/AdvisorCopilot.tsx`, `src/app/api/advisor/chat/route.ts`, `src/services/chat-provider.ts` |
-| Software factory | `src/store/dark-factory-store.ts`, `src/types/dark-factory.ts`, `src/components/dark-factory/`, `src/app/api/dark-factory/` |
+| Software factory | `src/store/dark-factory-store.ts`, `src/types/dark-factory.ts`, `src/components/dark-factory/`, `src/app/api/software-ai-factory/` |
 | Authentication and account scope | `src/lib/auth0.ts`, `src/proxy.ts`, `src/lib/account-scope.ts` |
 | Workspace persistence | `src/app/api/workspaces/[workspaceId]/route.ts`, `src/services/workspace-snapshots.ts` |
 | Schema changes | `migrations/`, `scripts/migrate.mjs` |

@@ -4,7 +4,7 @@ import { FRAMEWORK_LAYER } from '@/services/calculations';
 import { create } from 'zustand';
 import type { AdvisorRecommendation, AppPhase, AppState, CaseScope, FinancialAssumptions, IntakeStep, JourneyStep, JevActivity, MemoryTypeId, RetrievedMemoryInsight, TabId } from '@/types';
 import { ADRS, INDUSTRY_PRESETS, LAYERS, REFERENCE_USE_CASES } from '@/data';
-import { checklistLevel } from '@/services/maturity-checklist';
+import { checklistLevel, upgradeChecklistLevel } from '@/services/maturity-checklist';
 import { advanceJourneyState, backJourneyState, exitJourneyState, finishJourneyState, setJourneyStepState, startJourneyState } from '@/services/journey-state';
 import { recommendationStarted, recommendationSucceeded, recommendationFailed, applyReferenceFallback } from '@/services/recommendation-state';
 
@@ -39,7 +39,7 @@ interface AdvisorActions {
   setDesiredUseCaseCount: (count: number) => void;
   setMaturityLevel: (layerIndex: number, level: number) => void;
   /** Saves a layer's checklist answers and sets its level from them. Null clears the answers and restores the industry value. */
-  setMaturityChecks: (layerIndex: number, checked: string[] | null) => void;
+  setMaturityChecks: (layerIndex: number, checked: string[] | null, negative?: string[]) => void;
   setStackChoice: (layerIndex: number, optionIndex: number) => void;
   toggleFramework: (optionIndex: number) => void;
   setFrameworks: (optionIndexes: number[]) => void;
@@ -98,7 +98,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
   constraintText: '',
   desiredUseCaseCount: 6,
   maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3],
-  maturityChecks: {},
+  maturityScoring: 'fractional', maturityChecks: {}, maturityNo: {},
   stackChoices: Array(11).fill(0),
   extraFrameworks: [],
   useCases: [...REFERENCE_USE_CASES],
@@ -129,7 +129,16 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     // Workspaces saved before the sandbox catalog have no choice; do not keep the previous workspace's.
     sandboxChoice: snapshot.sandboxChoice ?? '',
     extraFrameworks: snapshot.extraFrameworks ?? [],
+    maturityScoring: 'fractional',
+    ...(!snapshot.maturityScoring && snapshot.maturityLevels && {
+      maturityLevels: snapshot.maturityLevels.map((level, index) => {
+        const num = LAYERS[index]?.num;
+        const checked = snapshot.maturityChecks?.[num];
+        return checked ? upgradeChecklistLevel(num, checked, level) : level;
+      }),
+    }),
     maturityChecks: snapshot.maturityChecks ?? {},
+    maturityNo: snapshot.maturityNo ?? {},
     workspaceId,
     workspaceHydrated: true,
     workspaceSelectionRequired: false,
@@ -146,7 +155,7 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     orgName: 'Your Enterprise', organizationContext: '', industry: 'Generic', scope: 'Whole organization', currency: '$', activeTab: 'case', selectedItemIndex: 0,
     assumptions: { revenue: 500, ftes: 200, loadedCost: 95, adoption: 6, ambition: 'Balanced', confidence: 'Expected' },
     automateText: '', goalsText: '', constraintText: '', desiredUseCaseCount: 6,
-    maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3], maturityChecks: {}, stackChoices: Array(11).fill(0), extraFrameworks: [], useCases: [...REFERENCE_USE_CASES], planIncluded: REFERENCE_USE_CASES.map(() => true),
+    maturityLevels: [3, 2, 2, 3, 2, 2, 1, 3, 2, 2, 3], maturityScoring: 'fractional', maturityChecks: {}, maturityNo: {}, stackChoices: Array(11).fill(0), extraFrameworks: [], useCases: [...REFERENCE_USE_CASES], planIncluded: REFERENCE_USE_CASES.map(() => true),
     memoryChoices: { 'short-term': 0, semantic: 0, episodic: 0, procedural: 0 }, memoryManagement: { 'short-term': 'context-pinning', semantic: 'implicit', episodic: 'implicit', procedural: 'explicit' },
     sandboxChoice: '',
     adrChoices: ADRS.map((adr) => adr.defaultChoice),
@@ -207,18 +216,23 @@ export const useAdvisorStore = create<AdvisorStore>((set) => ({
     levels[layerIndex] = level;
     return { maturityLevels: levels };
   }),
-  setMaturityChecks: (layerIndex, checked) => set((state) => {
+  setMaturityChecks: (layerIndex, checked, negative) => set((state) => {
     const { num } = LAYERS[layerIndex];
     const levels = [...state.maturityLevels];
     const maturityChecks = { ...state.maturityChecks };
+    const maturityNo = { ...state.maturityNo };
     if (checked) {
+      // Unchecking an existing Yes in Simple records No. Advanced also supports clearing one answer.
+      const no = negative ?? [...(maturityNo[num] ?? []), ...(maturityChecks[num] ?? [])];
+      maturityNo[num] = no.filter(id => !checked.includes(id));
       maturityChecks[num] = checked;
       levels[layerIndex] = checklistLevel(num, checked);
     } else {
       delete maturityChecks[num];
+      delete maturityNo[num];
       levels[layerIndex] = INDUSTRY_PRESETS[state.industry]?.levels[layerIndex] ?? levels[layerIndex];
     }
-    return { maturityChecks, maturityLevels: levels };
+    return { maturityChecks, maturityNo, maturityLevels: levels };
   }),
   setStackChoice: (layerIndex, optionIndex) => set((state) => {
     const choices = [...state.stackChoices];

@@ -190,7 +190,7 @@ export function MaturitySunburst({ maturityLevels, selectedIndex, onSelectLayer 
             Baseline architecture
           </div>
           <h3 className="mt-1 font-[family-name:var(--font-heading)] text-[22px] font-semibold leading-tight text-[var(--color-text-primary)]">
-            Capability maturity
+            Capability Maturity Assessment (Current State)
           </h3>
           <p className="mt-1 max-w-[620px] text-[12px] leading-[1.45] text-[var(--color-text-secondary)]">
             Current maturity of 11 capability layers, scored 0 to 4. Select a layer to rate it.

@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "functions": {
-    "src/app/api/dark-factory/pod-run/route.ts": { "supportsCancellation": true }
+    "src/app/api/software-ai-factory/pod-run/route.ts": { "supportsCancellation": true }
   },
   "buildCommand": "yarn build && if [ \"$VERCEL_ENV\" = production ] && [ -n \"$DATABASE_URL\" ]; then node scripts/migrate.mjs; fi"
 }

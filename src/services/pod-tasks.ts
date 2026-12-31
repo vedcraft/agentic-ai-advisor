@@ -2,7 +2,7 @@
 // The POD delivery flow: fixed stages, a breakdown into stories, and developer work per story. Pure, client and server safe.
 import { z } from 'zod';
 
-// Limits shared by the browser, which trims to them, and /api/dark-factory/pod-run, which enforces them.
+// Limits shared by the browser, which trims to them, and /api/software-ai-factory/pod-run, which enforces them.
 export const MAX_OUTPUT = 12000;
 export const MAX_BREAKDOWN_OUTPUT = 30000;
 export const MAX_PRIOR = 30000;

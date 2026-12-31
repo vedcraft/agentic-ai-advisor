@@ -172,3 +172,20 @@ yarn dev
 ```
 
 Open <http://localhost:3000>. Use `yarn build` and `yarn start` to run a production build locally.
+
+### Root build commands
+
+Use Node 24 and Yarn Classic from the repository root. Task v3 is optional. Run `task --list` to see the available targets.
+
+| Task | Yarn | Result |
+| --- | --- | --- |
+| `task wasm` | `yarn build:wasm` | Build `interactive-maturity-model/build/index.html` and `build/maturity.wasm` inside the assessment folder, then copy the module to `public/maturity.wasm` |
+| `task dev:wasm` | `yarn dev:wasm` | Build WASM and start the development server |
+| `task build:all` | `yarn build:all` | Build WASM before the Next.js production build |
+| `task mac` | `yarn build:mac` | Package the offline macOS app with Swift and WebKit |
+| `task typecheck` | `yarn typecheck` | Generate route types and check TypeScript |
+| `task test` | `yarn test` | Run journey and ADR suites |
+| `task` or `task ci` | `yarn install --frozen-lockfile` then `yarn ci` | Install, lint, typecheck, test and build Next.js |
+| `task ci:wasm` | `yarn install --frozen-lockfile`, `yarn build:wasm`, then `yarn ci` | Run the pipeline with a fresh assessment build |
+
+WASM builds require Blood and a WebAssembly linker. See the [assessment build guide](interactive-maturity-model/README.md) for prerequisites. Standard `yarn dev` and `yarn build` use existing public assets. The repository includes `public/maturity.wasm`. After editing Blood sources, run `yarn build:wasm` and commit the updated module with the source changes. The default tasks do not deploy or run database migrations.

@@ -4,6 +4,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { drawParticleRing } from '../../../interactive-maturity-model/particles.mjs';
+
 const SIZE = 560;
 
 export function WorkingRing({ title, steps, onStop }: { title: string; steps: string[]; onStop: () => void }) {
@@ -23,25 +25,7 @@ export function WorkingRing({ title, steps, onStop }: { title: string; steps: st
   }, []);
 
   useEffect(() => {
-    const context = canvas.current?.getContext('2d');
-    if (!context) return;
-    const spread = () => Math.random() + Math.random() + Math.random() - 1.5; // Dense middle, thin edges.
-    const dots = Array.from({ length: 4000 }, () => ({ angle: Math.random() * Math.PI * 2, radius: SIZE * 0.4 + spread() * 30, speed: 0.04 + Math.random() * 0.14, size: 1.2 + Math.random() * 2, phase: Math.random() * Math.PI * 2 }));
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let frame = 0;
-    const draw = (time: number) => {
-      const t = still ? 0 : time / 1000;
-      context.clearRect(0, 0, SIZE, SIZE);
-      context.fillStyle = getComputedStyle(canvas.current!).color; // Follows the theme, light or dark.
-      for (const dot of dots) {
-        const angle = dot.angle + t * dot.speed;
-        const radius = dot.radius + Math.sin(t * 1.5 + dot.phase) * 4;
-        context.fillRect(SIZE / 2 + Math.cos(angle) * radius, SIZE / 2 + Math.sin(angle) * radius, dot.size, dot.size);
-      }
-      if (!still) frame = requestAnimationFrame(draw);
-    };
-    frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
+    if (canvas.current) return drawParticleRing(canvas.current);
   }, []);
 
   const shown = steps.slice(-6);

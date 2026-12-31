@@ -1,0 +1,139 @@
+namespace interactive_maturity_model
+
+pub const MAX_LEVEL: u8 = 4
+pub const LAYER_COUNT: u64 = 11
+
+pub struct Layer {
+    short: str
+    name: str
+    domain: u8
+}
+
+@derive(Copy)
+pub struct Assessment {
+    ratings: [u8; 11]
+}
+
+pub fn layer(index: u64) -> Layer {
+    match index {
+        0 => Layer { short: "Entry", name: "Entry & triggers", domain: 0 },
+        1 => Layer { short: "Gateway", name: "LLM gateway & control plane", domain: 0 },
+        2 => Layer { short: "Reasoning", name: "Agent intelligence & reasoning", domain: 0 },
+        3 => Layer { short: "Retrieval", name: "Context, retrieval & agent memory", domain: 1 },
+        4 => Layer { short: "Orchestration", name: "Agent orchestration & framework", domain: 2 },
+        5 => Layer { short: "Tools", name: "Tools & integration", domain: 2 },
+        6 => Layer { short: "Context graph", name: "Enterprise context graph", domain: 1 },
+        7 => Layer { short: "Data platform", name: "Data platform", domain: 1 },
+        8 => Layer { short: "Security", name: "Security & guardrails", domain: 3 },
+        9 => Layer { short: "Observability", name: "Observability & evals", domain: 3 },
+        10 => Layer { short: "Execution", name: "Execution fabric", domain: 2 },
+        _ => Layer { short: "", name: "", domain: 4 },
+    }
+}
+
+pub fn Assessment.empty() -> Assessment {
+    Assessment { ratings: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+}
+
+pub fn Assessment.rating(a: Assessment, index: u64) -> u8 {
+    if index >= LAYER_COUNT { return 0 }
+    a.ratings[index]
+}
+
+pub fn Assessment.set_rating(mut a: Assessment, index: u64, level: u8) -> Assessment {
+    if index < LAYER_COUNT && level <= MAX_LEVEL { a.ratings[index] = level }
+    a
+}
+
+pub fn Assessment.score(a: Assessment) -> f64 {
+    let total: u64 = loop (i: u64 = 0, sum: u64 = 0) {
+        if i >= LAYER_COUNT { break sum }
+        continue(i + 1, sum + a.ratings[i].to_u64())
+    }
+    total.to_f64() / LAYER_COUNT.to_f64()
+}
+
+pub fn Assessment.from_ratings(ratings: [u8]) -> Assessment {
+    let a = Assessment.empty()
+    if ratings.len() != LAYER_COUNT { return a }
+    for i in 0..LAYER_COUNT {
+        a.set_rating(i, ratings[i])
+    }
+    a
+}
+
+pub fn Assessment.readiness(a: Assessment) -> u8 {
+    (a.score() * 25.0 + 0.5).to_u64().to_u8()
+}
+
+pub fn Assessment.domain_score(a: Assessment, domain: u8) -> f64 {
+    let (total, count) = loop (i: u64 = 0, sum: u64 = 0, n: u64 = 0) {
+        if i >= LAYER_COUNT { break (sum, n) }
+        let current = layer(i)
+        if current.domain == domain {
+            continue(i + 1, sum + a.ratings[i].to_u64(), n + 1)
+        }
+        continue(i + 1, sum, n)
+    }
+    if count == 0 { return 0.0 }
+    total.to_f64() / count.to_f64()
+}
+
+// Stable flat ABI for browser WASM and native hosts. The host owns Assessment.
+@export("imm_score_milli")
+pub fn wasm_score_milli(ratings: [u8]) -> u32 {
+    if ratings.len() != 11 { return 0 }
+    for i in 0..11 {
+        if ratings[i] > 4 { return 0 }
+    }
+    (Assessment.from_ratings(ratings).score() * 1000.0).to_u32()
+}
+
+@export("imm_rating")
+pub fn wasm_rating(ratings: [u8], index: u32) -> u32 {
+    if index >= 11 || ratings.len() != 11 { return 0 }
+    let a = Assessment.from_ratings(ratings)
+    a.rating(index.to_u64()).to_u32()
+}
+
+@export("imm_readiness")
+pub fn wasm_readiness(ratings: [u8]) -> u32 {
+    if ratings.len() != 11 { return 0 }
+    let a = Assessment.from_ratings(ratings)
+    a.readiness().to_u32()
+}
+
+@export("imm_domain_score_milli")
+pub fn wasm_domain_score_milli(ratings: [u8], domain: u32) -> u32 {
+    if ratings.len() != 11 || domain >= 4 { return 0 }
+    let a = Assessment.from_ratings(ratings)
+    (a.domain_score(domain.to_u8()) * 1000.0).to_u32()
+}
+
+test "assessment computes average and readiness" {
+    let a = Assessment.empty()
+    let b = a
+    b.set_rating(0, 3)
+    b.set_rating(1, 2)
+    b.set_rating(2, 1)
+    assert b.score() > 0.54
+    assert b.score() < 0.55
+    assert b.readiness() == 14
+    assert a.rating(0) == 0
+}
+
+test "domain grouping and bounds" {
+    let a = Assessment.empty()
+    a.set_rating(0, 2)
+    a.set_rating(1, 4)
+    a.set_rating(2, 0)
+    assert a.domain_score(0) == 2.0
+    assert a.set_rating(1, 5).rating(1) == 4
+    assert a.rating(99) == 0
+    assert layer(10).name == "Execution fabric"
+}
+
+test "wasm score validates input" {
+    let values: [u8; 11] = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3]
+    assert wasm_score_milli(values) == 2090
+}

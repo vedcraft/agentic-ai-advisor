@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+namespace interactive_maturity_model
+
+priv fn questionnaire(current: u8) -> str {
+    let html = "<div class='guide'><div class='guide-head'><small>Layer checklist</small><span class='progress'></span></div><div class='steps'></div>"
+    html.push("<template class='statement'><div class='question' role='group'><div></div><div class='answers'><button data-answer='yes'>Yes</button><button data-answer='no'>No</button></div></div></template>")
+    for k in 0..4 {
+        html.push("<section class='group' data-step='$k'></section>")
+    }
+    html.push("<div class='result' aria-live='polite'></div><button class='advance'></button><button class='review'>Choose level manually</button></div><div class='ratings' hidden><button class='back'>‹ Back to checklist</button><div class='suggestion'></div><small class='prompt'>Choose a rating · Current $current / 4</small>")
+    html
+}

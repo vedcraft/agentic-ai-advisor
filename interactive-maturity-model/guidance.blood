@@ -1,0 +1,85 @@
+namespace interactive_maturity_model
+
+// Rating guidance from src/data/layers.ts in workspace order.
+priv fn guidance(index: u64) -> [str; 5] {
+    match index {
+        0 => [
+            "No invocation surface",
+            "Manual API calls, shared keys",
+            "Structured API endpoints with basic auth",
+            "Conversational + API + event-driven, per-identity auth",
+            "Unified multi-channel entry with identity federation and event backbone",
+        ],
+        1 => [
+            "No gateway, direct model calls",
+            "Basic proxy with simple rate limits",
+            "Central gateway with routing and basic cost tracking",
+            "Policy-based token governance, model routing, semantic cache",
+            "Adaptive routing with protocol mediation, budget enforcement, A2A/MCP gateway",
+        ],
+        2 => [
+            "No AI reasoning",
+            "Single-shot prompts, one general model",
+            "Structured prompts with basic chain-of-thought",
+            "Reasoning loops (plan-act-reflect) with domain rules as code",
+            "Multi-strategy reasoning with dynamic model routing and versioned policy",
+        ],
+        3 => [
+            "No retrieval or memory",
+            "Basic keyword search, session-only context",
+            "Structured RAG with chunking, no cross-session memory",
+            "Agentic retrieval with reranking, citations, and session memory",
+            "Multi-tier memory (working + semantic + episodic + procedural) with lifecycle governance",
+        ],
+        4 => [
+            "No orchestration",
+            "Ad-hoc prompt chaining, no checkpointing",
+            "Single framework with basic workflows and error handling",
+            "Declarative multi-agent with HITL gates, checkpointing, A2A",
+            "Orchestration tuned from evaluation results, portable across frameworks",
+        ],
+        5 => [
+            "No tool integration",
+            "Hard-coded API calls per agent, shared keys",
+            "Structured tool schemas with basic auth scoping",
+            "Governed tool registry via MCP, per-tool auth, versioning",
+            "Federated tool registry with review gates, supply-chain scanning, A2A delegation",
+        ],
+        6 => [
+            "No knowledge graph",
+            "Isolated graph experiments, manual queries",
+            "Basic ontology with simple entity relationships",
+            "Governed knowledge graph with NL-to-query and multi-hop reasoning",
+            "Enterprise-wide ontology with write-back, automated lineage, and cross-domain reasoning",
+        ],
+        7 => [
+            "No unified data layer",
+            "Fragmented data silos with manual ETL",
+            "Consolidated warehouse/lake with basic governance",
+            "Unified lakehouse with vector stores, NL-to-SQL, and lineage",
+            "Governed data platform with open formats, cross-cloud federation and real-time serving",
+        ],
+        8 => [
+            "No AI-specific security",
+            "Basic input filtering, shared identities",
+            "Structured guardrails with per-agent identity and DLP",
+            "7-layer guardrail taxonomy, runtime policy enforcement, agent isolation",
+            "Per-call authorization between agents, continuous red teaming, and automated threat response",
+        ],
+        9 => [
+            "No observability",
+            "Basic logging, no per-step traces",
+            "Structured traces with cost tracking and manual evals",
+            "End-to-end traces, automated scoring, eval-gated CI/CD",
+            "Regression detection, red teaming and evaluation sets updated from production traces",
+        ],
+        10 => [
+            "No dedicated compute",
+            "Always-on VMs, manual deployment",
+            "Containerized with basic CI/CD, no checkpointing",
+            "Event-driven serverless with durable workflows and sandboxed compute",
+            "Autoscaling runtime with eval-gated deployment, tested failure recovery and cost-aware scheduling",
+        ],
+        _ => ["", "", "", "", ""],
+    }
+}

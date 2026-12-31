@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+# Run from the repository root or any subdirectory.
+# The default pipeline follows .github/workflows/ci.yml. WASM targets also need Blood and wasm-ld.
+version: '3'
+
+tasks:
+  default:
+    desc: Run local CI without deploying or migrating the database
+    cmds:
+      - task: ci
+
+  install:
+    desc: Install dependencies with Yarn Classic and the frozen lockfile
+    cmds:
+      - yarn install --frozen-lockfile
+
+  lint:
+    desc: Lint the application
+    cmds:
+      - yarn lint
+
+  typecheck:
+    desc: Generate Next.js route types and check TypeScript
+    cmds:
+      - yarn typecheck
+
+  test:
+    desc: Run the journey and ADR suites
+    cmds:
+      - yarn test
+
+  wasm:
+    aliases: [build:wasm]
+    desc: Build the standalone assessment and copy WASM into public/
+    cmds:
+      - yarn build:wasm
+
+  mac:
+    aliases: [build:mac]
+    desc: Build the offline macOS app with Swift and WebKit
+    platforms: [darwin]
+    cmds:
+      - yarn build:mac
+
+  dev:
+    desc: Start the Next.js development server
+    cmds:
+      - yarn dev
+
+  dev:wasm:
+    desc: Rebuild the assessment before starting Next.js
+    cmds:
+      - yarn dev:wasm
+
+  build:
+    desc: Build Next.js with the current public assets
+    cmds:
+      - yarn build
+
+  build:all:
+    desc: Rebuild the assessment and then build Next.js for production
+    cmds:
+      - yarn build:all
+
+  start:
+    desc: Start the production server after building
+    cmds:
+      - yarn start
+
+  ci:
+    desc: Install, lint, typecheck, run tests and build Next.js
+    cmds:
+      - task: install
+      - yarn ci
+
+  ci:wasm:
+    desc: Run local CI with a freshly compiled WASM module
+    cmds:
+      - task: install
+      - task: wasm
+      - yarn ci
+
+  migrate:
+    desc: Apply PostgreSQL migrations to the configured database
+    prompt: Apply pending migrations to the configured PostgreSQL database?
+    cmds:
+      - yarn db:migrate

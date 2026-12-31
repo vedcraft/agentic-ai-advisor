@@ -213,7 +213,10 @@ export interface AppState {
   desiredUseCaseCount?: number;
   maturityLevels: number[];
   /** Ticked checklist statements by layer number. A layer without an entry has not been answered. */
+  maturityScoring?: 'fractional';
   maturityChecks: Record<string, string[]>;
+  /** Explicit No responses, distinguished from unanswered statements. */
+  maturityNo: Record<string, string[]>;
   stackChoices: number[];
   extraFrameworks: number[];
   useCases: UseCase[];

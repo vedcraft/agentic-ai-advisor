@@ -40,11 +40,11 @@ export function DarkFactoryKickoff() {
         <div className="absolute -bottom-36 left-[12%] h-[340px] w-[340px] rounded-full bg-[#F1F0FF] blur-[100px]" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <h1 className="max-w-[760px] font-[family-name:var(--font-heading)] text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px]">Software delivery lifecycle with agents</h1>
+            <h1 className="max-w-[760px] font-[family-name:var(--font-heading)] text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px]">Software delivery lifecycle with agents (Software AI Factory)</h1>
             <p className="mt-6 max-w-[720px] text-base leading-7 text-[var(--color-text-secondary)] sm:text-lg">Six stages from plan to maintain. Each produces a document or test result that a person reviews before the next stage starts.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dark-factory/charter" className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Create intent →</Link>
-              <Link href="/dark-factory/pods" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Open POD studio · early preview →</Link>
+              <Link href="/software-ai-factory/charter" className="rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-signal-dark)]">Create intent →</Link>
+              <Link href="/software-ai-factory/pods" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Open POD studio · early preview →</Link>
               <Link href="#how-it-works" className="rounded-full border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">What works today</Link>
             </div>
           </div>

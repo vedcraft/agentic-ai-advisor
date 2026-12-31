@@ -135,8 +135,10 @@ Graph connections are optional and are not all listed in `.env.example`. Configu
 
 - **Graphify MCP:** `ECG_PROVIDER=graphify`, `ECG_MCP_TOKEN`, and `ECG_GRAPHIFY_REPOSITORY`. `ECG_MCP_URL` and `ECG_MCP_TOOL` can override the server MCP connection/tool.
 - **Agentic Knowledge Base:** `GRAPHIFY_API_KEY`, a Graphify Cloud token that can read `ankurkumarz/agentic-ai-knowledge-base`. It powers VC Advisor's home page "Search Agentic Knowledge Base" option (on by default) for all signed-in users. Article text comes from up to three wiki pages read from the public GitHub repository, matched by MkDocs page title and path; Graphify graph results are added only when they name a wiki page. It is separate from the Enterprise Context Graph settings below.
+  To search a downloaded copy instead, with no key or network access, set `KNOWLEDGE_BASE_INDEX` to the path of the wiki's [`search_index.json`](https://agentic-ai.readthedocs.io/en/latest/search/search_index.json). `compose.local.yaml` does this.
 - **Neo4j:** `ECG_PROVIDER=neo4j`, `NEO4J_URI`, `NEO4J_USERNAME`, and `NEO4J_PASSWORD`. `NEO4J_DATABASE` is optional and defaults to `neo4j`.
 - **FalkorDB:** `ECG_PROVIDER=falkordb`, `FALKORDB_URL`, and `FALKORDB_GRAPH`.
+- **Links to a published wiki:** for a Neo4j or FalkorDB graph that Graphify built from a MkDocs site, set `ECG_DOCS_URL` to the site's address. Results then link to the public page instead of naming a file.
 
 Graph provider configuration and query behavior are implemented in `src/services/enterprise-context-graph.ts`. The integration status route returns configuration metadata, not credential values.
 

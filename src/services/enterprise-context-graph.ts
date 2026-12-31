@@ -14,6 +14,10 @@ export type GraphConfig = {
   mcpTool?: string;
   graphifyRepository?: string;
   knowledgeBase?: boolean;
+  /** A downloaded copy of the wiki's search index, used instead of GitHub and Graphify. */
+  wikiIndexPath?: string;
+  /** The published site of the wiki that the graph was built from. */
+  docsUrl?: string;
 };
 export type GraphFact = { title: string; detail: string; relation?: string; related?: string; source?: string; labels: string[] };
 
@@ -38,10 +42,13 @@ export function graphConfig(env: Record<string, string | undefined>, overrides: 
     mcpToken: overrides.mcpToken || (useServerMcp && mcpUrl === serverMcpUrl ? env.ECG_MCP_TOKEN : undefined),
     mcpTool: overrides.mcpTool || (useServerMcp ? env.ECG_MCP_TOOL : undefined) || (provider === 'graphify' ? 'query_graph' : undefined),
     graphifyRepository: overrides.graphifyRepository || env.ECG_GRAPHIFY_REPOSITORY,
+    // The site describes the server's own graph, never one that a user connects.
+    docsUrl: env.ECG_PROVIDER === provider && !overrides.falkorUrl && !overrides.falkorGraph && !overrides.neo4jUri && !overrides.neo4jDatabase ? env.ECG_DOCS_URL?.trim() || undefined : undefined,
   };
 }
 
 export function graphConfigured(config: GraphConfig): boolean {
+  if (config.knowledgeBase && config.wikiIndexPath) return true;
   if (config.provider === 'graphify') return Boolean(config.mcpUrl && config.mcpToken && config.graphifyRepository);
   if (config.mcpUrl && config.mcpTool) return true;
   if (config.provider === 'neo4j') return Boolean(config.neo4jUri && config.neo4jUsername && config.neo4jPassword);
@@ -54,12 +61,12 @@ const KNOWLEDGE_BASE_SITE = 'https://agentic-ai.readthedocs.io/en/latest/';
 
 /** The built-in wiki search. Server environment only, so the key never follows a user-supplied endpoint. */
 export function knowledgeBaseConfig(env: Record<string, string | undefined>): GraphConfig {
-  return { provider: 'graphify', knowledgeBase: true, mcpUrl: 'https://api.graphify.com/mcp', mcpTool: 'query_graph', mcpToken: env.GRAPHIFY_API_KEY?.trim(), graphifyRepository: KNOWLEDGE_BASE_REPOSITORY };
+  return { provider: 'graphify', knowledgeBase: true, mcpUrl: 'https://api.graphify.com/mcp', mcpTool: 'query_graph', mcpToken: env.GRAPHIFY_API_KEY?.trim(), graphifyRepository: KNOWLEDGE_BASE_REPOSITORY, wikiIndexPath: env.KNOWLEDGE_BASE_INDEX?.trim() || undefined };
 }
 
 /** Map a MkDocs source path such as docs/Concepts/README.md to its published page. */
-export function readTheDocsUrl(path: string): string {
-  return KNOWLEDGE_BASE_SITE + path.replace(/^docs\//, '').replace(/(^|\/)(README|index)\.md$/i, '$1').replace(/\.md$/, '/');
+export function readTheDocsUrl(path: string, site = KNOWLEDGE_BASE_SITE): string {
+  return site.replace(/\/*$/, '/') + path.replace(/^docs\//, '').replace(/(^|\/)(README|index)\.md$/, '$1').replace(/\.md$/, '/');
 }
 
 export type GraphifyRepository = { repositoryId: string; fullName: string; queryable: boolean; webUrl?: string; defaultBranch?: string };
@@ -204,7 +211,7 @@ export async function queryGraphMcp(query: string, config: GraphConfig): Promise
       try { const parsed = JSON.parse(raw) as { result?: { context?: string } }; detail = parsed.result?.context || raw; } catch { /* MCP servers may return plain text. */ }
     }
     if (config.knowledgeBase) {
-      const pages = [...new Set(detail.match(/docs\/[\w./-]+\.md/g) || [])].slice(0, 6).map(readTheDocsUrl);
+      const pages = [...new Set(detail.match(/docs\/[\w./-]+\.md/g) || [])].slice(0, 6).map((path) => readTheDocsUrl(path));
       return [
         // Graph results that name no wiki page are build scripts and tests, which would only mislead.
         ...(pages.length ? [{ title: 'Knowledge graph result', detail: [`Published pages: ${pages.join(' ')}`, detail].join('\n').slice(0, 7000), source: pages[0], labels: ['MCP'] }] : []),
@@ -253,8 +260,19 @@ export function normalizeGraphRows(rows: Array<{ node?: GraphNode; relation?: Gr
   }).filter((fact) => fact.title !== '(untitled node)' || fact.detail);
 }
 
+/** Link facts from a Graphify graph of a MkDocs site to their published pages. A file outside docs/ has none. */
+export function publishedSources(facts: GraphFact[], site?: string): GraphFact[] {
+  if (!site) return facts;
+  return facts.map((fact) => !fact.source || /^https?:/.test(fact.source) ? fact
+    : { ...fact, source: fact.source.startsWith('docs/') ? readTheDocsUrl(fact.source, site) : undefined });
+}
+
 export async function queryEnterpriseContextGraph(query: string, config: GraphConfig): Promise<GraphFact[]> {
   if (!graphConfigured(config)) return [];
+  if (config.knowledgeBase && config.wikiIndexPath) {
+    const { searchWikiIndex } = await import('./wiki-index');
+    return (await searchWikiIndex(query, config.wikiIndexPath, KNOWLEDGE_BASE_SITE)).map((page) => ({ ...page, labels: ['Wiki'] }));
+  }
   if (config.knowledgeBase) {
     // The wiki lookup decides success; a Graphify outage must not hide pages we can still read.
     const [wiki, graph] = await Promise.all([
@@ -276,16 +294,16 @@ export async function queryEnterpriseContextGraph(query: string, config: GraphCo
     const driver = neo4j.driver(config.neo4jUri!, neo4j.auth.basic(config.neo4jUsername!, config.neo4jPassword!), { connectionTimeout: 5000, connectionAcquisitionTimeout: 5000, maxTransactionRetryTime: 3000, maxConnectionPoolSize: 2 });
     try {
       const result = await driver.executeQuery(cypher, params, { database: config.neo4jDatabase, routing: neo4j.routing.READ });
-      return normalizeGraphRows(result.records.map((record) => ({ node: record.get('node'), relation: record.get('relation'), neighbor: record.get('neighbor') })));
+      return publishedSources(normalizeGraphRows(result.records.map((record) => ({ node: record.get('node'), relation: record.get('relation'), neighbor: record.get('neighbor') }))), config.docsUrl);
     } finally { await driver.close(); }
   }
   const { FalkorDB } = await import('falkordb');
   const db = await FalkorDB.connect({ url: config.falkorUrl!, socket: { connectTimeout: 5000, reconnectStrategy: false } });
   try {
     const result = await db.selectGraph(config.falkorGraph!).roQuery(cypher, { params });
-    return normalizeGraphRows((result.data || []).map((row) => {
+    return publishedSources(normalizeGraphRows((result.data || []).map((row) => {
       const record = row as Record<string, unknown>;
       return { node: record.node as GraphNode, relation: record.relation as GraphRelation, neighbor: record.neighbor as GraphNode };
-    }));
+    })), config.docsUrl);
   } finally { await db.close(); }
 }

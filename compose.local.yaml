@@ -95,6 +95,22 @@ services:
     depends_on:
       graph: { condition: service_healthy }
 
+  # Downloads the wiki's full text at every start, then exits. Offline, the last copy is kept.
+  wiki-load:
+    image: postgres:17-alpine
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if wget -q -T 30 -O /wiki/new.json "$$WIKI_URL" && [ -s /wiki/new.json ]; then
+          mv /wiki/new.json /wiki/search_index.json && echo "Wiki text is up to date."
+        else
+          rm -f /wiki/new.json; echo "Could not download the wiki text; using the last copy, if there is one."
+        fi
+    environment:
+      WIKI_URL: https://agentic-ai.readthedocs.io/en/latest/search/search_index.json
+    volumes:
+      - wiki:/wiki
+
   # Sign-in server (Keycloak) in place of Auth0. Accounts stay in the `accounts` volume.
   auth:
     image: keycloak/keycloak:26.4
@@ -126,7 +142,10 @@ services:
       secrets: { condition: service_completed_successfully }
 
   app:
-    <<: [*app, *with-secrets]
+    <<: *app
+    volumes:
+      - secrets:/secrets:ro
+      - wiki:/wiki:ro
     # Browser and app must reach the sign-in server at the same address: http://localhost:8080.
     network_mode: service:auth
     command:
@@ -141,9 +160,12 @@ services:
       APP_BASE_URL: http://localhost:${APP_PORT:-3000}
       AUTH0_DOMAIN: http://localhost:${AUTH_PORT:-8080}/realms/advisor
       AUTH0_CLIENT_ID: advisor
+      KNOWLEDGE_BASE_INDEX: /wiki/search_index.json
       ECG_PROVIDER: falkordb
       FALKORDB_URL: falkor://graph:6379
       FALKORDB_GRAPH: graphify
+      # Turns the graph's file names into links to the published wiki. Set it with GRAPH_URL.
+      ECG_DOCS_URL: ${GRAPH_DOCS_URL-https://agentic-ai.readthedocs.io/en/latest/}
       # Set LOCAL_MODEL to use a local model; see the ollama service.
       AI_PROVIDER: openai
       OPENAI_MODEL_ID: ${LOCAL_MODEL:-}
@@ -188,4 +210,5 @@ volumes:
   db:
   accounts:
   graph:
+  wiki:
   models:

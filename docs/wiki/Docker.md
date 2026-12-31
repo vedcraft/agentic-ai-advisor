@@ -42,11 +42,15 @@ Random passwords and keys are created on first start and kept in a Docker volume
 
 On Windows, put the `LOCAL_MODEL` settings in a `.env` file instead.
 
+### Wiki pages
+
+VC Advisor's **Search Agentic Knowledge Base** option searches the full text of the [Agentic AI knowledge base](https://agentic-ai.readthedocs.io) and links to the pages it used. `wiki-load` downloads the text at every start and keeps the last copy for offline use, so no Graphify key is needed. It needs a model (above).
+
 ### Context graph
 
 VC Advisor searches the `graphify` graph in FalkorDB when it answers, so it needs a model (above). On the first start, `graph-load` fills it with the [Graphify](https://pypi.org/project/graphifyy/) graph of the [Agentic AI knowledge base](https://github.com/ankurkumarz/agentic-ai-knowledge-base): headings, concepts, short explanations and their relationships, not the full text of pages. This is the copy committed to that repository, which can be older than the one in Graphify Cloud. If the download fails, the app still runs and the next start tries again.
 
-To load another graph instead, set `GRAPH_URL` to its `graph.json` before the first start. To load the latest copy, or add a graph to an existing setup:
+To load another graph instead, set `GRAPH_URL` to its `graph.json` before the first start, and `GRAPH_DOCS_URL` to the MkDocs site it was built from (or to nothing if there is none). To load the latest copy, or add a graph to an existing setup:
 
 ```bash
 docker compose -f compose.local.yaml exec graph redis-cli DEL wiki-graph-loaded
@@ -57,19 +61,19 @@ This updates and adds nodes but does not remove old ones. For a clean copy, run 
 
 If you have Graphify installed, you can also push from a folder that contains `graphify-out/`, with `graphify export falkordb --push falkordb://localhost:6379`.
 
-To view or edit the graph, open <http://localhost:3001>, keep the connection details as they are, log in and choose `graphify`. You can add your own nodes with Cypher. The app matches words in a question against the `name`, `title`, `label`, `description`, `summary`, `content` and `rationale` of each node, and shows its `url`, `source` or `source_file` as the reference.
+To view or edit the graph, open <http://localhost:3001>, keep the connection details as they are, log in and choose `graphify`. You can add your own nodes with Cypher. The app matches words in a question against the `name`, `title`, `label`, `description`, `summary`, `content` and `rationale` of each node, and gives its `url`, `source` or `source_file` as the reference. Wiki files become links to their public page on <https://agentic-ai.readthedocs.io>.
 
 `compose.yaml` does not include FalkorDB. To use one on a server, set the FalkorDB variables in [[Configuration]].
 
 ### What still uses the internet
 
-Nothing the app needs. These are used only if you choose them: hosted models, web search, memory or graph services whose keys you enter in Settings, and VC Advisor's **Search Agentic Knowledge Base** option, which reads public pages from GitHub. That option is on by default; turn it off to stay fully offline.
+Nothing the app needs. These are used only if you choose them: hosted models, and web search, memory or graph services whose keys you enter in Settings. At each start the setup also tries to update the wiki text, and on the first start it downloads the wiki graph; it carries on without them if it is offline.
 
 ### Stop or reset
 
 ```bash
 docker compose -f compose.local.yaml down      # keeps accounts, workspaces and the graph
-docker compose -f compose.local.yaml down -v   # deletes accounts, workspaces, the graph, keys and downloaded models
+docker compose -f compose.local.yaml down -v   # deletes accounts, workspaces, the graph, wiki text, keys and downloaded models
 ```
 
 Do not expose this setup to a network: it has no HTTPS and anyone who can reach it can register.

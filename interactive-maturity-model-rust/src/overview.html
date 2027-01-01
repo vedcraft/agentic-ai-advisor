@@ -1,0 +1,54 @@
+<header>
+<svg class='logo' viewBox='0 0 48 48'>
+<path d='M3 32l21 11 21-11M3 24l21 11 21-11' fill='none' stroke='currentColor' stroke-width='3'/>
+<path d='M3 15L24 4l21 11-21 11z' fill='currentColor'/>
+</svg>
+<div>
+<small>Baseline architecture</small>
+<h2>Capability Maturity Assessment (Current State)</h2>
+</div>
+<div class='stats'>
+<div>
+<small>Layers</small>
+<b>11</b>
+</div>
+<div>
+<small>Domains</small>
+<b>04</b>
+</div>
+<div>
+<small>Readiness</small>
+<b>{readiness}%</b>
+</div>
+</div>
+</header>
+<main>
+<div class='plot'>
+<div class='modes'>
+<button data-mode='globe'>Globe</button>
+<button data-mode='wheel'>Wheel</button>
+</div>
+<div class='scene'>
+<canvas aria-label='Capability network. Drag to rotate. Select a numbered node to focus.'>
+</canvas>
+<div class='readout'>
+<small>Avg score</small>
+<b>{score:.2}</b>
+</div>
+<div class='flight'>
+<button data-action='zoom'>Focus layer</button>
+<button data-action='pause'>Pause</button>
+</div>
+<div class='hint'>Drag to rotate · Select a node to explore</div>
+</div>
+<div class='wheel-key'>
+<span>✓ Yes</span>
+<span>× No</span>
+<span>○ Unanswered</span>
+</div>
+<div class='wheel'>
+<svg viewBox='0 0 660 660' aria-label='Select a capability layer'>
+<circle cx='330' cy='330' r='319' stroke='#87a0e7' stroke-dasharray='1 6.16' stroke-width='8' fill='none'/>
+<circle cx='330' cy='330' r='111' fill='var(--surface)' stroke='var(--edge)'/>
+<circle cx='330' cy='330' r='101' fill='none' stroke='var(--edge)' stroke-width='4'/>
+<circle class='gauge' cx='330' cy='330' r='101' fill='none' stroke='var(--blue)' stroke-width='4' pathLength='100' stroke-dasharray='{readiness} 100' transform='rotate(-90 330 330)'/>

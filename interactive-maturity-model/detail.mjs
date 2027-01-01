@@ -1,7 +1,7 @@
 import { scoreGroups } from './scoring.mjs';
 
 // The graph and the questionnaire share the same ordered Blood-rendered statements.
-export function bindChecklist(panel, index, answers, save, state) {
+export function bindChecklist(panel, index, answers, save, state, scoreChecklist = scoreGroups) {
   const groups = [...panel.querySelectorAll('.group')].map(group => [...group.children]);
   const choices = [...panel.querySelectorAll('.choice')];
   const names = choices.slice(1).map(b => b.querySelector('strong').textContent);
@@ -91,7 +91,7 @@ export function bindChecklist(panel, index, answers, save, state) {
     const total = all.filter(row => row.dataset.value).length;
     const complete = total===all.length;
     summaryBar.hidden=!all.some(row=>row.dataset.value==='yes');
-    const { score, level } = scoreGroups(groups.map(rows => rows.map(row => row.dataset.value === 'yes')));
+    const { score, level } = scoreChecklist(groups.map(rows => rows.map(row => row.dataset.value === 'yes')));
     groups.forEach((rows,k)=>{
       const yes=rows.filter(r=>r.dataset.value==='yes').length;
       summaryBar.children[k].hidden=!yes;

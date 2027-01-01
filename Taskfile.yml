@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 
 # Run from the repository root or any subdirectory.
-# The default pipeline follows .github/workflows/ci.yml. WASM targets also need Blood and wasm-ld.
+# The default pipeline follows .github/workflows/ci.yml. Blood builds need wasm-ld. Rust builds need the wasm32-unknown-unknown target.
 version: '3'
 
 tasks:
@@ -29,6 +29,24 @@ tasks:
     desc: Run the journey and ADR suites
     cmds:
       - yarn test
+
+  wasm-rust:
+    aliases: [build:wasm-rust]
+    desc: Build the Rust assessment and copy maturity-rust.wasm into public/
+    cmds:
+      - yarn build:wasm-rust
+
+  mac-rust:
+    aliases: [build:mac-rust]
+    desc: Build the offline Rust assessment for macOS
+    platforms: [darwin]
+    cmds:
+      - yarn build:mac-rust
+
+  dev:wasm-rust:
+    desc: Rebuild Rust WASM and start Next.js
+    cmds:
+      - yarn dev:wasm-rust
 
   wasm:
     aliases: [build:wasm]

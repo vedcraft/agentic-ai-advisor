@@ -2,7 +2,10 @@
 // Capability Assessment tab: rate the maturity of each layer.
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { ASSESSMENT_DEV_MODE } from '@/services/feature-flags';
+import { useSearchParams } from 'next/navigation';
 import { flushSync } from 'react-dom';
 import { useAdvisorStore } from '@/store/advisor-store';
 import { useScreenFields } from '@/store/screen-fields-store';
@@ -28,7 +31,10 @@ function wheelAnswers(checks: Record<string, string[]>, no: Record<string, strin
   ]));
 }
 
-function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
+const AssessmentPerformance = dynamic(() => import('./AssessmentPerformance'), { ssr: false });
+
+function AdvancedAssessment({ onUnavailable, wasm, monitor }: { onUnavailable: () => void; wasm: string; monitor: boolean }) {
+  const lastUpdate = useRef<number | null>(null);
   const { workspaceId, selectedItemIndex, maturityLevels, maturityChecks, maturityNo, setMaturityLevel, setSelectedItem } = useAdvisorStore();
   const maturityAnswers = useMemo(() => wheelAnswers(maturityChecks, maturityNo), [maturityChecks, maturityNo]);
   const stage = useRef<HTMLDivElement>(null);
@@ -41,7 +47,7 @@ function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
     const request = new AbortController();
     const ring = stage.current && showLoading(stage.current);
     loading.current = ring;
-    fetch('/maturity.wasm', { signal: request.signal })
+    fetch(wasm, { signal: request.signal })
       .then(async response => {
         if (!response.ok) throw new Error('Maturity module unavailable');
         return createView(await response.arrayBuffer());
@@ -57,7 +63,7 @@ function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
       request.abort();
       ring?.remove();
     };
-  }, [onUnavailable]);
+  }, [onUnavailable, wasm]);
 
   useEffect(() => {
     if (!render || !host.current) return;
@@ -86,7 +92,9 @@ function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
     if (!render) return;
     const frame = requestAnimationFrame(() => {
       try {
+        const start = ASSESSMENT_DEV_MODE ? performance.now() : 0;
         update.current?.(maturityLevels, selectedItemIndex, false, maturityAnswers);
+        if (ASSESSMENT_DEV_MODE) lastUpdate.current = performance.now() - start;
         loading.current?.finish();
         loading.current = null;
       } catch {
@@ -98,6 +106,10 @@ function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
 
   return (
     <div ref={stage} style={{ position: 'relative', minHeight: 'min(560px, 90vw)' }}>
+      {ASSESSMENT_DEV_MODE && monitor && render && (
+        <AssessmentPerformance engine={wasm === '/maturity-rust.wasm' ? 'Rust' : 'Blood'} binaryBytes={render.binaryBytes}
+          memoryBytes={render.memoryBytes} lastUpdate={lastUpdate} />
+      )}
       <div key={workspaceId} ref={host}>
         <div slot="save"><WorkspaceSaveStatus prominent /></div>
       </div>
@@ -105,38 +117,84 @@ function AdvancedAssessment({ onUnavailable }: { onUnavailable: () => void }) {
   );
 }
 
+function AssessmentSwitch<T extends string>({ label, options, value, onSelect }: {
+  label: string;
+  options: readonly T[];
+  value?: T;
+  onSelect: (option: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-3">
+      <span className="text-sm font-semibold text-[var(--color-text-primary)]">{label}</span>
+      <div className="inline-flex rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1">
+        {options.map(option => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={value === option}
+            onClick={() => onSelect(option)}
+            className="cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-primary-bg)] aria-pressed:bg-[var(--color-primary)] aria-pressed:text-[var(--color-primary-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AssessmentView() {
+  const params = useSearchParams();
+  const rust = ASSESSMENT_DEV_MODE && (params.get('tab') === 'assess-rust' || params.get('engine') === 'rust');
+  const [monitor, setMonitor] = useState(ASSESSMENT_DEV_MODE && params.get('perf') === 'true');
+  const wasm = rust ? '/maturity-rust.wasm' : '/maturity.wasm';
   const { maturityLevels, selectedItemIndex, setSelectedItem } = useAdvisorStore();
   const [mode, setMode] = useState<'Advanced' | 'Simple' | 'unavailable'>('Advanced');
   const fallback = useCallback(() => setMode('unavailable'), []);
   const advanced = mode === 'Advanced';
 
+  function selectEngine(engine: 'Blood' | 'Rust') {
+    const url = new URL(window.location.href);
+    const tab = url.searchParams.get('tab');
+    url.searchParams.delete('engine');
+    if (tab === 'assess' || tab === 'assess-rust') {
+      url.searchParams.set('tab', engine === 'Rust' ? 'assess-rust' : 'assess');
+    } else if (engine === 'Rust') {
+      url.searchParams.set('engine', 'rust');
+    }
+    // Next updates useSearchParams without reloading the workspace or restarting the journey.
+    startTransition(() => {
+      if (url.href !== window.location.href) window.history.replaceState(null, '', url.href);
+      setMode('Advanced');
+    });
+  }
+
   return (
     <div className="mb-8">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-[var(--color-text-primary)]">Assessment view</span>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <AssessmentSwitch label="View" options={['Advanced', 'Simple'] as const}
+          value={advanced ? 'Advanced' : 'Simple'} onSelect={setMode} />
+        {ASSESSMENT_DEV_MODE && (
+          <div className="flex flex-wrap items-center gap-3">
+            <AssessmentSwitch label="Engine" options={['Blood', 'Rust'] as const}
+              value={advanced ? (rust ? 'Rust' : 'Blood') : undefined} onSelect={selectEngine} />
+            {advanced && <button type="button" aria-expanded={monitor} onClick={() => setMonitor(open => !open)}
+              className="rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-bg)] aria-expanded:bg-[var(--color-primary-bg)]">
+              Performance
+            </button>}
+          </div>
+        )}
         {!advanced && <WorkspaceSaveStatus prominent />}
-        <div role="group" aria-label="Assessment view" className="inline-flex rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-1">
-          {(['Advanced', 'Simple'] as const).map((view) => (
-            <button
-              key={view}
-              type="button"
-              aria-pressed={advanced === (view === 'Advanced')}
-              onClick={() => setMode(view)}
-              className="cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-primary-bg)] aria-pressed:bg-[var(--color-primary)] aria-pressed:text-[var(--color-surface-alt)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-            >
-              {view}
-            </button>
-          ))}
-        </div>
       </div>
       {mode === 'unavailable' && (
         <p role="status" className="mb-3 text-sm text-[var(--color-text-secondary)]">
-          Advanced view couldn’t load. Showing Simple view. Select Advanced to retry.
+          {ASSESSMENT_DEV_MODE
+            ? (rust ? 'Rust' : 'Blood') + ' couldn’t load. Showing Simple view. Choose an engine to retry.'
+            : 'Advanced view couldn’t load. Showing Simple view. Select Advanced to retry.'}
         </p>
       )}
       {advanced ? (
-        <AdvancedAssessment onUnavailable={fallback} />
+        <AdvancedAssessment key={wasm} wasm={wasm} monitor={monitor} onUnavailable={fallback} />
       ) : (
         <MaturitySunburst maturityLevels={maturityLevels} selectedIndex={selectedItemIndex} onSelectLayer={setSelectedItem} />
       )}

@@ -42,6 +42,9 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: *database-url
+    # Lets the app reach a model server, such as Ollama, on this computer.
+    extra_hosts:
+      - host.docker.internal:host-gateway
     # Only this computer can connect directly. Visitors come through the `https` service or your own proxy.
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"

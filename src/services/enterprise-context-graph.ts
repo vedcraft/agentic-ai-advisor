@@ -223,6 +223,9 @@ export async function queryGraphMcp(query: string, config: GraphConfig): Promise
   } finally { await client.close(); }
 }
 
+/** A search reads every node, so a very large graph must not hold up the answer. */
+const GRAPH_TIMEOUT_MS = 10_000;
+
 // Common text properties let an existing graph participate without requiring a
 // vendor-specific index or a fixed ontology. `label`, `rationale` and `source_file` come from `graphify export`. The query is parameterized and bounded.
 function searchCypher(count: number): string {
@@ -230,9 +233,9 @@ function searchCypher(count: number): string {
   const score = Array.from({ length: count }, (_, index) => `CASE WHEN text CONTAINS $term${index} THEN 1 ELSE 0 END`).join(' + ');
   // Nodes that match the most words come first, then those with the shortest title. Two links each, so one busy node cannot fill the answer.
   return `MATCH (n) WITH n, ${text} AS text WITH n, ${score} AS score WHERE score > 0
-    WITH n, score, size(coalesce(n.name, n.title, n.label, '')) AS length ORDER BY score DESC, length LIMIT 8
-    OPTIONAL MATCH (n)-[r]-(m) WITH n, score, length, collect({relation: r, neighbor: m})[0..2] AS links UNWIND links AS link
-    RETURN n AS node, link.relation AS relation, link.neighbor AS neighbor ORDER BY score DESC, length LIMIT 12`;
+    WITH n, score, size(toString(coalesce(n.name, n.title, n.label, ''))) AS length ORDER BY score DESC, length LIMIT 8
+    CALL { WITH n OPTIONAL MATCH (n)-[r]-(m) RETURN r, m LIMIT 2 }
+    RETURN n AS node, r AS relation, m AS neighbor ORDER BY score DESC, length LIMIT 12`;
 }
 
 function termsFor(query: string): string[] {
@@ -244,7 +247,7 @@ function termsFor(query: string): string[] {
 type GraphNode = { labels?: string[]; properties?: Record<string, unknown> } | null;
 type GraphRelation = { type?: string; relationshipType?: string } | null;
 
-export function normalizeGraphRows(rows: Array<{ node?: GraphNode; relation?: GraphRelation; neighbor?: GraphNode }>): GraphFact[] {
+export function normalizeGraphRows(rows: Array<{ node?: GraphNode; relation?: GraphRelation; neighbor?: GraphNode }>, docsUrl?: string): GraphFact[] {
   return rows.map(({ node, relation, neighbor }) => {
     const props = node?.properties || {};
     const other = neighbor?.properties || {};
@@ -254,17 +257,16 @@ export function normalizeGraphRows(rows: Array<{ node?: GraphNode; relation?: Gr
       detail: (pick(props, ['description', 'summary', 'content', 'rationale']) || '').slice(0, 1200),
       relation: relation?.type || relation?.relationshipType,
       related: pick(other, ['name', 'title', 'label']),
-      source: pick(props, ['sourceUrl', 'source_url', 'url', 'source', 'reference', 'source_file']),
+      source: pick(props, ['sourceUrl', 'source_url', 'url', 'source', 'reference']) ?? publishedFile(pick(props, ['source_file']), docsUrl),
       labels: node?.labels || [],
     };
   }).filter((fact) => fact.title !== '(untitled node)' || fact.detail);
 }
 
-/** Link facts from a Graphify graph of a MkDocs site to their published pages. A file outside docs/ has none. */
-export function publishedSources(facts: GraphFact[], site?: string): GraphFact[] {
-  if (!site) return facts;
-  return facts.map((fact) => !fact.source || /^https?:/.test(fact.source) ? fact
-    : { ...fact, source: fact.source.startsWith('docs/') ? readTheDocsUrl(fact.source, site) : undefined });
+/** A Graphify `source_file` as a link to its page on the published MkDocs site. With a site, a file outside docs/ has no page. */
+function publishedFile(file: string | undefined, site: string | undefined): string | undefined {
+  if (!file || !site || /^https?:/.test(file)) return file;
+  return file.startsWith('docs/') ? readTheDocsUrl(file, site) : undefined;
 }
 
 export async function queryEnterpriseContextGraph(query: string, config: GraphConfig): Promise<GraphFact[]> {
@@ -293,17 +295,17 @@ export async function queryEnterpriseContextGraph(query: string, config: GraphCo
     const { default: neo4j } = await import('neo4j-driver');
     const driver = neo4j.driver(config.neo4jUri!, neo4j.auth.basic(config.neo4jUsername!, config.neo4jPassword!), { connectionTimeout: 5000, connectionAcquisitionTimeout: 5000, maxTransactionRetryTime: 3000, maxConnectionPoolSize: 2 });
     try {
-      const result = await driver.executeQuery(cypher, params, { database: config.neo4jDatabase, routing: neo4j.routing.READ });
-      return publishedSources(normalizeGraphRows(result.records.map((record) => ({ node: record.get('node'), relation: record.get('relation'), neighbor: record.get('neighbor') }))), config.docsUrl);
+      const result = await driver.executeQuery(cypher, params, { database: config.neo4jDatabase, routing: neo4j.routing.READ, transactionConfig: { timeout: GRAPH_TIMEOUT_MS } });
+      return normalizeGraphRows(result.records.map((record) => ({ node: record.get('node'), relation: record.get('relation'), neighbor: record.get('neighbor') })), config.docsUrl);
     } finally { await driver.close(); }
   }
   const { FalkorDB } = await import('falkordb');
   const db = await FalkorDB.connect({ url: config.falkorUrl!, socket: { connectTimeout: 5000, reconnectStrategy: false } });
   try {
-    const result = await db.selectGraph(config.falkorGraph!).roQuery(cypher, { params });
-    return publishedSources(normalizeGraphRows((result.data || []).map((row) => {
+    const result = await db.selectGraph(config.falkorGraph!).roQuery(cypher, { params, TIMEOUT: GRAPH_TIMEOUT_MS });
+    return normalizeGraphRows((result.data || []).map((row) => {
       const record = row as Record<string, unknown>;
       return { node: record.node as GraphNode, relation: record.relation as GraphRelation, neighbor: record.neighbor as GraphNode };
-    })), config.docsUrl);
+    }), config.docsUrl);
   } finally { await db.close(); }
 }

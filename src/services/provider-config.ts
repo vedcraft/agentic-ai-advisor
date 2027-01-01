@@ -26,6 +26,14 @@ export function openAiBaseUrl(env: Record<string, string | undefined>, ownKey: s
   return ((!ownKey?.trim() && env.OPENAI_COMPATIBLE_BASE_URL?.trim()) || 'https://api.openai.com/v1').replace(/\/+$/, '');
 }
 
+/** The model for an OpenAI request. OPENAI_MODEL_ID names a model on the OPENAI_COMPATIBLE_BASE_URL server, which a user's own OpenAI key cannot use. */
+export function openAiModel(env: Record<string, string | undefined>, ownKey: string | undefined, requested: string | undefined): string {
+  const serverModel = env.OPENAI_MODEL_ID?.trim();
+  const wanted = requested?.trim() || serverModel;
+  if (ownKey?.trim() && env.OPENAI_COMPATIBLE_BASE_URL?.trim() && wanted === serverModel) return DEFAULT_MODEL_IDS.openai;
+  return wanted || DEFAULT_MODEL_IDS.openai;
+}
+
 /** The model for one request: the server's choice, unless the caller's own key picked a listed one. */
 export function sharedProviderModel(provider: SharedKeyProvider, env: Record<string, string | undefined>, ownKey: string | undefined, requested: string | undefined): string {
   const { modelEnv, defaultModel, models } = SHARED_KEY_PROVIDERS[provider];
@@ -48,7 +56,8 @@ export function sharedKeyLimitMessage(provider: unknown, credential: string | un
   return `The shared free ${label} key has reached its usage limit. Add your own ${label} API key in Settings to continue, or try again later.`;
 }
 
-export type ServerProviderDetails = { modelId: string; endpoint?: string; region?: string };
+/** `ownKeyModelId` is the model to offer with a user's own key, when the server's model is not available to it. */
+export type ServerProviderDetails = { modelId: string; ownKeyModelId?: string; endpoint?: string; region?: string };
 
 export type PublicProviderConfig = {
   configured: boolean;
@@ -86,7 +95,7 @@ export function publicProviderConfig(env: Record<string, string | undefined>): P
   };
   const requested = env.AI_PROVIDER?.trim();
   const serverProviders: Partial<Record<PortfolioProvider, ServerProviderDetails>> = {};
-  if (env.OPENAI_API_KEY?.trim()) serverProviders.openai = { modelId: env.OPENAI_MODEL_ID?.trim() || DEFAULT_MODEL_IDS.openai };
+  if (env.OPENAI_API_KEY?.trim()) serverProviders.openai = { modelId: openAiModel(env, undefined, undefined), ...(env.OPENAI_COMPATIBLE_BASE_URL?.trim() ? { ownKeyModelId: DEFAULT_MODEL_IDS.openai } : {}) };
   if (env.AZURE_OPENAI_API_KEY?.trim() && env.AZURE_OPENAI_ENDPOINT?.trim()) serverProviders['azure-openai'] = { modelId: env.AZURE_OPENAI_DEPLOYMENT?.trim() || env.OPENAI_MODEL_ID?.trim() || '', endpoint: env.AZURE_OPENAI_ENDPOINT.trim() };
   if (env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) serverProviders.gemini = { modelId: env.GEMINI_MODEL_ID?.trim() || DEFAULT_MODEL_IDS.gemini };
   const region = env.AWS_REGION?.trim() || env.AWS_DEFAULT_REGION?.trim();

@@ -92,7 +92,7 @@ Do not expose this setup to a network: it has no HTTPS and anyone who can reach 
    AUTH0_SECRET=             # openssl rand -hex 32
    ```
 
-   Add model and other settings from [[Configuration]] as needed.
+   Add model and other settings from [[Configuration]] as needed. For Ollama on the same server, use `OPENAI_COMPATIBLE_BASE_URL=http://host.docker.internal:11434/v1`, because `localhost` is the container itself. On Linux, Ollama must also listen on Docker's address: start it with `OLLAMA_HOST=172.17.0.1`, and do not open its port to the internet.
 2. In Auth0, allow `https://advisor.example.com/auth/callback` as a callback URL and `https://advisor.example.com` as a logout URL.
 3. Point the domain at the server, open ports 80 and 443, and start:
 
@@ -104,10 +104,10 @@ The `https` profile runs Caddy, which gets and renews the certificate. If you al
 
 Migrations run before the app starts, and a failed one stops the start. To update, run `git pull` and the same command again.
 
-Compose always uses its own PostgreSQL and ignores `DATABASE_URL` in `.env`. Back it up regularly:
+Compose always uses its own PostgreSQL and ignores `DATABASE_URL` in `.env`. Back it up regularly, outside the repository folder because the file holds personal data:
 
 ```bash
-docker compose exec -T db pg_dump -U advisor advisor > backup.sql
+docker compose exec -T db pg_dump -U advisor advisor > ~/advisor-backup.sql
 ```
 
 `NEXT_PUBLIC_*` values are part of the build, so rebuild after changing them. The Terms and Privacy pages describe the Vedcraft hosted demo: replace them before you let other people in.

@@ -119,7 +119,12 @@ const initializer: StateCreator<ModelSettings> = (set) => ({
     set((state) => savedFor(state, 'model'));
   },
   setModelId: (modelId) => set({ modelId, customized: true }),
-  setCredential: (credential) => set({ credential, customized: true }),
+  // The server's model may not exist for the user's own key, and the other way round.
+  setCredential: (credential) => set(({ provider, modelId, serverProviders }) => {
+    const { modelId: serverModel, ownKeyModelId } = serverProviders[provider] ?? {};
+    const [from, to] = credential ? [serverModel, ownKeyModelId] : [ownKeyModelId, serverModel];
+    return { credential, customized: true, ...(ownKeyModelId && to && modelId === from ? { modelId: to } : {}) };
+  }),
   setEndpoint: (endpoint) => set((state) => ({ endpoint, savedKeys: without(state.savedKeys, 'model'), customized: true })),
   setRegion: (region) => set((state) => ({ region, savedKeys: without(state.savedKeys, 'model'), customized: true })),
   setIntegration: (key, value) => { set(key === 'decisionModel'

@@ -214,6 +214,14 @@
     "@ai-sdk/provider" "3.0.19"
     "@ai-sdk/provider-utils" "4.0.69"
 
+"@ai-sdk/openai@^4.0.143":
+  version "4.0.143"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/openai/-/openai-4.0.143.tgz#a94f8040288ededb47b08afd3ac8c813df733795"
+  integrity sha512-oOTeHQ2GNw4BoIvi8KbvrLWt6AsnB+n5cZnilH+XemARfMCUSQ/nutO6H2RVrDGc+DMAH0OAQT//9hBpRR9Buw==
+  dependencies:
+    "@ai-sdk/provider" "4.0.43"
+    "@ai-sdk/provider-utils" "5.0.98"
+
 "@ai-sdk/provider-utils@3.0.48":
   version "3.0.48"
   resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-3.0.48.tgz#316162528fcf729242a8b5606fd7cfdcc9f2ceca"
@@ -234,6 +242,16 @@
     eventsource-parser "^3.1.1"
     undici "^6.28.0"
 
+"@ai-sdk/provider-utils@5.0.98":
+  version "5.0.98"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-5.0.98.tgz#03cf8a4a3e76617ad1b2c3b6512ef5e92bf17914"
+  integrity sha512-p2vDkPKt9n/8OuP7LNnZWuNHKADkmEvkCZC0mZStFFduf4wdiAzKjBEogJfzYRzHQeLnmJVM5sV8Gn7ln/O1dw==
+  dependencies:
+    "@ai-sdk/provider" "4.0.43"
+    "@standard-schema/spec" "^1.1.0"
+    "@workflow/serde" "4.1.0"
+    eventsource-parser "^3.1.1"
+
 "@ai-sdk/provider@2.0.5":
   version "2.0.5"
   resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-2.0.5.tgz#df2d6d55efc53666695a53d4bba0f52cd9f5cc21"
@@ -245,6 +263,13 @@
   version "3.0.19"
   resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-3.0.19.tgz#9adebbcb183f41d6f726f00efd528485b58d56d3"
   integrity sha512-5lWq7zSfRaU5ylDESn3sDQjgGl2AI1vjZKO/6JY3aFW70ct4zcP1kN+ZUYOuTXr28fVsYbyu2YFhddLdIgQFZQ==
+  dependencies:
+    json-schema "^0.4.0"
+
+"@ai-sdk/provider@4.0.43":
+  version "4.0.43"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-4.0.43.tgz#5dbe1f5f898a40846800cebef9c139692e9ebf27"
+  integrity sha512-DjOYOdZ3dzi5aexmgNpea2TXVOCFqgnfpMmOovSzo8QOXwVLHI4PiG6Xm6YPL283bcPzJ/lfv1QTtdD0HnzTmg==
   dependencies:
     json-schema "^0.4.0"
 
@@ -4285,6 +4310,11 @@
     "@whatwg-node/fetch" "^0.10.13"
     "@whatwg-node/promise-helpers" "^1.3.2"
     tslib "^2.6.3"
+
+"@workflow/serde@4.1.0":
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/@workflow/serde/-/serde-4.1.0.tgz#82dbbaf2370f7b8ae46d9a9a4ab0917258f8db62"
+  integrity sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==
 
 abort-controller@^3.0.0:
   version "3.0.0"

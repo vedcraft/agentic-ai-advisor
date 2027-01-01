@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "next dev",
+    "build:wasm-rust": "node interactive-maturity-model-rust/build.mjs --next",
+    "build:mac-rust": "node interactive-maturity-model-rust/build.mjs --mac",
+    "dev:wasm-rust": "yarn build:wasm-rust && yarn dev",
     "dev:wasm": "yarn build:wasm && yarn dev",
     "build:wasm": "node interactive-maturity-model/build.mjs --next",
     "build:mac": "node interactive-maturity-model/build.mjs --mac",

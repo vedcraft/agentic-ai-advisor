@@ -32,18 +32,33 @@ export async function createView(bytes) {
   const api = instance.exports;
   api.__wasm_call_ctors?.();
   const capacity = 131072;
-  const input = api.blood_alloc(11, 16) >>> 0;
-  const output = api.blood_alloc(capacity, 16) >>> 0;
+  // Rust owns fixed buffers. Blood supplies an allocator for the same render ABI.
+  const input = (api.imm_input?.() ?? api.blood_alloc(11, 16)) >>> 0;
+  const output = (api.imm_output?.() ?? api.blood_alloc(capacity, 16)) >>> 0;
   if (!input || !output) throw new Error('Cannot allocate assessment buffers');
   const decoder = new TextDecoder();
-  return (ratings, selected) => {
+  function render(ratings, selected) {
     if (ratings.length !== 11 || !ratings.every(n => Number.isInteger(n) && n >= 0 && n <= 4))
       throw new Error('Expected eleven ratings from 0 to 4');
     new Uint8Array(api.memory.buffer, input, 11).set(ratings);
     const size = api.imm_render(input, 11, selected, output, capacity);
     if (!size) throw new Error('Cannot render assessment');
     return decoder.decode(new Uint8Array(api.memory.buffer, output, size));
-  };
+  }
+  if (api.imm_checklist) {
+    render.scoreGroups = groups => {
+      const counts = new Uint8Array(api.memory.buffer, input, 9);
+      groups.forEach((rows,k) => {
+        counts[k*2] = rows.filter(Boolean).length;
+        counts[k*2+1] = rows.length;
+      });
+      const score = api.imm_checklist();
+      return {score, level: counts[8]};
+    };
+  }
+  render.binaryBytes = bytes.byteLength;
+  render.memoryBytes = () => api.memory.buffer.byteLength;
+  return render;
 }
 
 // Keep transitions local to the changed layer so the wheel stays readable.
@@ -120,7 +135,7 @@ function animatePanel(panel, previous, changedLayer) {
  * @typedef {Record<string, (boolean|null)[][]>} Answers
  * @param {((num: string, level: number, item: number, value: boolean|null) => Answers) | null} [onAnswer]
  */
-export function mount(element, render, select, rate, onAnswer = null) {
+export function mount(element, render, select, rate, onAnswer = null, animate = true) {
   const root = element.shadowRoot ?? element.attachShadow({ mode: 'open' });
   root.innerHTML = '<style>' + styles + '</style><article></article>';
   const panel = root.querySelector('article');
@@ -244,7 +259,7 @@ export function mount(element, render, select, rate, onAnswer = null) {
       }
       unsaved.add(num);
       saveLocal();
-    },state);
+    },state,render.scoreGroups);
     updateMarks(panel.querySelector('.wheel'));
     if (pending) {
       reopen(pending.step, pending.item);
@@ -302,7 +317,7 @@ export function mount(element, render, select, rate, onAnswer = null) {
     showQuestions(selected);
     refreshOverviews = bindOverviews(panel, ratings, selected, loadAnswers, openLayer, maturityChecklist, state);
     globe(panel, ratings, selected);
-    animatePanel(panel, previous, lastLayer !== selected);
+    if (animate) animatePanel(panel, previous, lastLayer !== selected);
     lastLayer = selected;
     for (const button of panel.querySelectorAll('.choice')) {
       const showPreview = () => {

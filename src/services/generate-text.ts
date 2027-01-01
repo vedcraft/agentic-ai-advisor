@@ -6,7 +6,7 @@ import { resolveChatProvider } from '@/services/chat-provider';
 import { observeUsage } from '@/services/observability';
 import { isDemo } from '@/services/demo/context';
 import { mockText } from '@/services/demo/mock';
-import { DEFAULT_MODEL_IDS, isSharedKeyProvider, openAiBaseUrl, sharedProviderModel, publicProviderConfig, type PortfolioProvider } from '@/services/provider-config';
+import { DEFAULT_MODEL_IDS, isSharedKeyProvider, openAiBaseUrl, openAiModel, sharedProviderModel, publicProviderConfig, type PortfolioProvider } from '@/services/provider-config';
 
 export type Execution = { provider?: PortfolioProvider; modelId?: string; credential?: string; endpoint?: string; region?: string; apiVersion?: string };
 
@@ -16,10 +16,10 @@ const errorText = (value: unknown, fallback: string) => typeof value === 'string
 export function modelNameFor(settings: Execution = {}): string {
   const provider = settings.provider ?? publicProviderConfig(process.env).provider;
   if (isSharedKeyProvider(provider)) return sharedProviderModel(provider, process.env, settings.credential, settings.modelId);
+  if (provider === 'openai') return openAiModel(process.env, settings.credential, settings.modelId);
   if (settings.modelId) return settings.modelId;
   if (provider === 'bedrock') return process.env.BEDROCK_MODEL_ID || '';
   if (provider === 'azure-openai') return process.env.AZURE_OPENAI_DEPLOYMENT || process.env.OPENAI_MODEL_ID || 'gpt-4.1-mini';
-  if (provider === 'openai') return process.env.OPENAI_MODEL_ID || DEFAULT_MODEL_IDS.openai;
   if (provider === 'gemini') return process.env.GEMINI_MODEL_ID || DEFAULT_MODEL_IDS.gemini;
   return DEFAULT_MODEL_IDS[provider];
 }

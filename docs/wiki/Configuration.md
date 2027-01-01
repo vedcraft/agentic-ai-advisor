@@ -62,7 +62,7 @@ OPENROUTER_API_KEY=
 OPENROUTER_MODEL_ID=          # optional, default openai/gpt-4.1-mini
 ```
 
-`OPENAI_COMPATIBLE_BASE_URL` sends requests made with the server's key to a server such as Ollama (`http://localhost:11434/v1`; set `OPENAI_API_KEY` to any value if it needs none). A key that a user enters still goes to OpenAI. The server's key is then not used for OpenAI decision models.
+`OPENAI_COMPATIBLE_BASE_URL` sends requests made with the server's key to a server such as Ollama (`http://localhost:11434/v1`, or see [[Docker]] when the app runs in a container; set `OPENAI_API_KEY` to any value if it needs none). A key that a user enters still goes to OpenAI, with `gpt-4.1-mini` unless the user picks another model. The server's key is then not used for OpenAI decision models.
 
 A server key for Groq or OpenRouter is shared by all signed-in users: the app labels it experimental, free and limited, encourages users to add their own key, and fixes the model. With `AI_PROVIDER` blank, one of them is used when no OpenAI, Azure OpenAI or Gemini key is set. The app does not meter usage, so set spend or rate limits in the provider's console.
 
@@ -128,6 +128,17 @@ TAVILY_API_KEY=
 # Set to true to show technical integration details
 NEXT_PUBLIC_ENABLE_TECHNICAL_DETAILS=
 ```
+
+For a PostgreSQL server other than Neon, the end of `DATABASE_URL` decides how the connection is protected:
+
+| Server | Add to the URL |
+| --- | --- |
+| Remote, certificate from a public authority | `?sslmode=verify-full` |
+| Remote, certificate from a private authority (such as Amazon RDS) | `?sslmode=verify-full&sslrootcert=/path/to/ca.pem` |
+| Remote, encrypted without checking the certificate | `?uselibpqcompat=true&sslmode=require` |
+| Same computer or private container network | nothing |
+
+Without `sslmode` the connection is **not encrypted**. `sslmode=require` alone also checks the certificate, unlike in `psql`, so it fails with a private authority.
 
 ## Enterprise context graph
 

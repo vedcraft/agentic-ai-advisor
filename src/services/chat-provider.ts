@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @ts-expect-error Node's direct TypeScript test runner requires the explicit extension.
-import { SHARED_KEY_PROVIDERS, openAiBaseUrl, isSharedKeyProvider, sharedProviderModel, type PortfolioProvider } from './provider-config.ts';
+import { SHARED_KEY_PROVIDERS, openAiBaseUrl, openAiModel, isSharedKeyProvider, sharedProviderModel, type PortfolioProvider } from './provider-config.ts';
 
 type ChatEnvironment = Record<string, string | undefined>;
 
@@ -66,6 +66,6 @@ export function resolveChatProvider(env: ChatEnvironment, sessionKey = '', overr
     provider: 'openai',
     url: `${openAiBaseUrl(env, ownKey)}/chat/completions`,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    model: overrides.modelId?.trim() || env.OPENAI_MODEL_ID?.trim() || 'gpt-4.1-mini',
+    model: openAiModel(env, ownKey, overrides.modelId),
   };
 }
